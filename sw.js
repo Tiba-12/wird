@@ -1,5 +1,5 @@
 /* وِرْد — service worker: تشغيل أوف لاين */
-const CACHE = 'wird-v5';
+const CACHE = 'wird-v6';
 const SHELL = ['./', './index.html', './design.html', './data.js', './supabase.js', './manifest.json',
                './icon-192.png', './icon-512.png', './fonts.css',
                './fonts/Amiri-400-arabic.woff2',
@@ -69,4 +69,26 @@ self.addEventListener('fetch', e => {
       return r;
     }))
   );
+});
+
+/* ===== إشعارات الويب ===== */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: (e.data && e.data.text()) || '' }; }
+  const title = d.title || 'وِرْد';
+  const body = d.body || 'وردك النهاردة مستنيك.';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: body, icon: './icon-192.png', badge: './icon-192.png',
+    dir: 'rtl', lang: 'ar', tag: d.tag || 'wird-daily', renotify: false, data: { url: d.url || './' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) { if (c.url.indexOf(url) > -1 && 'focus' in c) return c.focus(); }
+    if (self.clients.openWindow) return self.clients.openWindow(url);
+  })());
 });

@@ -218,16 +218,43 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .tab-off{display:none!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabbar{background:rgba(15,26,22,.92)}}
 
+
+/* ---------- المتأخرات والتعويض ---------- */
+.carry-num{display:flex;align-items:baseline;gap:var(--s2);margin:2px 0 var(--s2)}
+.carry-num b{font-size:var(--fs-3xl);line-height:1.1;font-variant-numeric:tabular-nums;font-weight:700}
+.carry-num span{color:var(--ink-2);font-size:var(--fs-sm)}
+.carry-plan{background:rgba(196,161,90,.13);border:1px solid rgba(196,161,90,.45);border-radius:var(--r-md);padding:var(--s3);margin-top:var(--s3);font-size:var(--fs-sm);line-height:1.8}
+button.linkish{background:none;border:0;padding:0;min-height:0;color:var(--green-700);text-decoration:underline;font-size:inherit;font-weight:600}
+/* ---------- الرسوم البيانية ---------- */
+.chart-wrap{padding-bottom:22px}
+.chart{display:flex;gap:4px;align-items:flex-end;height:124px}
+.chart .c{flex:1;min-width:0;position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,42,37,.05);border-radius:var(--r-sm);overflow:visible}
+.chart .c .b{width:100%;background:linear-gradient(180deg,var(--green-700),var(--green-800));border-radius:var(--r-sm);min-height:2px}
+.chart .c.zero .b{background:rgba(30,42,37,.16)}
+.chart .c .t{position:absolute;inset-inline:0;height:0;border-top:1.5px dashed rgba(196,161,90,.95);pointer-events:none}
+.chart .c .l{position:absolute;bottom:-19px;font-size:10px;color:var(--ink-2);font-style:normal;font-weight:400;line-height:1}
+
 </style></head><body><main>
 <div data-tab="home" class="hero"><div class="hero-bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><h1>وِرْد</h1><div class="hero-tag" id="tag">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div><div class="orn" aria-hidden="true">◆ ◆ ◆</div></div>
 <section class="today" data-tab="home" style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
 <section class="today" id="today" data-tab="home"></section>
+<section class="today" id="carry" data-tab="home">
+<h2 style="margin:0 0 4px">الورد الفائت</h2>
+<div id="carryBody"></div>
+</section>
 <p id="cheer" data-tab="home" style="text-align:center;color:var(--teal);font-weight:700"></p>
 <section class="today" id="mapCard" data-tab="home">
 <h2 style="margin:0 0 8px">مراجعة ما سبق</h2><div id="rev" class="row"></div>
 <h2 style="margin:24px 0 8px">خريطة المصحف</h2><div class="mut">كل صف جزء، وكل مربع صفحة. اضغط المربع لقراءته.</div><div id="map" style="margin-top:12px"></div>
 <h2 style="margin:24px 0 8px">فتح سورة</h2><select id="sel" aria-label="اختر سورة"></select>
 </section>
+<section class="today" id="stats" data-tab="cal">
+<h2 style="margin:0 0 4px">إحصائياتك</h2>
+<div class="mut" style="margin-bottom:10px">التزامك ومتوسطك وأطول سلسلة أيام، بأرقام بسيطة ورسم واضح.</div>
+<div class="row" style="margin-bottom:14px"><button type="button" data-st="7" class="on">آخر ٧ أيام</button><button type="button" data-st="30">آخر ٣٠ يومًا</button></div>
+<div id="statsBody"></div>
+</section>
+
 <section class="today" id="log" data-tab="cal">
 <h2 style="margin:0 0 4px">السجل والتقويم</h2>
 <div class="mut">شوف كل يوم كام صفحة اتسجلت، وارجع لأي يوم فاتك.</div>
@@ -238,8 +265,15 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 <div id="logList"></div>
 </section>
 
-<h2>التذكير اليومي</h2><div class="mut">اختر الوقت ثم أضف تكرارًا يوميًا إلى تقويم Google، وسيصلك إشعاره على هاتفك.</div>
-<div class="row"><input type="time" id="time" value="05:30" aria-label="وقت التذكير"><a class="btn on" id="cal" target="_blank" rel="noopener">أضف التذكير</a></div>
+<section class="today" id="remind" data-tab="home">
+<h2 style="margin:0 0 4px">التذكير اليومي</h2>
+<div class="mut" style="margin-bottom:10px">اختار وقت يناسبك، ونفكّرك بوردك لو لسه ما سجلتوش.</div>
+<div id="remBanner" class="today" hidden style="margin:0 0 10px;border-top-color:var(--gold)"></div>
+<div class="row"><input type="time" id="time" value="05:30" aria-label="وقت التذكير"><button type="button" id="remOn" class="on">فعّل التذكير</button><button type="button" id="remTest">جرّب الإشعار</button></div>
+<div class="mut" id="remMsg" style="margin-top:8px"></div>
+<div class="mut" id="remIos" hidden style="margin-top:8px">على الآيفون: ضيف وِرْد للشاشة الرئيسية الأول (مشاركة ← إضافة إلى الشاشة الرئيسية). الإشعارات بتشتغل من iOS 16.4 وأحدث، ولحد ما تعمل كده هتلاقي التذكير جوه التطبيق.</div>
+<div class="mut" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">أو ضيف تذكير يومي في تقويم جوجل: <a class="btn" id="cal" target="_blank" rel="noopener" style="min-height:38px;padding:0 12px;margin-inline-start:6px">أضف للتقويم</a></div>
+</section>
 <p class="mut">تقدمك محفوظ على هذا الجهاز وهذا المتصفح فقط.</p>
 <section class="today" id="ayah" data-tab="home" style="text-align:center"></section>
 <section class="today" id="teach" data-tab="acc" hidden>
@@ -446,7 +480,7 @@ for(let i=a;i<b;i++){const[s,n,t]=A[i];if(n==1){h+='<h3><span>سورة '+D.S[s][
 return h+'<div class="pn">'+N(k+1)+(k%2?' (يسرى)':' (يمنى)')+'</div></section>'}
 function show(k){pg=Math.min(603,Math.max(0,k));const f=two?pg-pg%2:pg,X=$('text');X.classList.toggle('two',two);X.innerHTML=page(f)+(two?page(f+1):'');$('pv').disabled=f<=0;$('nx').disabled=f>=(two?602:603);$('tw').textContent=two?'صفحة واحدة':'صفحتان';fit()}
 function fit(){const X=$('text');if(!$('dlg').open)return;let lo=4,hi=60;for(let i=0;i<10;i++){const m=(lo+hi)/2;X.style.fontSize=m+'px';[...X.children].every(p=>p.scrollHeight<=p.clientHeight+1&&p.scrollWidth<=p.clientWidth+1)?lo=m:hi=m}X.style.fontSize=lo*fs+'px'}
-addEventListener('resize',fit);document.fonts.addEventListener('loadingdone',fit);
+addEventListener('resize',fit);if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',fit);
 function open(a,b){ra=a;rb=b;$('dlg').showModal();show(pageOf(a))}
 const rub=r=>open(st[r-1],st[r]);
 const turn=d=>show((two?pg-pg%2:pg)+d*(two?2:1));$('nx').onclick=()=>turn(1);$('pv').onclick=()=>turn(-1);$('tw').onclick=()=>{two=!two;try{localStorage.wirdTwo=two?'1':'0'}catch(e){}show(pg)};
@@ -468,7 +502,7 @@ $('cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text=
 const Q=(k,s,n)=>[k,'﴿'+A.find(x=>x[0]==s-1&&x[1]==n)[2]+'﴾','سورة '+D.S[s-1][0]+': '+N(n)],H=(k,t,s)=>[k,'قال رسول الله ﷺ: «'+t+'»',s];
 const Z=[H('فضل القرآن','خيركم من تعلَّم القرآن وعلَّمه','رواه البخاري'),Q('تيسير الحفظ',54,17),H('فضل القرآن','اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه','رواه مسلم'),Q('فهم القرآن',38,29),H('تشجيع','الماهر بالقرآن مع السفرة الكرام البررة، والذي يقرأ القرآن ويتتعتع فيه وهو عليه شاق له أجران','متفق عليه، واللفظ لمسلم'),Q('العمل بالقرآن',6,155),H('العمل بالقرآن','والقرآن حجة لك أو عليك','رواه مسلم'),Q('فهم القرآن',47,24),H('المراجعة','تعاهدوا هذا القرآن، فوالذي نفس محمد بيده لهو أشد تفلتًا من الإبل في عقلها','متفق عليه'),Q('الهداية',17,9),H('الأجر','من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها','رواه الترمذي وصححه'),Q('الأجر',35,29),H('المداومة','أحب الأعمال إلى الله أدومها وإن قل','متفق عليه'),Q('العمل بالقرآن',39,55),H('الرفعة','إن الله يرفع بهذا الكتاب أقوامًا ويضع به آخرين','رواه مسلم'),H('الرفعة','يقال لصاحب القرآن: اقرأ وارتقِ ورتِّل كما كنت ترتل في الدنيا، فإن منزلتك عند آخر آية تقرؤها','رواه أبو داود والترمذي')];
 let zi=Math.floor(Date.now()/864e5)%Z.length;const zkr=()=>{const z=Z[zi];$('zk').textContent=z[0];$('zt').textContent=z[1];$('zs').textContent=z[2]};$('zn').onclick=()=>{zi=(zi+1)%Z.length;zkr()};zkr();
-const cheer=()=>{const c=Object.keys(S.m).length,t=S.d.includes(key());$('cheer').textContent=c==240?'الحمد لله على تمام الحفظ، فداوم على المراجعة والعمل به.':t?'بارك الله فيك على ورد اليوم. اختر آية منه واعمل بها.':c?'أحسنتَ فيما مضى، ولا تنقطع اليوم ولو بآيات قليلة.':'ابدأ اليوم بنية صادقة، واستعن بالله.'};
+const cheer=()=>{const c=Object.keys(S.m).length,t=S.d.includes(key());$('cheer').textContent=c==PAGES?'الحمد لله على تمام الحفظ، فداوم على المراجعة والعمل به.':t?'بارك الله فيك على ورد اليوم. اختر آية منه واعمل بها.':c?'أحسنتَ فيما مضى، ولا تنقطع اليوم ولو بآيات قليلة.':'ابدأ اليوم بنية صادقة، واستعن بالله.'};
 $('today').addEventListener('click',cheer);cheer();
 $('time').oninput=cal;cal();render();
 
@@ -610,11 +644,12 @@ if('serviceWorker' in navigator){
       sb.from('wird_progress').select('user_id,data,updated_at').in('user_id',ids).then(function(rr){
         var rows=rr.data||[], by={}; rows.forEach(function(x){ by[x.user_id]=x; });
         list.innerHTML=st.map(function(s){
-          var d=by[s.id]||{}, data=(d.data||{}), mem=Object.keys(data.m||{}).length, days=(data.d||[]).length;
-          var plan=data.plan||2, total=Math.ceil(240/plan);
-          var doneDays=Math.floor(mem/plan);
+          var d=by[s.id]||{}, data=(d.data||{}), mem=Object.keys(data.m||{}).length;
+          var pl=data.plan||{unit:'page',n:4}; if(typeof pl==='number')pl={unit:'page',n:pl};
+          var den={page:604,quarter:240,hizb:60,juz:30,surah:604}[pl.unit]||604;
+          var daily=Math.max(1,Math.round((+pl.n||4)*604/den)), total=Math.ceil(604/daily), doneDays=Math.floor(mem/daily);
           return '<div class="rub"><b>'+esc(s.full_name||s.email||'طالب')+'</b>'+
-            '<div class="mut">حفظ '+N(mem)+' من ٢٤٠ ربعًا · تقدّم '+N(doneDays)+' من '+N(total)+' يومًا · خطة '+N(plan)+' ربع/يوم</div>'+
+            '<div class="mut">حفظ '+N(mem)+' من ٦٠٤ صفحة · تقدّم '+N(doneDays)+' من '+N(total)+' يومًا · ورده اليومي '+N(daily)+' صفحة</div>'+
             '<div class="mut">آخر نشاط: '+(d.updated_at?fmtDate(d.updated_at):'—')+'</div></div>';
         }).join('');
       },function(){ list.innerHTML='<div class="mut">تعذّر تحميل تقدم الطلاب.</div>'; });
@@ -921,10 +956,10 @@ if('serviceWorker' in navigator){
   var T=document.getElementById('today');
   if(T){
     function bar(){
-      if(!T.querySelector('.wbar')){ var b=document.createElement('div'); b.className='wbar'; b.innerHTML='<span></span>'; b.setAttribute('role','progressbar'); b.setAttribute('aria-valuemin','0'); b.setAttribute('aria-valuemax','240'); T.appendChild(b); }
+      if(!T.querySelector('.wbar')){ var b=document.createElement('div'); b.className='wbar'; b.innerHTML='<span></span>'; b.setAttribute('role','progressbar'); b.setAttribute('aria-valuemin','0'); b.setAttribute('aria-valuemax','604'); T.appendChild(b); }
       var done=0; try{ done=Object.keys((S&&S.m)||{}).length; }catch(e){}
       var w=T.querySelector('.wbar'); if(w){ w.setAttribute('aria-valuenow',String(done)); }
-      var p=Math.max(0,Math.min(100,Math.round(done/240*100)));
+      var p=Math.max(0,Math.min(100,Math.round(done/PAGES*100)));
       var s=T.querySelector('.wbar span'); if(s) s.style.width=p+'%';
     }
     bar();
@@ -932,4 +967,293 @@ if('serviceWorker' in navigator){
   }
 })();
 
-</script></body></html>
+</script><script>
+/* ============================================================
+   وِرْد — المرحلة ٣: الورد الفائت وخطة التعويض
+   ============================================================ */
+(function(){
+  var el=function(i){return document.getElementById(i)};
+  var dk=function(d){return d.toLocaleDateString('en-CA')};
+  var ymd=function(k){var p=String(k).split('-');return new Date(+p[0],+p[1]-1,+p[2])};
+  var shift=function(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+  var arDate=function(k){try{return ymd(k).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}catch(e){return k}};
+
+  function perDay(){
+    var m={};
+    Object.keys(S.m||{}).forEach(function(p){var d=S.m[p];if(d)m[d]=(m[d]||0)+1});
+    var q=S.q||{},qd=S.qd||{};
+    Object.keys(q).forEach(function(p){var d=qd[p];if(d)m[d]=(m[d]||0)+0.5});
+    return m;
+  }
+  function startKey(){
+    if(S.start) return S.start;
+    var ks=Object.keys(perDay()).sort();
+    S.start=ks.length?ks[0]:dk(new Date()); save(); return S.start;
+  }
+  function extraFor(k){
+    var c=S.cmp; if(!c||!c.extra) return 0;
+    if(c.set && k<c.set) return 0;
+    if(c.until && k>c.until) return 0;
+    return c.extra;
+  }
+  function baseFor(k){
+    var log=S.plog||{}, ks=Object.keys(log).sort(), v=planPages();
+    for(var i=0;i<ks.length;i++){ if(ks[i]<=k) v=log[ks[i]]; else break; }
+    return v;
+  }
+  function ledger(){
+    var pd=perDay(), tk=dk(new Date()), s=ymd(startKey());
+    var exp=0,done=0,days=0,d=new Date(s);
+    var skip=+(S.skip||0);
+    if(dk(s)===tk) return {bl:0,exp:0,done:Math.round(pd[tk]||0),days:0,skip:skip,todayDone:pd[tk]||0};
+    while(dk(d)<=tk){var k=dk(d);exp+=baseFor(k);done+=(pd[k]||0);days++;d=shift(d,1)}
+    var bl=Math.max(0,Math.round(exp-done-skip));
+    return {bl:bl,exp:Math.round(exp),done:Math.round(done),days:days,skip:skip,todayDone:pd[tk]||0};
+  }
+  window.__ledger=ledger; window.__extraFor=extraFor;
+
+  /* ورد اليوم بيزيد بمقدار التعويض */
+  var baseRange=todayRange;
+  todayRange=function(){
+    var r=baseRange(), ex=extraFor(dk(new Date()));
+    if(ex>0) r=[r[0],Math.min(PAGES,r[1]+ex)];
+    return r;
+  };
+
+  function planSet(days){
+    var L=ledger(); if(!L.bl){ return; }
+    var n=Math.max(1,Math.min(90,+days||7));
+    var extra=Math.ceil(L.bl/n);
+    S.cmp={extra:extra,until:dk(shift(new Date(),n-1)),set:dk(new Date()),bl:L.bl,days:n};
+    save(); render();
+  }
+  function planClear(){ delete S.cmp; save(); render(); }
+  function skipArrears(){ var L=ledger(); if(!L.bl) return; S.skip=(+(S.skip||0))+L.bl; save(); render(); }
+  function undoSkip(){ delete S.skip; save(); render(); }
+
+  function drawCarry(){
+    var box=el('carryBody'); if(!box) return;
+    var L=ledger(), c=S.cmp, h='';
+    if(!L.bl && !c){
+      h='<div class="mut">مفيش متأخرات. إنت ماشي على وردك اليومي، وده اللي مطلوب.</div>';
+    } else if(!L.bl && c){
+      h='<div class="mut">خلّصت المتأخرات. خطة التعويض هتتقفل لوحدها.</div>';
+    } else {
+      h+='<div class="carry-num"><b>'+N(L.bl)+'</b><span>صفحة متأخرة</span></div>';
+      h+='<div class="mut">كان المفروض تحفظ '+N(L.exp)+' صفحة في '+N(L.days)+' يوم، حفظت '+N(L.done)+'. الفرق هو اللي فاضل.</div>';
+      if(c){
+        h+='<div class="carry-plan"><b>خطتك: +'+N(c.extra)+' صفحة كل يوم</b> لحد '+arDate(c.until)+' — يعني وردك اليومي '+N(planPages()+c.extra)+' صفحة.</div>';
+        h+='<div class="row" style="margin-top:8px"><button type="button" id="cmpEdit">عدّل المدة</button><button type="button" id="cmpOff">إلغاء التعويض</button></div>';
+      } else {
+        h+='<div class="mut" style="margin-top:8px">وزّع الفائت على أيام، والتطبيق يزوّد وردك اليومي لوحده.</div>';
+        h+='<div class="row" style="margin-top:8px"><button type="button" class="on" data-cmp="7">وزّع على ٧ أيام</button><button type="button" data-cmp="14">١٤ يومًا</button><button type="button" data-cmp="30">٣٠ يومًا</button></div>';
+        h+='<div class="row" style="margin-top:8px"><input id="cmpDays" type="number" min="1" max="90" value="10" aria-label="عدد أيام التعويض" style="width:5.5rem"><button type="button" id="cmpGo">وزّع على الأيام دي</button><button type="button" id="cmpSkip">تجاوز الفائت</button></div>';
+      }
+    }
+    if(L.skip) h+='<div class="mut" style="margin-top:10px">تجاوزت '+N(L.skip)+' صفحة. <button type="button" id="cmpUndo" class="linkish">رجّعها</button></div>';
+    box.innerHTML=h;
+    box.onclick=function(e){
+      var t=e.target.closest('button'); if(!t) return;
+      if(t.getAttribute('data-cmp')) planSet(t.getAttribute('data-cmp'));
+      else if(t.id==='cmpGo') planSet(el('cmpDays').value);
+      else if(t.id==='cmpSkip') skipArrears();
+      else if(t.id==='cmpUndo') undoSkip();
+      else if(t.id==='cmpOff') planClear();
+      else if(t.id==='cmpEdit'){ planClear(); var b=el('carryBody'); if(b) b.scrollIntoView({block:'center'}); }
+    };
+  }
+
+  /* سطر توضيحي داخل بطاقة ورد اليوم */
+  function decorate(){
+    var T=el('today'); if(!T) return;
+    var old=el('exNote'); if(old) old.remove();
+    var ex=extraFor(dk(new Date())), L=ledger();
+    if(ex<=0) return;
+    var d=document.createElement('div'); d.id='exNote'; d.className='mut'; d.style.margin='2px 0 8px';
+    d.textContent='منها '+N(ex)+' صفحة تعويض عن الورد الفائت'+(L.bl?' (فاضل '+N(L.bl)+')':'');
+    var acts=T.querySelector('.row');
+    if(acts&&acts.nextSibling) T.insertBefore(d,acts.nextSibling); else T.appendChild(d);
+  }
+
+  var origRender=render;
+  render=function(){
+    origRender();
+    try{
+      var tk=dk(new Date());
+      S.plog=S.plog||{};
+      if(S.plog[tk]!==planPages()){ S.plog[tk]=planPages(); save(); }
+      if(S.cmp && ((S.cmp.until && tk>S.cmp.until) || ledger().bl===0)){ delete S.cmp; save(); }
+      decorate(); drawCarry();
+      if(window.__drawStats) window.__drawStats();
+    }catch(e){}
+  };
+  drawCarry();
+  render();
+})();
+
+/* ============================================================
+   وِرْد — المرحلة ٤: إحصائيات أسبوعية وشهرية
+   ============================================================ */
+(function(){
+  var el=function(i){return document.getElementById(i)};
+  var dk=function(d){return d.toLocaleDateString('en-CA')};
+  var shift=function(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+  var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var WD1=['ح','ن','ث','ر','خ','ج','س'];
+  var mode=7;
+
+  function perDay(){
+    var m={};
+    Object.keys(S.m||{}).forEach(function(p){var d=S.m[p];if(d)m[d]=(m[d]||0)+1});
+    var q=S.q||{},qd=S.qd||{};
+    Object.keys(q).forEach(function(p){var d=qd[p];if(d)m[d]=(m[d]||0)+0.5});
+    return m;
+  }
+  function targetFor(k){ return planPages() + (window.__extraFor?window.__extraFor(k):0); }
+  function startKey(){ return S.start||''; }
+  function streaks(){
+    var ds=Object.keys(perDay()).sort(), best=0, run=0, prev=null;
+    ds.forEach(function(k){
+      if(prev && dk(shift(new Date(prev+'T00:00:00'),1))===k) run++; else run=1;
+      if(run>best) best=run; prev=k;
+    });
+    // current streak
+    var cur=0, d=new Date(), k=dk(d), pd=perDay();
+    if(!pd[k]) d=shift(d,-1);
+    while(pd[dk(d)]){cur++;d=shift(d,-1)}
+    return {best:best,cur:cur};
+  }
+  function period(n){
+    var pd=perDay(), t=new Date(), start=startKey(), days=[], sum=0, met=0, counted=0;
+    for(var i=n-1;i>=0;i--){
+      var d=shift(t,-i), k=dk(d), done=pd[k]||0;
+      days.push({k:k,d:d,done:done,t:targetFor(k)});
+      sum+=done;
+      if(!start||k>=start){counted++; if(done>=targetFor(k)) met++;}
+    }
+    return {days:days,sum:sum,met:met,counted:counted};
+  }
+  function draw(){
+    var box=el('statsBody'); if(!box) return;
+    var P=period(mode), S2=streaks();
+    var max=1; P.days.forEach(function(x){ if(x.done>max)max=x.done; });
+    var ratio=P.counted?Math.round(P.met/P.counted*100):0;
+    var avg=P.counted?(P.sum/P.counted):0;
+    var h='';
+    h+='<div class="kpis" style="margin-bottom:14px">'
+      +'<div class="kpi"><b>'+N(ratio)+'٪</b><span>الالتزام</span></div>'
+      +'<div class="kpi"><b>'+(avg?N(Math.round(avg*10)/10):'٠')+'</b><span>متوسط الصفحات في اليوم</span></div>'
+      +'<div class="kpi"><b>'+N(S2.best)+'</b><span>أطول سلسلة (يوم)</span></div>'
+      +'<div class="kpi"><b>'+N(S2.cur)+'</b><span>السلسلة الحالية</span></div>'
+      +'</div>';
+    h+='<div class="chart-wrap"><div class="chart">';
+    P.days.forEach(function(x,i){
+      var pct=Math.max(0,Math.min(100,Math.round(x.done/max*100)));
+      var tpct=Math.max(0,Math.min(100,Math.round(x.t/max*100)));
+      var lbl=mode===7?WD1[x.d.getDay()]:((i%5===0)?N(x.d.getDate()):'');
+      var title=WD[x.d.getDay()]+' '+x.d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'})+' — '+N(x.done)+' صفحة';
+      h+='<div class="c'+(x.done?'':' zero')+'" title="'+title+'"><i class="t" style="bottom:'+tpct+'%"></i><div class="b" style="height:'+pct+'%"></div><b class="l">'+lbl+'</b></div>';
+    });
+    h+='</div></div>';
+    h+='<div class="mut" style="margin-top:6px">الخط الذهبي هو وردك المطلوب في اليوم. مجموع الفترة: '+N(Math.round(P.sum))+' صفحة.</div>';
+    h+='<div class="mut" id="stNote" style="margin-top:8px"></div>';
+    box.innerHTML=h;
+    var btns=box.parentNode.querySelectorAll('[data-st]');
+    [].forEach.call(btns,function(b){ b.classList.toggle('on',+b.getAttribute('data-st')===mode); });
+    if(el('stNote')) el('stNote').textContent = P.counted?('الالتزام محسوب على '+N(P.counted)+' يوم من أيام خطتك.'):'';
+  }
+  window.__drawStats=draw;
+  var sec=el('stats'); if(sec){
+    sec.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-st]'); if(!b) return;
+      mode=+b.getAttribute('data-st'); draw();
+    });
+  }
+  var origLog=window.__drawLog;
+  window.__drawLog=function(){ if(origLog) origLog(); try{draw()}catch(e){} };
+  draw();
+})();
+
+</script>
+<script>
+/* ============================================================
+   وِرْد — المرحلة ٥ (واجهة): التذكير اليومي
+   ============================================================ */
+(function(){
+  var el=function(i){return document.getElementById(i)};
+  var dk=function(d){return d.toLocaleDateString('en-CA')};
+  var sec=el('remind'); if(!sec) return;
+  S.rem=S.rem||{time:'05:30',on:false};
+  var supported=('Notification' in window);
+  var isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(isIOS&&!standalone&&el('remIos')) el('remIos').hidden=false;
+
+  function fmt(t){
+    var p=String(t||'05:30').split(':'),h=+p[0],m=+p[1];
+    var ap=h<12?'ص':'م',h12=h%12; if(h12===0)h12=12;
+    return N(h12)+':'+(m<10?'٠':'')+N(m)+' '+ap;
+  }
+  function msg(t){ var m=el('remMsg'); if(m) m.textContent=t||''; }
+  function draw(){
+    if(el('time')) el('time').value=S.rem.time||'05:30';
+    var b=el('remOn');
+    if(b){ b.textContent=S.rem.on?'التذكير مفعّل':'فعّل التذكير'; b.className=S.rem.on?'on':''; }
+    if(S.rem.on) msg('هنفكّرك الساعة '+fmt(S.rem.time)+' لو وردك لسه ما اتسجلش.');
+    else msg(supported?'التذكير متوقف.':'متصفحك مش بيدعم الإشعارات، فهنعرضلك تنبيه جوه التطبيق.');
+  }
+  function show(title,body){
+    try{
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(function(r){
+          if(r&&r.showNotification) r.showNotification(title,{body:body,icon:'icon-192.png',badge:'icon-192.png',tag:'wird-daily',dir:'rtl',lang:'ar'});
+          else if(supported&&Notification.permission==='granted') new Notification(title,{body:body,icon:'icon-192.png'});
+        }).catch(function(){ try{ if(supported&&Notification.permission==='granted') new Notification(title,{body:body}); }catch(e){} });
+        return;
+      }
+      if(supported&&Notification.permission==='granted') new Notification(title,{body:body,icon:'icon-192.png'});
+      else banner(title,body);
+    }catch(e){ banner(title,body); }
+  }
+  function banner(title,body){
+    var b=el('remBanner'); if(!b) return;
+    b.hidden=false; b.innerHTML='<b>'+title+'</b><div class="mut">'+body+'</div><button type="button" id="remX" aria-label="إغلاق" style="position:absolute;inset-inline-end:8px;top:8px;min-height:32px;padding:0 10px">×</button>';
+    b.style.position='relative';
+    var x=el('remX'); if(x) x.onclick=function(){b.hidden=true};
+  }
+  function todayDone(){
+    try{ var r=todayRange(); return remIn(r)===0; }catch(e){ return false; }
+  }
+  function check(){
+    if(!S.rem||!S.rem.on) return;
+    var now=new Date(), tk=dk(now), t=S.rem.time||'05:30';
+    if(S.rem.last===tk) return;
+    var p=t.split(':'), due=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0]||5,+p[1]||30,0,0);
+    if(now<due) return;
+    S.rem.last=tk; save();
+    if(todayDone()) return;
+    var a=todayRange();
+    show('وِرْد — وردك النهاردة','صفحة '+N(a[0])+(a[1]>a[0]?' إلى '+N(a[1]):'')+' لسه مستنياك. متقطعتش.');
+  }
+  if(el('time')) el('time').onchange=function(){ S.rem.time=el('time').value||'05:30'; save(); draw(); };
+  if(el('remOn')) el('remOn').onclick=function(){
+    if(S.rem.on){ S.rem.on=false; delete S.rem.last; save(); draw(); return; }
+    S.rem.time=(el('time')&&el('time').value)||S.rem.time||'05:30';
+    if(supported&&Notification.permission!=='granted'){
+      try{
+        Notification.requestPermission().then(function(p){
+          if(p==='granted'){ S.rem.on=true; delete S.rem.last; save(); draw(); show('وِرْد','تم تفعيل التذكير. ده شكل الإشعار.'); }
+          else { S.rem.on=true; delete S.rem.last; save(); draw(); msg('الإشعارات مقفولة من إعدادات المتصفح، فهنعرضلك تنبيه جوه التطبيق بدالها.'); }
+        },function(){ S.rem.on=true; save(); draw(); });
+      }catch(e){ S.rem.on=true; save(); draw(); }
+      return;
+    }
+    S.rem.on=true; delete S.rem.last; save(); draw();
+  };
+  if(el('remTest')) el('remTest').onclick=function(){ show('وِرْد','ده شكل تذكير وردك. تقدر تقفله من زرار «التذكير مفعّل».'); };
+  draw();
+  setInterval(check,60000); setTimeout(check,4000);
+})();
+
+</script>
+</body></html>

@@ -4,7 +4,7 @@
  "description": "متابعة حفظ القرآن على خطة يومية، مع حفظ التقدم في حسابك.",
  "lang": "ar",
  "dir": "rtl",
- "start_url": "./",
+ "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
  "background_color": "#f2e8d5",

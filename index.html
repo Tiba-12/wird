@@ -1,57 +1,300 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0e3d2e"><link rel="apple-touch-icon" href="icon-192.png"><title>وِرْد — متابعة الحفظ</title>
 <meta name="claude:search" content="منصة عربية لمتابعة حفظ القرآن على خطة ١٢٠ يومًا، ربعان كل يوم بدءًا من آخر المصحف. تعرض نص المصحف للمراجعة مع إخفاء الآيات للتسميع، وخريطة للأرباع الـ٢٤٠، ورابط تذكير يومي.">
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Reem+Kufi:wght@500;600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/Amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/IBMPlexSansArabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--bg:#edf2ef;--card:#fbfdfb;--ink:#14302b;--mut:#5b716c;--teal:#1d5c4f;--on:#fff;--gold:#a57f2c;--line:#d3dfd9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1d1a;--card:#132723;--ink:#e3eee9;--mut:#92aaa3;--teal:#62b59f;--on:#08201b;--gold:#d3ae5c;--line:#24403a}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0d1d1a;--card:#132723;--ink:#e3eee9;--mut:#92aaa3;--teal:#62b59f;--on:#08201b;--gold:#d3ae5c;--line:#24403a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Tajawal,sans-serif}
-main{max-width:640px;margin:auto;padding:20px 16px 48px}
-h1,h2{font-family:'Reem Kufi',sans-serif;margin:0}h1{font-size:40px;color:var(--teal)}h2{font-size:21px;margin:34px 0 8px}
-.mut{color:var(--mut);font-size:14px}.today{background:var(--card);border-top:3px solid var(--gold);border-radius:4px 4px 22px 22px;padding:18px;margin-top:16px}
-.rub{border-bottom:1px solid var(--line);padding:12px 0}.rub b{display:block}
-button,a.btn,input,select{font:inherit;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);padding:7px 14px;cursor:pointer;text-decoration:none}
-.on{background:var(--teal);color:var(--on);border-color:var(--teal)}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#map{display:grid;grid-template-columns:auto repeat(8,1fr);gap:3px;align-items:center;font-size:12px;color:var(--mut)}
-#map button{padding:0;height:22px;border-radius:4px;background:var(--card)}#map button.on{background:var(--teal)}#map button.now{border:2px solid var(--gold)}
-dialog{width:100%;height:100%;max-width:720px;max-height:100%;border:0;margin:auto;padding:0;background:var(--card);color:var(--ink)}
-.bar{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;display:flex;gap:8px;flex-wrap:wrap}
-#text{font-family:'Amiri Quran','Amiri',serif;font-size:var(--fs,26px);line-height:2.5;text-align:justify;padding:10px 18px 60px}
-#text h3{text-align:center;color:var(--gold);border-block:1px solid var(--gold);font-weight:400;margin:18px 0}.bs{display:block;text-align:center}
-.ay{cursor:pointer}.hide .ay:not(.show) i{filter:blur(8px);user-select:none}i{font-style:normal}.n{color:var(--gold)}
-#dlg{background:var(--card)}#text{font-size:calc(min(5.5vw,30px)*var(--z,1));line-height:2.35;padding:8px 14px 24px;max-width:640px;margin:auto;text-align-last:center}
-.hd{display:flex;justify-content:space-between;font:14px Tajawal,sans-serif;line-height:2;margin-bottom:6px}
-#text h3{line-height:2.2;border:3px double var(--ink);outline:1px solid var(--ink);outline-offset:2px;color:var(--ink);margin:12px 2px;background:radial-gradient(circle,transparent 9px,var(--line) 10px 12px,transparent 13px) 0 50%/38px 38px}
-#text h3 span{background:var(--card);padding:0 24px;display:inline-block}.n{color:var(--ink)}.out{opacity:.4}.pn{text-align:center;font:15px Tajawal,sans-serif}
-#dlg{max-width:100%}#text{max-width:none;display:flex;justify-content:center;padding:8px 6px 24px}
-.pg{flex:1;max-width:600px;min-width:0;padding:6px 10px;border:1px solid var(--line);direction:rtl}
-.pg.R{box-shadow:inset 16px 0 16px -14px #0005;border-right:4px double var(--line)}.pg.L{box-shadow:inset -16px 0 16px -14px #0005;border-left:4px double var(--line)}
-#text.two{font-size:calc(min(2.55vw,24px)*var(--z,1));line-height:2.3}.two .pg{padding:4px 5px;min-height:70vh}.two .pg.R{border-radius:0 10px 10px 0}.two .pg.L{border-radius:10px 0 0 10px}.two .hd{font-size:11px}.two h3 span{padding:0 6px}
-#tf{width:100%;max-width:640px;height:65%;margin:auto auto 0;border-top:3px solid var(--gold);border-radius:18px 18px 0 0}#tb{padding:10px 18px 30px;white-space:pre-wrap}#ta{font-family:'Amiri Quran',serif;font-size:22px;text-align:center;padding:8px 14px}
-#dlg[open]{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
-#dlg .bar{flex-wrap:nowrap;gap:4px;padding-inline:4px;overflow-x:auto}#dlg .bar button{padding:2px 8px;font-size:13px;white-space:nowrap}
-#dlg #text{flex:1;min-height:0;width:100%;margin:0;padding:2px 2px env(safe-area-inset-bottom,0px);line-height:1.95;overflow:hidden}
-#dlg .pg{min-height:0;height:100%;max-width:none;overflow:auto;padding:2px 4px}@media(min-aspect-ratio:1/1){#dlg .pg{max-width:72vh}}#dlg .hd{font-size:11px;margin:0}#dlg #text h3{margin:2px;line-height:1.7}#dlg .pn{font-size:11px;line-height:1.4}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Amiri-400-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Amiri-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/Amiri-700-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/Amiri-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/IBMPlexSansArabic-300-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/IBMPlexSansArabic-300-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/IBMPlexSansArabic-400-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/IBMPlexSansArabic-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/IBMPlexSansArabic-500-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/IBMPlexSansArabic-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/IBMPlexSansArabic-600-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/IBMPlexSansArabic-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/IBMPlexSansArabic-700-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/IBMPlexSansArabic-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Amiri Quran';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/AmiriQuran-400-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'Amiri Quran';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/AmiriQuran-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+
+/* ============================================================
+   وِرْد — نظام تصميم
+   شبكة مسافات ٨px · مقياس خطي محدد · أخضر داكن/عاجي/ذهبي
+   ============================================================ */
+:root{
+  /* المسافات: ٤ / ٨ / ١٢ / ١٦ / ٢٤ / ٣٢ / ٤٨ / ٦٤ */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
+  /* الخطوط */
+  --font-ui:'IBM Plex Sans Arabic','Segoe UI',system-ui,sans-serif;
+  --font-quran:'Amiri Quran','Amiri',serif;
+  --fs-xs:12px; --fs-sm:14px; --fs-base:16px; --fs-lg:18px; --fs-xl:22px; --fs-2xl:28px; --fs-3xl:36px;
+  --lh-tight:1.25; --lh-body:1.75; --lh-quran:2.35;
+  /* الألوان */
+  --green-900:#0E3529; --green-800:#103B2F; --green-700:#1A5140;
+  --gold-600:#C4A15A; --gold-500:#D8B87A;
+  --ivory:#F7F3E9; --paper:#FFFCF6;
+  --ink:#1C2A24; --ink-2:#5E6B64; --line:#E8E3D8; --line-2:#D8D1C2;
+  --danger:#A4483C;
+  /* الحدود والظلال */
+  --r-sm:8px; --r-md:12px; --r-lg:18px; --r-pill:999px;
+  --sh-1:0 1px 2px rgba(18,32,25,.06), 0 1px 1px rgba(18,32,25,.04);
+  --sh-2:0 8px 24px rgba(18,32,25,.08), 0 2px 6px rgba(18,32,25,.05);
+  --ring:0 0 0 3px rgba(198,161,91,.35);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --ivory:#0F1A16; --paper:#16241F; --ink:#E8EFEA; --ink-2:#9FB2A9;
+    --line:#2A3B34; --line-2:#3A4E45; --green-800:#0E1915; --green-900:#0A1310;
+    color-scheme:dark;
+  }
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--ivory);color:var(--ink);
+  font-family:var(--font-ui);font-size:var(--fs-base);line-height:var(--lh-body);
+  font-weight:400;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+main{max-width:680px;margin:0 auto;padding:var(--s5) var(--s4) var(--s8)}
+h1,h2,h3{font-family:var(--font-ui);margin:0;line-height:var(--lh-tight);font-weight:700;letter-spacing:-.01em}
+h1{font-size:var(--fs-3xl)}
+h2{font-size:var(--fs-xl);margin:var(--s7) 0 var(--s3);font-weight:600}
+h3{font-size:var(--fs-lg);font-weight:600}
+p{margin:var(--s2) 0}
+.mut{color:var(--ink-2);font-size:var(--fs-sm);line-height:1.7}
+b,strong{font-weight:600}
+::selection{background:rgba(198,161,91,.28)}
+
+/* أرقام عربية-هندية متسقة العرض */
+.num,[data-num]{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+/* ---------- الهيرو: هادي ---------- */
+.hero{
+  background:var(--green-800);color:#F3EEE2;text-align:center;
+  border-radius:var(--r-lg);padding:var(--s6) var(--s5);
+  border:1px solid rgba(198,161,91,.35);
+  box-shadow:var(--sh-2);position:relative;overflow:hidden;
+}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:linear-gradient(90deg,transparent,var(--gold-600),transparent);opacity:.7}
+.hero h1{font-family:var(--font-quran);font-size:44px;color:#FBF7EC;font-weight:400;letter-spacing:0}
+.hero-bas{font-family:var(--font-quran);font-size:var(--fs-base);opacity:.75;margin-bottom:var(--s3)}
+.hero-tag{font-size:var(--fs-sm);opacity:.85;margin-top:var(--s3);line-height:1.9}
+.orn{color:var(--gold-500);letter-spacing:.6em;margin-top:var(--s4);font-size:12px}
+
+/* ---------- البطاقات ---------- */
+.today{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s5);margin-top:var(--s4);box-shadow:var(--sh-1);
+}
+.today h2{margin-top:0}
+/* بطاقة «ورد اليوم» هي البطل */
+#today{border-color:var(--line-2);box-shadow:var(--sh-2);position:relative;padding-top:var(--s6)}
+#today::before{content:"";position:absolute;inset:0 auto auto 0;width:100%;height:3px;border-radius:var(--r-lg) var(--r-lg) 0 0;background:linear-gradient(90deg,var(--green-800),var(--gold-600))}
+#today h2{font-size:var(--fs-2xl);font-weight:700}
+#ayah{border-color:var(--line)}
+#ayah .quran,#zt,#ta,#tb{font-family:var(--font-quran);line-height:var(--lh-quran)}
+
+/* ---------- صفوف الورد ---------- */
+.rub{border-bottom:1px solid var(--line);padding:var(--s3) 0}
+.rub:last-child{border-bottom:0;padding-bottom:0}
+.rub b{display:block;font-weight:600;font-size:var(--fs-base)}
+.rub .mut{display:block;margin-top:2px}
+
+/* ---------- الأزرار ---------- */
+button,.btn{
+  font-family:inherit;font-size:var(--fs-sm);font-weight:600;
+  min-height:44px;padding:0 var(--s4);
+  border:1px solid var(--line-2);border-radius:var(--r-md);
+  background:var(--paper);color:var(--ink);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
+  transition:background .16s ease,border-color .16s ease,color .16s ease,transform .1s ease,box-shadow .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+button:hover,.btn:hover{border-color:var(--green-700);background:#FBF7EE}
+button:active,.btn:active{transform:translateY(1px)}
+button.on,.btn.on{background:var(--green-800);border-color:var(--green-800);color:#F7F2E6}
+button.on:hover,.btn.on:hover{background:var(--green-700)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:none;box-shadow:var(--ring)}
+a.btn{text-decoration:none}
+
+/* ---------- الحقول ---------- */
+input,select,textarea{
+  font-family:inherit;font-size:var(--fs-base);min-height:44px;
+  padding:0 var(--s3);border:1px solid var(--line-2);border-radius:var(--r-md);
+  background:var(--paper);color:var(--ink);width:auto;max-width:100%;
+}
+input::placeholder{color:#9AA79F}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(0% + 14px) 50%,calc(0% + 19px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-left:var(--s6)}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+
+/* ---------- شريط التقدم ---------- */
+.wbar{height:6px;border-radius:var(--r-pill);background:rgba(30,42,37,.08);overflow:hidden;margin:var(--s3) 0 var(--s2)}
+.wbar span{display:block;height:100%;background:linear-gradient(90deg,var(--green-700),var(--gold-600));border-radius:var(--r-pill)}
+
+/* ---------- خريطة المصحف ---------- */
+#map{display:flex;flex-direction:column;gap:3px;font-size:var(--fs-xs);color:var(--ink-2)}
+#map .mrow{display:flex;gap:2px;align-items:center}
+#map .mrow>span{width:1.6rem;text-align:center;flex:none;font-variant-numeric:tabular-nums}
+#map .mrow>button{flex:1;min-width:0;height:14px;min-height:0;padding:0;border-radius:3px;background:var(--paper);border:1px solid var(--line)}
+#map .mrow>button.on{background:var(--green-800);border-color:var(--green-800)}
+#map .mrow>button.now{border:2px solid var(--gold-600)}
+
+/* ---------- لوحة الأدمن ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--s3)}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s3) var(--s4)}
+.kpi b{display:block;font-size:var(--fs-2xl);line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi span{font-size:var(--fs-xs);color:var(--ink-2)}
+.arow{display:flex;gap:var(--s3);align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:var(--s3) 0}
+.arow:last-child{border-bottom:0}
+.badge{font-size:var(--fs-xs);padding:2px var(--s2);border-radius:var(--r-pill);border:1px solid var(--line-2);color:var(--ink-2);white-space:nowrap}
+.badge.teacher{background:rgba(27,47,39,.07);color:var(--green-700)}
+.badge.admin{background:rgba(198,161,91,.18);border-color:rgba(198,161,91,.5);color:#7A5C22}
+.badge.suspended{background:rgba(164,72,60,.1);border-color:rgba(164,72,60,.35);color:var(--danger)}
+
+/* ---------- القراءة ---------- */
+dialog{border:1px solid var(--line);border-radius:var(--r-lg);padding:0;background:var(--paper);color:var(--ink);max-width:min(760px,94vw);box-shadow:var(--sh-2)}
+dialog::backdrop{background:rgba(18,32,25,.45);backdrop-filter:blur(2px)}
+.bar{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center;padding:var(--s3);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:2}
+#text{padding:var(--s5);font-family:var(--font-quran);line-height:var(--lh-quran);font-size:var(--fs-xl)}
+.pg{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s4);margin-bottom:var(--s3)}
+.pg .hd{display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--ink-2);border-bottom:1px solid var(--line);padding-bottom:var(--s2);margin-bottom:var(--s3)}
+.pg .ay{font-family:var(--font-quran);line-height:var(--lh-quran);font-size:var(--fs-xl)}
+.pg .ay .n{font-family:var(--font-ui);font-size:var(--fs-xs);color:var(--gold-600)}
+.pg .bs{display:block;text-align:center;font-family:var(--font-quran);color:var(--ink-2);margin:var(--s2) 0}
+.pg .pn{text-align:center;font-size:var(--fs-xs);color:var(--ink-2);margin-top:var(--s3)}
+
+/* ---------- شريط الزائر ---------- */
+#guestBar{background:var(--green-800);color:#F3EEE2}
+
+/* ---------- حركة ---------- */
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .45s cubic-bezier(.2,.7,.2,1),transform .45s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+
+@media (max-width:520px){
+  main{padding:var(--s4) var(--s3) var(--s7)}
+  h1{font-size:var(--fs-2xl)}
+  .hero{padding:var(--s5) var(--s4)}
+  .hero h1{font-size:var(--fs-3xl)}
+  .today{padding:var(--s4)}
+  #today h2{font-size:var(--fs-xl)}
+  #text,.pg .ay{font-size:var(--fs-lg)}
+}
+
+
+/* ---------- التقويم والسجل ---------- */
+.calbar{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:var(--s4) 0 var(--s3)}
+.calbar b{font-size:var(--fs-lg);font-weight:600}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calgrid .wd{font-size:var(--fs-xs);color:var(--ink-2);text-align:center;padding-bottom:4px}
+.calgrid .day{aspect-ratio:1/1;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--fs-xs);color:var(--ink-2);cursor:pointer;padding:0;min-height:0}
+.calgrid .day.empty{background:transparent;border-color:transparent;cursor:default}
+.calgrid .day.has{border-color:var(--line-2);color:var(--ink);font-weight:600}
+.calgrid .day.l1{background:rgba(27,47,39,.10)}
+.calgrid .day.l2{background:rgba(27,47,39,.20)}
+.calgrid .day.l3{background:rgba(27,47,39,.34);color:#fff}
+.calgrid .day.l4{background:var(--green-800);color:#F7F2E6;border-color:var(--green-800)}
+.calgrid .day.today{box-shadow:inset 0 0 0 2px var(--gold-600)}
+.calgrid .day i{font-style:normal;font-size:10px;opacity:.8}
+.logrow{display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s2) 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
+.logrow:last-child{border-bottom:0}
+
+
+/* ---------- التنقل السفلي ---------- */
+.tabbar{position:fixed;inset-inline:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:var(--s2);
+  padding:var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom,0px));
+  background:rgba(247,243,233,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.tabbar button{flex:1;max-width:180px;min-height:44px;border-radius:var(--r-pill);background:transparent;border:1px solid transparent;color:var(--ink-2);font-weight:600}
+.tabbar button.on{background:var(--green-800);border-color:var(--green-800);color:#F7F2E6}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.tab-off{display:none!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabbar{background:rgba(15,26,22,.92)}}
+
+
+/* ---------- المتأخرات والتعويض ---------- */
+.carry-num{display:flex;align-items:baseline;gap:var(--s2);margin:2px 0 var(--s2)}
+.carry-num b{font-size:var(--fs-3xl);line-height:1.1;font-variant-numeric:tabular-nums;font-weight:700}
+.carry-num span{color:var(--ink-2);font-size:var(--fs-sm)}
+.carry-plan{background:rgba(196,161,90,.13);border:1px solid rgba(196,161,90,.45);border-radius:var(--r-md);padding:var(--s3);margin-top:var(--s3);font-size:var(--fs-sm);line-height:1.8}
+button.linkish{background:none;border:0;padding:0;min-height:0;color:var(--green-700);text-decoration:underline;font-size:inherit;font-weight:600}
+/* ---------- الرسوم البيانية ---------- */
+.chart-wrap{padding-bottom:22px}
+.chart{display:flex;gap:4px;align-items:flex-end;height:124px}
+.chart .c{flex:1;min-width:0;position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,42,37,.05);border-radius:var(--r-sm);overflow:visible}
+.chart .c .b{width:100%;background:linear-gradient(180deg,var(--green-700),var(--green-800));border-radius:var(--r-sm);min-height:2px}
+.chart .c.zero .b{background:rgba(30,42,37,.16)}
+.chart .c .t{position:absolute;inset-inline:0;height:0;border-top:1.5px dashed rgba(196,161,90,.95);pointer-events:none}
+.chart .c .l{position:absolute;bottom:-19px;font-size:10px;color:var(--ink-2);font-style:normal;font-weight:400;line-height:1}
+
 </style></head><body><main>
-<h1>وِرْد</h1><div class="mut" id="tag">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div>
-<section class="today" style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
-<section class="today" id="today"></section>
-<p id="cheer" style="text-align:center;color:var(--teal);font-weight:700"></p>
-<h2>مراجعة ما سبق</h2><div id="rev" class="row"></div>
-<h2>خريطة المصحف</h2><div class="mut">كل صف جزء، وكل مربع ربع. اضغط المربع لقراءته.</div><div id="map"></div>
-<h2>فتح سورة</h2><select id="sel"></select>
-<h2>التذكير اليومي</h2><div class="mut">اختر الوقت ثم أضف تكرارًا يوميًا إلى تقويم Google، وسيصلك إشعاره على هاتفك.</div>
-<div class="row"><input type="time" id="time" value="05:30" aria-label="وقت التذكير"><a class="btn on" id="cal" target="_blank" rel="noopener">أضف التذكير</a></div>
+<div data-tab="home" class="hero"><div class="hero-bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><h1>وِرْد</h1><div class="hero-tag" id="tag">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div><div class="orn" aria-hidden="true">◆ ◆ ◆</div></div>
+<section class="today" data-tab="home" style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
+<section class="today" id="today" data-tab="home"></section>
+<section class="today" id="carry" data-tab="home">
+<h2 style="margin:0 0 4px">الورد الفائت</h2>
+<div id="carryBody"></div>
+</section>
+<p id="cheer" data-tab="home" style="text-align:center;color:var(--teal);font-weight:700"></p>
+<section class="today" id="mapCard" data-tab="home">
+<h2 style="margin:0 0 8px">مراجعة ما سبق</h2><div id="rev" class="row"></div>
+<h2 style="margin:24px 0 8px">خريطة المصحف</h2><div class="mut">كل صف جزء، وكل مربع صفحة. اضغط المربع لقراءته.</div><div id="map" style="margin-top:12px"></div>
+<h2 style="margin:24px 0 8px">فتح سورة</h2><select id="sel" aria-label="اختر سورة"></select>
+</section>
+<section class="today" id="stats" data-tab="cal">
+<h2 style="margin:0 0 4px">إحصائياتك</h2>
+<div class="mut" style="margin-bottom:10px">التزامك ومتوسطك وأطول سلسلة أيام، بأرقام بسيطة ورسم واضح.</div>
+<div class="row" style="margin-bottom:14px"><button type="button" data-st="7" class="on">آخر ٧ أيام</button><button type="button" data-st="30">آخر ٣٠ يومًا</button></div>
+<div id="statsBody"></div>
+</section>
+
+<section class="today" id="log" data-tab="cal">
+<h2 style="margin:0 0 4px">السجل والتقويم</h2>
+<div class="mut">شوف كل يوم كام صفحة اتسجلت، وارجع لأي يوم فاتك.</div>
+<div class="calbar"><button type="button" id="calPrev" aria-label="الشهر السابق">›</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="الشهر التالي">‹</button></div>
+<div class="calgrid" id="calGrid"></div>
+<div class="mut" id="calHint" style="margin-top:8px"></div>
+<h3 style="margin:24px 0 8px">آخر ٣٠ يومًا</h3>
+<div id="logList"></div>
+</section>
+
+<section class="today" id="remind" data-tab="home">
+<h2 style="margin:0 0 4px">التذكير اليومي</h2>
+<div class="mut" style="margin-bottom:10px">اختار وقت يناسبك، ونفكّرك بوردك لو لسه ما سجلتوش.</div>
+<div id="remBanner" class="today" hidden style="margin:0 0 10px;border-top-color:var(--gold)"></div>
+<div class="row"><input type="time" id="time" value="05:30" aria-label="وقت التذكير"><button type="button" id="remOn" class="on">فعّل التذكير</button><button type="button" id="remTest">جرّب الإشعار</button></div>
+<div class="mut" id="remMsg" style="margin-top:8px"></div>
+<div class="mut" id="remIos" hidden style="margin-top:8px">على الآيفون: ضيف وِرْد للشاشة الرئيسية الأول (مشاركة ← إضافة إلى الشاشة الرئيسية). الإشعارات بتشتغل من iOS 16.4 وأحدث، ولحد ما تعمل كده هتلاقي التذكير جوه التطبيق.</div>
+<div class="mut" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">أو ضيف تذكير يومي في تقويم جوجل: <a class="btn" id="cal" target="_blank" rel="noopener" style="min-height:38px;padding:0 12px;margin-inline-start:6px">أضف للتقويم</a></div>
+</section>
 <p class="mut">تقدمك محفوظ على هذا الجهاز وهذا المتصفح فقط.</p>
-<section class="today" id="ayah" style="text-align:center"></section>
-<section class="today" id="teach" hidden>
+<section class="today" id="ayah" data-tab="home" style="text-align:center"></section>
+<section class="today" id="teach" data-tab="acc" hidden>
 <h2 style="margin:0 0 8px">طلابي</h2>
 <div class="row"><input id="tEmail" dir="ltr" placeholder="إيميل الطالب"><button type="button" id="tAdd">أضف طالب</button></div>
 <div class="mut" id="tMsg" style="margin-top:8px"></div>
 <div id="tList" style="margin-top:10px"></div>
 </section>
-<section class="today" id="planCard">
+<section class="today" id="admin" data-tab="acc" hidden>
+<h2 style="margin:0 0 8px">لوحة الأدمن</h2>
+<div class="mut" style="margin-bottom:10px">نظرة عامة على المستخدمين والتقدم، من غير كشف محتوى ورد أي حد.</div>
+<div id="admKpi" class="kpis"></div>
+<div class="row" id="admFilters" style="margin:12px 0;flex-wrap:wrap">
+  <input id="admQ" type="search" placeholder="ابحث بالاسم أو الإيميل" aria-label="بحث" style="flex:1;min-width:180px">
+  <select id="admRole" aria-label="الدور"><option value="">كل الأدوار</option><option value="student">طالب</option><option value="teacher">مربي</option><option value="admin">أدمن</option></select>
+  <select id="admStatus" aria-label="الحالة"><option value="">الكل</option><option value="active">نشط</option><option value="suspended">موقوف</option></select>
+</div>
+<div class="mut" id="admMsg"></div>
+<div id="admList"></div>
+</section>
+<section class="today" id="planCard" data-tab="home">
 <h2 style="margin:0 0 6px">خطة الحفظ اليومية</h2>
 <div class="mut" style="margin-bottom:10px">اختار كمية وردك في اليوم، والتطبيق يمشي عليها ويحسب لك أيام الختم.</div>
 <div class="row" id="planRow" style="justify-content:center"></div>
@@ -88,7 +331,7 @@ dialog{width:100%;height:100%;max-width:720px;max-height:100%;border:0;margin:au
 <button type="button" id="guestGo">سجّل الدخول لحفظ تقدمك في حسابك</button>
 </div>
 
-<section class="today" id="acc" aria-live="polite">
+<section class="today" id="acc" aria-live="polite" data-tab="acc">
 <h2 style="margin:0 0 6px">حسابك</h2>
 <div id="accNote" class="mut">سجّل بحسابك ليتزامن تقدمك بين أجهزتك.</div>
 <form id="accForm" class="row" style="justify-content:center" autocomplete="on">
@@ -102,8 +345,34 @@ dialog{width:100%;height:100%;max-width:720px;max-height:100%;border:0;margin:au
 <button type="button" id="accSync">مزامنة الآن</button>
 <button type="button" id="accOut">خروج</button>
 </div>
-<div id="accMsg" class="mut" style="margin-top:8px"></div><div class="row" id="becomeRow" style="justify-content:center;margin-top:10px" hidden><button type="button" id="becomeT">أنا مربّي قرآن — فعّل حساب المربي</button></div>
+<div id="accMsg" class="mut" style="margin-top:8px"></div>
+<div id="profBox" hidden style="margin-top:14px;text-align:right">
+  <div class="mut">بياناتك</div>
+  <div id="profView" style="margin:6px 0 10px"></div>
+  <div class="row"><input id="prName" placeholder="الاسم"><input id="prPhone" dir="ltr" inputmode="tel" placeholder="الموبايل"><button type="button" id="prSave">حفظ</button></div>
+  <div class="mut" id="prMsg" style="margin-top:6px"></div>
+</div>
+<div id="signupBox" hidden style="margin-top:16px;text-align:right">
+  <h3 style="margin:0 0 6px">إنشاء حساب</h3>
+  <div class="mut" id="suNote">التسجيل بالدعوة فقط — الأدمن هو اللي بيفتح الحسابات.</div>
+  <form id="suForm" style="display:grid;gap:8px;margin-top:10px">
+    <input id="suName" placeholder="الاسم الكامل" autocomplete="name" required>
+    <input id="suPhone" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx أو +20…" autocomplete="tel" required>
+    <input id="suEmail" dir="ltr" type="email" placeholder="البريد الإلكتروني" autocomplete="email" required>
+    <input id="suPass" dir="ltr" type="password" placeholder="كلمة المرور (٨ حروف على الأقل)" minlength="8" autocomplete="new-password" required>
+    <div class="row"><select id="suUnit" aria-label="وحدة الخطة"><option value="page">صفحة</option><option value="quarter">ربع</option><option value="hizb">حزب</option><option value="juz">جزء</option></select><input id="suN" type="number" min="1" value="4" aria-label="المقدار اليومي" style="width:6rem"></div>
+    <div class="row" role="radiogroup" aria-label="نوع الحساب"><label class="row" style="gap:6px"><input type="radio" name="suRole" value="student" checked> طالب</label><label class="row" style="gap:6px"><input type="radio" name="suRole" value="teacher"> شيخ/مربي قرآن</label></div>
+    <button type="submit" class="on">إنشاء الحساب</button>
+  </form>
+  <div class="mut" id="suMsg" style="margin-top:8px"></div>
+</div><div class="row" id="becomeRow" style="justify-content:center;margin-top:10px" hidden><button type="button" id="becomeT">أنا مربّي قرآن — فعّل حساب المربي</button></div>
 </section>
+
+<nav class="tabbar" role="tablist" aria-label="أقسام التطبيق">
+  <button type="button" role="tab" data-go="home" class="on" aria-selected="true">الرئيسية</button>
+  <button type="button" role="tab" data-go="cal" aria-selected="false">التقويم</button>
+  <button type="button" role="tab" data-go="acc" aria-selected="false">حسابي</button>
+</nav>
 </main>
 <dialog id="dlg"><div class="bar"><button id="x">إغلاق</button><button id="nx">التالية</button><button id="pv">السابقة</button><button id="tw">صفحتان</button><button id="h">إخفاء للتسميع</button><button id="p" aria-label="تكبير الخط">أ+</button><button id="m" aria-label="تصغير الخط">أ−</button></div><div id="text"></div></dialog>
 <dialog id="tf"><div class="bar"><button id="tc">إغلاق</button><select id="ts" aria-label="التفسير"></select><button id="tn">الآية التالية</button><button id="tp">السابقة</button></div><div id="ta"></div><div id="tb"></div></dialog>
@@ -152,15 +421,23 @@ function planPages(){const n=+((S.plan&&S.plan.n)||4),u=(S.plan&&S.plan.unit)||'
 const TOTAL=()=>Math.max(1,Math.ceil((PAGES-doneCount())/planPages()));
 function todayRange(){const pl=S.plan||{},u=pl.unit,n=+pl.n||4;
   if(u==='surah'){const r=surahRange(Math.max(1,Math.min(114,n)));let a=r[0];while(a<=r[1]&&S.m[a])a++;if(a>r[1])a=r[0];return [a,r[1]];}
-  const k=planPages();let p=1;while(p<=PAGES&&S.m[p])p++;if(p>PAGES)p=PAGES;return [p,Math.min(PAGES,p+k-1)];};;
+  const k=planPages();let p=1;while(p<=PAGES&&S.m[p])p++;if(p>PAGES)p=PAGES;return [p,Math.min(PAGES,p+k-1)];};
 const name=r=>{const a=A[st[r-1]],b=A[st[r]-1],f=x=>D.S[x[0]][0]+' '+N(x[1]);return 'من '+f(a)+' إلى '+f(b)};
 function btn(t,c,f){const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;return b}
 function render(){
  const [a,b]=todayRange();
  let k=0,t=new Date();if(!S.d.includes(key(t)))t.setDate(t.getDate()-1);while(S.d.includes(key(t))){k++;t.setDate(t.getDate()-1)}
  const done=doneCount(),T=$('today');
- T.innerHTML='<h2 style="margin:0">ورد اليوم: صفحة '+N(a)+(b>a?' إلى '+N(b):'')+'</h2>'
-  +'<div class="mut">حفظت '+N(done)+' من ٦٠٤ صفحة · متبقي '+N(PAGES-done)+' · أيام متتالية: '+N(k)+'</div>';
+ const todayLine=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+ const left=remIn([a,b]);
+ T.innerHTML='<div class="mut" style="margin-bottom:4px">'+todayLine+'</div>'
+  +'<h2 style="margin:0">ما وردي اليوم؟</h2>'
+  +'<div style="font-size:var(--fs-lg);font-weight:600;margin:6px 0 2px">صفحة '+N(a)+(b>a?' إلى '+N(b):'')+'</div>'
+  +'<div class="mut">متبقي '+N(left)+' من '+N(b-a+1)+' صفحة · حفظت '+N(done)+' من ٦٠٤ · أيام متتالية: '+N(k)+'</div>';
+ const acts=document.createElement('div'); acts.className='row'; acts.style.margin='12px 0 4px';
+ acts.append(btn('أتممت الورد','on',()=>markRange(a,b,1)));
+ if(left<b-a+1) acts.append(btn('تراجع عن تسجيل اليوم','',()=>markRange(a,b,0)));
+ T.append(acts);
  for(let p=a;p<=b;p++){
    const jz=pageJuz(p),hz=pageHizb(p),sn=D.S[A[pgIdx(p-1)][0]][0];
    const e=document.createElement('div');e.className='rub';
@@ -174,17 +451,26 @@ function render(){
  R.innerHTML=all.length?'':'<span class="mut">بعد تسجيل أول صفحة تظهر هنا الصفحات الأقدم مراجعةً.</span>';
  all.forEach(p=>R.append(btn((S.v[p]===key()?'✓ ':'')+'صفحة '+N(p),S.v[p]===key()?'on':'',()=>{S.v[p]=key();tick();save();render();show(p-1)})));
  const M=$('map');M.innerHTML='';
- for(let j=30;j>0;j--){const [x,y]=juzRange(j);M.append(Object.assign(document.createElement('span'),{textContent:N(j)}));
-   for(let p=x;p<=y;p++){const bb=btn('',(S.m[p]?'on':'')+(p>=a&&p<=b?' now':''),()=>show(p-1));bb.setAttribute('aria-label','صفحة '+N(p)+(S.m[p]?' محفوظة':''));M.append(bb)}}
+ for(let j=30;j>0;j--){const [x,y]=juzRange(j);const row=document.createElement('div');row.className='mrow';
+   row.append(Object.assign(document.createElement('span'),{textContent:N(j)}));
+   for(let p=x;p<=y;p++){const bb=btn('',(S.m[p]?'on':'')+(p>=a&&p<=b?' now':''),()=>show(p-1));bb.setAttribute('aria-label','صفحة '+N(p)+(S.m[p]?' محفوظة':''));row.append(bb)}
+   M.append(row)}
+ if(window.__drawLog)try{window.__drawLog()}catch(e){}
 }
 const tick=()=>{if(!S.d.includes(key()))S.d.push(key())};
+function markRange(a,b,level){
+ for(let p=a;p<=b;p++){
+   if(level){S.m[p]=key();S.v[p]=key();if(S.q)delete S.q[p];}
+   else {delete S.m[p];delete S.v[p];if(S.q)delete S.q[p];}
+ }
+ tick();save();render();
+}
 function markPage(p,level){
  if(!level){delete S.m[p];delete S.v[p];if(S.q)delete S.q[p];}
  else if(level>=1){S.m[p]=key();S.v[p]=key();if(S.q)delete S.q[p];tick();}
- else {if(S.q)S.q[p]=level;delete S.m[p];tick();}
+ else {if(!S.q)S.q={};if(!S.qd)S.qd={};S.q[p]=level;S.qd[p]=key();delete S.m[p];tick();}
  save();render();
 }
-
 const P=D.P.map(x=>x-1);let pg=0,ra=0,rb=0;
 const pageOf=i=>{let k=0;while(k<603&&P[k+1]<=i)k++;return k};
 let two=true;try{two=localStorage.wirdTwo!=='0'}catch(e){}
@@ -194,7 +480,7 @@ for(let i=a;i<b;i++){const[s,n,t]=A[i];if(n==1){h+='<h3><span>سورة '+D.S[s][
 return h+'<div class="pn">'+N(k+1)+(k%2?' (يسرى)':' (يمنى)')+'</div></section>'}
 function show(k){pg=Math.min(603,Math.max(0,k));const f=two?pg-pg%2:pg,X=$('text');X.classList.toggle('two',two);X.innerHTML=page(f)+(two?page(f+1):'');$('pv').disabled=f<=0;$('nx').disabled=f>=(two?602:603);$('tw').textContent=two?'صفحة واحدة':'صفحتان';fit()}
 function fit(){const X=$('text');if(!$('dlg').open)return;let lo=4,hi=60;for(let i=0;i<10;i++){const m=(lo+hi)/2;X.style.fontSize=m+'px';[...X.children].every(p=>p.scrollHeight<=p.clientHeight+1&&p.scrollWidth<=p.clientWidth+1)?lo=m:hi=m}X.style.fontSize=lo*fs+'px'}
-addEventListener('resize',fit);document.fonts.addEventListener('loadingdone',fit);
+addEventListener('resize',fit);if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',fit);
 function open(a,b){ra=a;rb=b;$('dlg').showModal();show(pageOf(a))}
 const rub=r=>open(st[r-1],st[r]);
 const turn=d=>show((two?pg-pg%2:pg)+d*(two?2:1));$('nx').onclick=()=>turn(1);$('pv').onclick=()=>turn(-1);$('tw').onclick=()=>{two=!two;try{localStorage.wirdTwo=two?'1':'0'}catch(e){}show(pg)};
@@ -216,7 +502,7 @@ $('cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text=
 const Q=(k,s,n)=>[k,'﴿'+A.find(x=>x[0]==s-1&&x[1]==n)[2]+'﴾','سورة '+D.S[s-1][0]+': '+N(n)],H=(k,t,s)=>[k,'قال رسول الله ﷺ: «'+t+'»',s];
 const Z=[H('فضل القرآن','خيركم من تعلَّم القرآن وعلَّمه','رواه البخاري'),Q('تيسير الحفظ',54,17),H('فضل القرآن','اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه','رواه مسلم'),Q('فهم القرآن',38,29),H('تشجيع','الماهر بالقرآن مع السفرة الكرام البررة، والذي يقرأ القرآن ويتتعتع فيه وهو عليه شاق له أجران','متفق عليه، واللفظ لمسلم'),Q('العمل بالقرآن',6,155),H('العمل بالقرآن','والقرآن حجة لك أو عليك','رواه مسلم'),Q('فهم القرآن',47,24),H('المراجعة','تعاهدوا هذا القرآن، فوالذي نفس محمد بيده لهو أشد تفلتًا من الإبل في عقلها','متفق عليه'),Q('الهداية',17,9),H('الأجر','من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها','رواه الترمذي وصححه'),Q('الأجر',35,29),H('المداومة','أحب الأعمال إلى الله أدومها وإن قل','متفق عليه'),Q('العمل بالقرآن',39,55),H('الرفعة','إن الله يرفع بهذا الكتاب أقوامًا ويضع به آخرين','رواه مسلم'),H('الرفعة','يقال لصاحب القرآن: اقرأ وارتقِ ورتِّل كما كنت ترتل في الدنيا، فإن منزلتك عند آخر آية تقرؤها','رواه أبو داود والترمذي')];
 let zi=Math.floor(Date.now()/864e5)%Z.length;const zkr=()=>{const z=Z[zi];$('zk').textContent=z[0];$('zt').textContent=z[1];$('zs').textContent=z[2]};$('zn').onclick=()=>{zi=(zi+1)%Z.length;zkr()};zkr();
-const cheer=()=>{const c=Object.keys(S.m).length,t=S.d.includes(key());$('cheer').textContent=c==240?'الحمد لله على تمام الحفظ، فداوم على المراجعة والعمل به.':t?'بارك الله فيك على ورد اليوم. اختر آية منه واعمل بها.':c?'أحسنتَ فيما مضى، ولا تنقطع اليوم ولو بآيات قليلة.':'ابدأ اليوم بنية صادقة، واستعن بالله.'};
+const cheer=()=>{const c=Object.keys(S.m).length,t=S.d.includes(key());$('cheer').textContent=c==PAGES?'الحمد لله على تمام الحفظ، فداوم على المراجعة والعمل به.':t?'بارك الله فيك على ورد اليوم. اختر آية منه واعمل بها.':c?'أحسنتَ فيما مضى، ولا تنقطع اليوم ولو بآيات قليلة.':'ابدأ اليوم بنية صادقة، واستعن بالله.'};
 $('today').addEventListener('click',cheer);cheer();
 $('time').oninput=cal;cal();render();
 
@@ -322,16 +608,11 @@ if('serviceWorker' in navigator){
     msg('جارٍ الدخول…');
     sb.auth.signInWithPassword(c).then(function(r){ if(r.error) msg(errMsg(r.error)); else { msg(''); el('accPass').value=''; } });
   });
-  el('accUp').addEventListener('click',function(){
-    var c=creds();
-    if(!c.email||!c.password){ msg('اكتب إيميل وكلمة مرور (٦ حروف على الأقل) لإنشاء الحساب.'); return; }
-    msg('جارٍ إنشاء الحساب…');
-    sb.auth.signUp(c).then(function(r){
-      if(r.error){ msg(errMsg(r.error)); return; }
-      if(r.data&&r.data.session){ msg(''); el('accPass').value=''; }
-      else { msg('تم إنشاء الحساب. لو مطلوب تأكيد الإيميل، افتح الرسالة ثم سجّل الدخول.'); }
-    });
-  });
+  // التسجيل العام مقفول — الحسابات بالدعوة من الأدمن فقط
+  if(el('accUp')) el('accUp').hidden=true;
+  window.__createAccount=function(email,password,meta){
+    return sb.auth.signUp({email:email,password:password,options:{data:meta||{}}});
+  };
   el('accOut').addEventListener('click',function(){ sb.auth.signOut().then(function(){ msg('خرجت من حسابك. تقدمك على الجهاز زي ما هو.'); }); });
   el('accSync').addEventListener('click',function(){ pull(); });
 
@@ -342,9 +623,11 @@ if('serviceWorker' in navigator){
     if(!user) return;
     sb.from('profiles').select('role,teacher_id,email,full_name').eq('id',user.id).maybeSingle().then(function(r){
       prof=r.data||null; applyRole();
+      try{ sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',user.id).then(function(){},function(){}); }catch(e){}
     },function(){});
   }
   function applyRole(){
+    try{ window.__sb=sb; window.__user=user; window.__prof=prof; if(window.__onAuth) window.__onAuth(prof,user); if(window.__onAuth2) window.__onAuth2(prof,user); }catch(e){}
     var t=el('teach'), b=el('becomeRow');
     if(!t||!b) return;
     if(prof&&prof.role==='teacher'){ t.hidden=false; b.hidden=true; loadStudents(); }
@@ -361,11 +644,12 @@ if('serviceWorker' in navigator){
       sb.from('wird_progress').select('user_id,data,updated_at').in('user_id',ids).then(function(rr){
         var rows=rr.data||[], by={}; rows.forEach(function(x){ by[x.user_id]=x; });
         list.innerHTML=st.map(function(s){
-          var d=by[s.id]||{}, data=(d.data||{}), mem=Object.keys(data.m||{}).length, days=(data.d||[]).length;
-          var plan=data.plan||2, total=Math.ceil(240/plan);
-          var doneDays=Math.floor(mem/plan);
+          var d=by[s.id]||{}, data=(d.data||{}), mem=Object.keys(data.m||{}).length;
+          var pl=data.plan||{unit:'page',n:4}; if(typeof pl==='number')pl={unit:'page',n:pl};
+          var den={page:604,quarter:240,hizb:60,juz:30,surah:604}[pl.unit]||604;
+          var daily=Math.max(1,Math.round((+pl.n||4)*604/den)), total=Math.ceil(604/daily), doneDays=Math.floor(mem/daily);
           return '<div class="rub"><b>'+esc(s.full_name||s.email||'طالب')+'</b>'+
-            '<div class="mut">حفظ '+N(mem)+' من ٢٤٠ ربعًا · تقدّم '+N(doneDays)+' من '+N(total)+' يومًا · خطة '+N(plan)+' ربع/يوم</div>'+
+            '<div class="mut">حفظ '+N(mem)+' من ٦٠٤ صفحة · تقدّم '+N(doneDays)+' من '+N(total)+' يومًا · ورده اليومي '+N(daily)+' صفحة</div>'+
             '<div class="mut">آخر نشاط: '+(d.updated_at?fmtDate(d.updated_at):'—')+'</div></div>';
         }).join('');
       },function(){ list.innerHTML='<div class="mut">تعذّر تحميل تقدم الطلاب.</div>'; });
@@ -431,4 +715,545 @@ if('serviceWorker' in navigator){
 
 })();
 
-</script></body></html>
+/* ===== لوحة الأدمن ===== */
+(function(){
+  var sec=document.getElementById('admin'); if(!sec) return;
+  var rows=[], teachers=[];
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function fmt(d){ if(!d) return '—'; try{ return new Date(d).toLocaleDateString('ar-EG'); }catch(e){ return '—'; } }
+  function msg(t){ var m=document.getElementById('admMsg'); if(m) m.textContent=t||''; }
+  var ROLE={student:'طالب',teacher:'مربي',admin:'أدمن'};
+
+  function drawKpi(k){
+    var box=document.getElementById('admKpi'); if(!box) return;
+    k=k||{};
+    var items=[['المستخدمون',k.users],['الطلاب',k.students],['المربيون',k.teachers],['موقوفون',k.suspended],
+               ['نشطون (٧ أيام)',k.active_7d],['لهم تقدم',k.with_progress],['متوسط الصفحات',k.avg_quarters]];
+    box.innerHTML=items.map(function(it){
+      return '<div class="kpi"><b>'+N(it[1]==null?0:it[1])+'</b><span>'+it[0]+'</span></div>';
+    }).join('');
+  }
+
+  function drawList(){
+    var box=document.getElementById('admList'); if(!box) return;
+    var q=(document.getElementById('admQ').value||'').trim().toLowerCase();
+    var fr=document.getElementById('admRole').value, fs=document.getElementById('admStatus').value;
+    var list=rows.filter(function(r){
+      if(fr&&r.role!==fr) return false;
+      if(fs&&(r.status||'active')!==fs) return false;
+      if(!q) return true;
+      return ((r.full_name||'')+' '+(r.email||'')).toLowerCase().indexOf(q)>-1;
+    });
+    if(!list.length){ box.innerHTML='<div class="mut">مفيش نتائج.</div>'; return; }
+    box.innerHTML=list.map(function(r){
+      var role=r.role||'student', st=r.status||'active';
+      var badge='<span class="badge '+(role==='admin'?'admin':role==='teacher'?'teacher':'')+'">'+(ROLE[role]||role)+'</span>';
+      if(st==='suspended') badge+=' <span class="badge suspended">موقوف</span>';
+      var tsel='';
+      if(role==='student'){
+        tsel='<select data-link="'+r.id+'" aria-label="المربي"><option value="">— اربط بمربي —</option>'+
+          teachers.map(function(t){ return '<option value="'+t.id+'"'+(r.teacher_id===t.id?' selected':'')+'>'+esc(t.full_name||t.email)+'</option>'; }).join('')+'</select>';
+      }
+      return '<div class="arow"><div class="who"><b>'+esc(r.full_name||r.email||'بدون اسم')+'</b> '+badge+
+        '<div class="mut" dir="ltr" style="font-size:12px">'+esc(r.email||'')+'</div>'+
+        '<div class="mut" style="font-size:12px">'+N(r.quarters||0)+' صفحة · '+N(r.days||0)+' يوم نشاط · آخر نشاط '+fmt(r.last_seen||r.last_save)+'</div></div>'+
+        '<div class="row" style="gap:6px">'+tsel+
+        (window.__user&&r.id===window.__user.id?'<span class="badge">أنت</span>':
+         '<button type="button" data-act="'+(st==='suspended'?'active':'suspended')+'" data-id="'+r.id+'">'+(st==='suspended'?'تفعيل':'إيقاف')+'</button>')+'</div></div>';
+    }).join('');
+  }
+
+  function load(){
+    var sb=window.__sb; if(!sb){ return; }
+    msg('جارٍ التحميل…');
+    sb.rpc('admin_stats').then(function(r){
+      if(r.error){ msg('تعذّر تحميل الإحصائيات: '+r.error.message); return; }
+      drawKpi(r.data);
+    });
+    sb.rpc('admin_users').then(function(r){
+      if(r.error){ msg('تعذّر تحميل المستخدمين: '+r.error.message); return; }
+      rows=r.data||[]; teachers=rows.filter(function(x){return x.role==='teacher'||x.role==='admin'});
+      msg(''); drawList();
+    });
+  }
+
+  window.__onAuth=function(prof,user){
+    if(prof&&prof.role==='admin'){ sec.hidden=false; load(); }
+    else { sec.hidden=true; }
+  };
+
+  sec.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-act]'); if(!b) return;
+    var sb=window.__sb; if(!sb) return;
+    b.disabled=true;
+    sb.rpc('admin_set_status',{target:b.getAttribute('data-id'),new_status:b.getAttribute('data-act')}).then(function(r){
+      b.disabled=false;
+      if(r.error){ msg('تعذّر التغيير: '+r.error.message); return; }
+      msg('تم التحديث.'); load();
+    });
+  });
+  sec.addEventListener('change',function(e){
+    var sel=e.target.closest('select[data-link]'); if(!sel||!sel.value) return;
+    var sb=window.__sb; if(!sb) return;
+    sb.rpc('admin_link_student',{student:sel.getAttribute('data-link'),teacher:sel.value}).then(function(r){
+      if(r.error){ msg('تعذّر الربط: '+r.error.message); return; }
+      msg('تم ربط الطالب بالمربي.'); load();
+    });
+  });
+  ['admQ','admRole','admStatus'].forEach(function(id){
+    var e=document.getElementById(id); if(e) e.addEventListener('input',drawList);
+  });
+  if(window.__prof) window.__onAuth(window.__prof,window.__user);
+})();
+
+/* ===== السجل اليومي والتقويم الشهري ===== */
+(function(){
+  var sec=document.getElementById('log'); if(!sec) return;
+  var cur=new Date(); cur.setDate(1);
+  var WD=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  var WD_S=['س','ح','ن','ث','ر','خ','ج'];
+  function ymd(d){ return d.toLocaleDateString('en-CA'); }
+  function counts(){
+    var m={};
+    Object.keys(S.m||{}).forEach(function(p){ var d=S.m[p]; if(d) m[d]=(m[d]||0)+1; });
+    Object.keys((S.qd)||{}).forEach(function(p){ var d=S.qd[p]; if(d) m[d]=(m[d]||0)+0.5; });
+    return m;
+  }
+  function level(n){ return n>=8?'l4':n>=5?'l3':n>=2?'l2':n>0?'l1':''; }
+  function drawCal(){
+    var c=counts(), grid=document.getElementById('calGrid'), title=document.getElementById('calTitle');
+    if(!grid) return;
+    var y=cur.getFullYear(), mo=cur.getMonth();
+    title.textContent=cur.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+    var first=new Date(y,mo,1), start=(first.getDay()+1)%7, days=new Date(y,mo+1,0).getDate();
+    var h=WD_S.map(function(w,i){return '<div class="wd" title="'+WD[i]+'">'+w+'</div>'}).join('');
+    for(var i=0;i<start;i++) h+='<div class="day empty"></div>';
+    var todayK=ymd(new Date());
+    for(var d=1;d<=days;d++){
+      var k=ymd(new Date(y,mo,d)), n=c[k]||0, lv=level(n);
+      h+='<button type="button" class="day '+(n?'has ':'')+lv+(k===todayK?' today':'')+'" data-k="'+k+'" aria-label="'+d+' — '+(n?N(Math.round(n))+' صفحة':'مفيش تسجيل')+'">'+N(d)+(n?'<i>'+N(Math.round(n))+'</i>':'')+'</button>';
+    }
+    grid.innerHTML=h;
+  }
+  function drawLog(){
+    var c=counts(), box=document.getElementById('logList'); if(!box) return;
+    var out=[], t=new Date();
+    for(var i=0;i<30;i++){
+      var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i), k=ymd(d), n=c[k]||0;
+      if(!n) continue;
+      out.push('<div class="logrow"><span>'+d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</span><b>'+N(Math.round(n))+' صفحة</b></div>');
+    }
+    box.innerHTML=out.length?out.join(''):'<div class="mut">لسه مفيش تسجيل. سجّل أول صفحة من «ورد اليوم» وهتظهر هنا.</div>';
+  }
+  function drawHint(k){
+    var c=counts(), n=c[k]||0, hint=document.getElementById('calHint');
+    if(!hint) return;
+    if(!k){ hint.textContent='اضغط أي يوم تشوف اللي اتسجل فيه.'; return; }
+    var d=new Date(k+'T00:00:00');
+    var pages=Object.keys(S.m||{}).filter(function(p){return S.m[p]===k}).map(Number).sort(function(a,b){return a-b});
+    hint.textContent=d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+' — '+(n?N(Math.round(n))+' صفحة'+(pages.length?' (صفحة '+N(pages[0])+(pages.length>1?' إلى '+N(pages[pages.length-1]):'')+')':''):'مفيش تسجيل');
+  }
+  document.getElementById('calPrev').addEventListener('click',function(){ cur.setMonth(cur.getMonth()-1); drawCal(); drawHint(''); });
+  document.getElementById('calNext').addEventListener('click',function(){ cur.setMonth(cur.getMonth()+1); drawCal(); drawHint(''); });
+  document.getElementById('calGrid').addEventListener('click',function(e){
+    var b=e.target.closest('button.day[data-k]'); if(!b) return; drawHint(b.getAttribute('data-k'));
+  });
+  window.__drawLog=function(){ drawCal(); drawLog(); };
+  window.__drawLog();
+})();
+
+/* ===== الملف الشخصي وصفحة التسجيل (مقفولة ورا الأدمن) ===== */
+(function(){
+  var el=function(i){return document.getElementById(i)};
+  var box=el('signupBox'), pb=el('profBox'); if(!box||!pb) return;
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})};
+  var ROLE={student:'طالب',teacher:'مربي قرآن',admin:'أدمن'};
+  function phoneOK(v){
+    var t=String(v||'').replace(/[^0-9+]/g,'');
+    if(/^01[0-9]{9}$/.test(t)) return '+20'+t.slice(1);
+    if(/^\+201[0-9]{9}$/.test(t)) return t;
+    if(/^\+[1-9][0-9]{7,14}$/.test(t)) return t;
+    return '';
+  }
+  function setMsg(id,t){ var e=el(id); if(e) e.textContent=t||''; }
+
+  window.__onAuth2=function(prof,user){
+    if(!user){ pb.hidden=true; box.hidden=true; return; }
+    pb.hidden=false;
+    var view=el('profView');
+    view.innerHTML='<b>'+esc(prof&&prof.full_name||'بدون اسم')+'</b> <span class="badge">'+esc(ROLE[(prof&&prof.role)||'student']||'')+'</span>'+
+      '<div class="mut" dir="ltr" style="font-size:12px">'+esc(user.email||'')+'</div>';
+    el('prName').value=(prof&&prof.full_name)||'';
+    el('prPhone').value=(prof&&prof.phone)||'';
+    var isAdmin=prof&&prof.role==='admin';
+    box.hidden=!isAdmin;
+    if(isAdmin) setMsg('suNote','أنت أدمن — تقدر تفتح حسابات من هنا. (التسجيل العام مقفول.)');
+  };
+
+  el('prSave').addEventListener('click',function(){
+    var sb=window.__sb, u=window.__user; if(!sb||!u) return;
+    var ph=phoneOK(el('prPhone').value);
+    if(el('prPhone').value && !ph){ setMsg('prMsg','رقم الموبايل مش مظبوط. اكتبه 01xxxxxxxxx أو +20…'); return; }
+    setMsg('prMsg','جارٍ الحفظ…');
+    sb.from('profiles').update({full_name:el('prName').value.trim(), phone:ph||null}).eq('id',u.id).then(function(r){
+      if(r.error){ setMsg('prMsg','تعذّر الحفظ: '+r.error.message); return; }
+      setMsg('prMsg','تم الحفظ.'); if(window.__prof){ window.__prof.full_name=el('prName').value.trim(); }
+    });
+  });
+
+  el('suForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var sb=window.__sb; if(!sb) return;
+    var name=el('suName').value.trim(), ph=phoneOK(el('suPhone').value), em=el('suEmail').value.trim(), pw=el('suPass').value;
+    var role=(document.querySelector('input[name=suRole]:checked')||{}).value||'student';
+    if(name.length<3){ setMsg('suMsg','اكتب الاسم الكامل.'); return; }
+    if(!ph){ setMsg('suMsg','رقم الموبايل مش مظبوط. اكتبه 01xxxxxxxxx أو +20…'); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ setMsg('suMsg','البريد الإلكتروني مش مظبوط.'); return; }
+    if(pw.length<8){ setMsg('suMsg','كلمة المرور ٨ حروف على الأقل.'); return; }
+    setMsg('suMsg','جارٍ إنشاء الحساب…');
+    sb.auth.signUp({email:em,password:pw,options:{data:{full_name:name,phone:ph,role:role,plan_unit:el('suUnit').value,plan_n:+el('suN').value||4}}}).then(function(r){
+      if(r.error){
+        var m=r.error.message||'';
+        if(/signup|disabled|not allowed/i.test(m)) setMsg('suMsg','التسجيل العام مقفول. الحساب لازم يتفتح من لوحة Supabase (Authentication → Users → Add user) أو بفتح التسجيل مؤقتًا.');
+        else setMsg('suMsg',m);
+        return;
+      }
+      setMsg('suMsg','تم إنشاء الحساب'+(r.data&&r.data.session?' وتسجيل الدخول.':' — الحساب محتاج تأكيد/تفعيل.'));
+      el('suForm').reset();
+    });
+  });
+  if(window.__prof) window.__onAuth2(window.__prof,window.__user);
+})();
+
+/* ===== تبويبات التنقل ===== */
+(function(){
+  var bar=document.querySelector('.tabbar'); if(!bar) return;
+  var secs=[].slice.call(document.querySelectorAll('[data-tab]'));
+  function go(t){
+    secs.forEach(function(sec){ sec.classList.toggle('tab-off', sec.getAttribute('data-tab')!==t); });
+    [].forEach.call(bar.querySelectorAll('button'),function(b){
+      var on=b.getAttribute('data-go')===t;
+      b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false');
+    });
+    try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
+  }
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-go]'); if(!b) return; go(b.getAttribute('data-go'));
+  });
+  window.__goTab=go;
+  go('home');
+})();
+
+/* ===== حركة خفيفة + شريط تقدم (تحترم تقليل الحركة) ===== */
+(function(){
+  var reduce=false; try{ reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var secs=[].slice.call(document.querySelectorAll('main > section, main > h2'));
+  secs.forEach(function(s){ s.classList.add('reveal'); });
+  if(!reduce && 'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{rootMargin:'0px 0px -6% 0px',threshold:.06});
+    secs.forEach(function(s){ io.observe(s); });
+  } else { secs.forEach(function(s){ s.classList.add('in'); }); }
+  var T=document.getElementById('today');
+  if(T){
+    function bar(){
+      if(!T.querySelector('.wbar')){ var b=document.createElement('div'); b.className='wbar'; b.innerHTML='<span></span>'; b.setAttribute('role','progressbar'); b.setAttribute('aria-valuemin','0'); b.setAttribute('aria-valuemax','604'); T.appendChild(b); }
+      var done=0; try{ done=Object.keys((S&&S.m)||{}).length; }catch(e){}
+      var w=T.querySelector('.wbar'); if(w){ w.setAttribute('aria-valuenow',String(done)); }
+      var p=Math.max(0,Math.min(100,Math.round(done/PAGES*100)));
+      var s=T.querySelector('.wbar span'); if(s) s.style.width=p+'%';
+    }
+    bar();
+    new MutationObserver(bar).observe(T,{childList:true});
+  }
+})();
+
+</script><script>
+/* ============================================================
+   وِرْد — المرحلة ٣: الورد الفائت وخطة التعويض
+   ============================================================ */
+(function(){
+  var el=function(i){return document.getElementById(i)};
+  var dk=function(d){return d.toLocaleDateString('en-CA')};
+  var ymd=function(k){var p=String(k).split('-');return new Date(+p[0],+p[1]-1,+p[2])};
+  var shift=function(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+  var arDate=function(k){try{return ymd(k).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}catch(e){return k}};
+
+  function perDay(){
+    var m={};
+    Object.keys(S.m||{}).forEach(function(p){var d=S.m[p];if(d)m[d]=(m[d]||0)+1});
+    var q=S.q||{},qd=S.qd||{};
+    Object.keys(q).forEach(function(p){var d=qd[p];if(d)m[d]=(m[d]||0)+0.5});
+    return m;
+  }
+  function startKey(){
+    if(S.start) return S.start;
+    var ks=Object.keys(perDay()).sort();
+    S.start=ks.length?ks[0]:dk(new Date()); save(); return S.start;
+  }
+  function extraFor(k){
+    var c=S.cmp; if(!c||!c.extra) return 0;
+    if(c.set && k<c.set) return 0;
+    if(c.until && k>c.until) return 0;
+    return c.extra;
+  }
+  function baseFor(k){
+    var log=S.plog||{}, ks=Object.keys(log).sort(), v=planPages();
+    for(var i=0;i<ks.length;i++){ if(ks[i]<=k) v=log[ks[i]]; else break; }
+    return v;
+  }
+  function ledger(){
+    var pd=perDay(), tk=dk(new Date()), s=ymd(startKey());
+    var exp=0,done=0,days=0,d=new Date(s);
+    var skip=+(S.skip||0);
+    if(dk(s)===tk) return {bl:0,exp:0,done:Math.round(pd[tk]||0),days:0,skip:skip,todayDone:pd[tk]||0};
+    while(dk(d)<=tk){var k=dk(d);exp+=baseFor(k);done+=(pd[k]||0);days++;d=shift(d,1)}
+    var bl=Math.max(0,Math.round(exp-done-skip));
+    return {bl:bl,exp:Math.round(exp),done:Math.round(done),days:days,skip:skip,todayDone:pd[tk]||0};
+  }
+  window.__ledger=ledger; window.__extraFor=extraFor;
+
+  /* ورد اليوم بيزيد بمقدار التعويض */
+  var baseRange=todayRange;
+  todayRange=function(){
+    var r=baseRange(), ex=extraFor(dk(new Date()));
+    if(ex>0) r=[r[0],Math.min(PAGES,r[1]+ex)];
+    return r;
+  };
+
+  function planSet(days){
+    var L=ledger(); if(!L.bl){ return; }
+    var n=Math.max(1,Math.min(90,+days||7));
+    var extra=Math.ceil(L.bl/n);
+    S.cmp={extra:extra,until:dk(shift(new Date(),n-1)),set:dk(new Date()),bl:L.bl,days:n};
+    save(); render();
+  }
+  function planClear(){ delete S.cmp; save(); render(); }
+  function skipArrears(){ var L=ledger(); if(!L.bl) return; S.skip=(+(S.skip||0))+L.bl; save(); render(); }
+  function undoSkip(){ delete S.skip; save(); render(); }
+
+  function drawCarry(){
+    var box=el('carryBody'); if(!box) return;
+    var L=ledger(), c=S.cmp, h='';
+    if(!L.bl && !c){
+      h='<div class="mut">مفيش متأخرات. إنت ماشي على وردك اليومي، وده اللي مطلوب.</div>';
+    } else if(!L.bl && c){
+      h='<div class="mut">خلّصت المتأخرات. خطة التعويض هتتقفل لوحدها.</div>';
+    } else {
+      h+='<div class="carry-num"><b>'+N(L.bl)+'</b><span>صفحة متأخرة</span></div>';
+      h+='<div class="mut">كان المفروض تحفظ '+N(L.exp)+' صفحة في '+N(L.days)+' يوم، حفظت '+N(L.done)+'. الفرق هو اللي فاضل.</div>';
+      if(c){
+        h+='<div class="carry-plan"><b>خطتك: +'+N(c.extra)+' صفحة كل يوم</b> لحد '+arDate(c.until)+' — يعني وردك اليومي '+N(planPages()+c.extra)+' صفحة.</div>';
+        h+='<div class="row" style="margin-top:8px"><button type="button" id="cmpEdit">عدّل المدة</button><button type="button" id="cmpOff">إلغاء التعويض</button></div>';
+      } else {
+        h+='<div class="mut" style="margin-top:8px">وزّع الفائت على أيام، والتطبيق يزوّد وردك اليومي لوحده.</div>';
+        h+='<div class="row" style="margin-top:8px"><button type="button" class="on" data-cmp="7">وزّع على ٧ أيام</button><button type="button" data-cmp="14">١٤ يومًا</button><button type="button" data-cmp="30">٣٠ يومًا</button></div>';
+        h+='<div class="row" style="margin-top:8px"><input id="cmpDays" type="number" min="1" max="90" value="10" aria-label="عدد أيام التعويض" style="width:5.5rem"><button type="button" id="cmpGo">وزّع على الأيام دي</button><button type="button" id="cmpSkip">تجاوز الفائت</button></div>';
+      }
+    }
+    if(L.skip) h+='<div class="mut" style="margin-top:10px">تجاوزت '+N(L.skip)+' صفحة. <button type="button" id="cmpUndo" class="linkish">رجّعها</button></div>';
+    box.innerHTML=h;
+    box.onclick=function(e){
+      var t=e.target.closest('button'); if(!t) return;
+      if(t.getAttribute('data-cmp')) planSet(t.getAttribute('data-cmp'));
+      else if(t.id==='cmpGo') planSet(el('cmpDays').value);
+      else if(t.id==='cmpSkip') skipArrears();
+      else if(t.id==='cmpUndo') undoSkip();
+      else if(t.id==='cmpOff') planClear();
+      else if(t.id==='cmpEdit'){ planClear(); var b=el('carryBody'); if(b) b.scrollIntoView({block:'center'}); }
+    };
+  }
+
+  /* سطر توضيحي داخل بطاقة ورد اليوم */
+  function decorate(){
+    var T=el('today'); if(!T) return;
+    var old=el('exNote'); if(old) old.remove();
+    var ex=extraFor(dk(new Date())), L=ledger();
+    if(ex<=0) return;
+    var d=document.createElement('div'); d.id='exNote'; d.className='mut'; d.style.margin='2px 0 8px';
+    d.textContent='منها '+N(ex)+' صفحة تعويض عن الورد الفائت'+(L.bl?' (فاضل '+N(L.bl)+')':'');
+    var acts=T.querySelector('.row');
+    if(acts&&acts.nextSibling) T.insertBefore(d,acts.nextSibling); else T.appendChild(d);
+  }
+
+  var origRender=render;
+  render=function(){
+    origRender();
+    try{
+      var tk=dk(new Date());
+      S.plog=S.plog||{};
+      if(S.plog[tk]!==planPages()){ S.plog[tk]=planPages(); save(); }
+      if(S.cmp && ((S.cmp.until && tk>S.cmp.until) || ledger().bl===0)){ delete S.cmp; save(); }
+      decorate(); drawCarry();
+      if(window.__drawStats) window.__drawStats();
+    }catch(e){}
+  };
+  drawCarry();
+  render();
+})();
+
+/* ============================================================
+   وِرْد — المرحلة ٤: إحصائيات أسبوعية وشهرية
+   ============================================================ */
+(function(){
+  var el=function(i){return document.getElementById(i)};
+  var dk=function(d){return d.toLocaleDateString('en-CA')};
+  var shift=function(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+  var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var WD1=['ح','ن','ث','ر','خ','ج','س'];
+  var mode=7;
+
+  function perDay(){
+    var m={};
+    Object.keys(S.m||{}).forEach(function(p){var d=S.m[p];if(d)m[d]=(m[d]||0)+1});
+    var q=S.q||{},qd=S.qd||{};
+    Object.keys(q).forEach(function(p){var d=qd[p];if(d)m[d]=(m[d]||0)+0.5});
+    return m;
+  }
+  function targetFor(k){ return planPages() + (window.__extraFor?window.__extraFor(k):0); }
+  function startKey(){ return S.start||''; }
+  function streaks(){
+    var ds=Object.keys(perDay()).sort(), best=0, run=0, prev=null;
+    ds.forEach(function(k){
+      if(prev && dk(shift(new Date(prev+'T00:00:00'),1))===k) run++; else run=1;
+      if(run>best) best=run; prev=k;
+    });
+    // current streak
+    var cur=0, d=new Date(), k=dk(d), pd=perDay();
+    if(!pd[k]) d=shift(d,-1);
+    while(pd[dk(d)]){cur++;d=shift(d,-1)}
+    return {best:best,cur:cur};
+  }
+  function period(n){
+    var pd=perDay(), t=new Date(), start=startKey(), days=[], sum=0, met=0, counted=0;
+    for(var i=n-1;i>=0;i--){
+      var d=shift(t,-i), k=dk(d), done=pd[k]||0;
+      days.push({k:k,d:d,done:done,t:targetFor(k)});
+      sum+=done;
+      if(!start||k>=start){counted++; if(done>=targetFor(k)) met++;}
+    }
+    return {days:days,sum:sum,met:met,counted:counted};
+  }
+  function draw(){
+    var box=el('statsBody'); if(!box) return;
+    var P=period(mode), S2=streaks();
+    var max=1; P.days.forEach(function(x){ if(x.done>max)max=x.done; });
+    var ratio=P.counted?Math.round(P.met/P.counted*100):0;
+    var avg=P.counted?(P.sum/P.counted):0;
+    var h='';
+    h+='<div class="kpis" style="margin-bottom:14px">'
+      +'<div class="kpi"><b>'+N(ratio)+'٪</b><span>الالتزام</span></div>'
+      +'<div class="kpi"><b>'+(avg?N(Math.round(avg*10)/10):'٠')+'</b><span>متوسط الصفحات في اليوم</span></div>'
+      +'<div class="kpi"><b>'+N(S2.best)+'</b><span>أطول سلسلة (يوم)</span></div>'
+      +'<div class="kpi"><b>'+N(S2.cur)+'</b><span>السلسلة الحالية</span></div>'
+      +'</div>';
+    h+='<div class="chart-wrap"><div class="chart">';
+    P.days.forEach(function(x,i){
+      var pct=Math.max(0,Math.min(100,Math.round(x.done/max*100)));
+      var tpct=Math.max(0,Math.min(100,Math.round(x.t/max*100)));
+      var lbl=mode===7?WD1[x.d.getDay()]:((i%5===0)?N(x.d.getDate()):'');
+      var title=WD[x.d.getDay()]+' '+x.d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'})+' — '+N(x.done)+' صفحة';
+      h+='<div class="c'+(x.done?'':' zero')+'" title="'+title+'"><i class="t" style="bottom:'+tpct+'%"></i><div class="b" style="height:'+pct+'%"></div><b class="l">'+lbl+'</b></div>';
+    });
+    h+='</div></div>';
+    h+='<div class="mut" style="margin-top:6px">الخط الذهبي هو وردك المطلوب في اليوم. مجموع الفترة: '+N(Math.round(P.sum))+' صفحة.</div>';
+    h+='<div class="mut" id="stNote" style="margin-top:8px"></div>';
+    box.innerHTML=h;
+    var btns=box.parentNode.querySelectorAll('[data-st]');
+    [].forEach.call(btns,function(b){ b.classList.toggle('on',+b.getAttribute('data-st')===mode); });
+    if(el('stNote')) el('stNote').textContent = P.counted?('الالتزام محسوب على '+N(P.counted)+' يوم من أيام خطتك.'):'';
+  }
+  window.__drawStats=draw;
+  var sec=el('stats'); if(sec){
+    sec.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-st]'); if(!b) return;
+      mode=+b.getAttribute('data-st'); draw();
+    });
+  }
+  var origLog=window.__drawLog;
+  window.__drawLog=function(){ if(origLog) origLog(); try{draw()}catch(e){} };
+  draw();
+})();
+
+</script>
+<script>
+/* ============================================================
+   وِرْد — المرحلة ٥ (واجهة): التذكير اليومي
+   ============================================================ */
+(function(){
+  var el=function(i){return document.getElementById(i)};
+  var dk=function(d){return d.toLocaleDateString('en-CA')};
+  var sec=el('remind'); if(!sec) return;
+  S.rem=S.rem||{time:'05:30',on:false};
+  var supported=('Notification' in window);
+  var isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(isIOS&&!standalone&&el('remIos')) el('remIos').hidden=false;
+
+  function fmt(t){
+    var p=String(t||'05:30').split(':'),h=+p[0],m=+p[1];
+    var ap=h<12?'ص':'م',h12=h%12; if(h12===0)h12=12;
+    return N(h12)+':'+(m<10?'٠':'')+N(m)+' '+ap;
+  }
+  function msg(t){ var m=el('remMsg'); if(m) m.textContent=t||''; }
+  function draw(){
+    if(el('time')) el('time').value=S.rem.time||'05:30';
+    var b=el('remOn');
+    if(b){ b.textContent=S.rem.on?'التذكير مفعّل':'فعّل التذكير'; b.className=S.rem.on?'on':''; }
+    if(S.rem.on) msg('هنفكّرك الساعة '+fmt(S.rem.time)+' لو وردك لسه ما اتسجلش.');
+    else msg(supported?'التذكير متوقف.':'متصفحك مش بيدعم الإشعارات، فهنعرضلك تنبيه جوه التطبيق.');
+  }
+  function show(title,body){
+    try{
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(function(r){
+          if(r&&r.showNotification) r.showNotification(title,{body:body,icon:'icon-192.png',badge:'icon-192.png',tag:'wird-daily',dir:'rtl',lang:'ar'});
+          else if(supported&&Notification.permission==='granted') new Notification(title,{body:body,icon:'icon-192.png'});
+        }).catch(function(){ try{ if(supported&&Notification.permission==='granted') new Notification(title,{body:body}); }catch(e){} });
+        return;
+      }
+      if(supported&&Notification.permission==='granted') new Notification(title,{body:body,icon:'icon-192.png'});
+      else banner(title,body);
+    }catch(e){ banner(title,body); }
+  }
+  function banner(title,body){
+    var b=el('remBanner'); if(!b) return;
+    b.hidden=false; b.innerHTML='<b>'+title+'</b><div class="mut">'+body+'</div><button type="button" id="remX" aria-label="إغلاق" style="position:absolute;inset-inline-end:8px;top:8px;min-height:32px;padding:0 10px">×</button>';
+    b.style.position='relative';
+    var x=el('remX'); if(x) x.onclick=function(){b.hidden=true};
+  }
+  function todayDone(){
+    try{ var r=todayRange(); return remIn(r)===0; }catch(e){ return false; }
+  }
+  function check(){
+    if(!S.rem||!S.rem.on) return;
+    var now=new Date(), tk=dk(now), t=S.rem.time||'05:30';
+    if(S.rem.last===tk) return;
+    var p=t.split(':'), due=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0]||5,+p[1]||30,0,0);
+    if(now<due) return;
+    S.rem.last=tk; save();
+    if(todayDone()) return;
+    var a=todayRange();
+    show('وِرْد — وردك النهاردة','صفحة '+N(a[0])+(a[1]>a[0]?' إلى '+N(a[1]):'')+' لسه مستنياك. متقطعتش.');
+  }
+  if(el('time')) el('time').onchange=function(){ S.rem.time=el('time').value||'05:30'; save(); draw(); };
+  if(el('remOn')) el('remOn').onclick=function(){
+    if(S.rem.on){ S.rem.on=false; delete S.rem.last; save(); draw(); return; }
+    S.rem.time=(el('time')&&el('time').value)||S.rem.time||'05:30';
+    if(supported&&Notification.permission!=='granted'){
+      try{
+        Notification.requestPermission().then(function(p){
+          if(p==='granted'){ S.rem.on=true; delete S.rem.last; save(); draw(); show('وِرْد','تم تفعيل التذكير. ده شكل الإشعار.'); }
+          else { S.rem.on=true; delete S.rem.last; save(); draw(); msg('الإشعارات مقفولة من إعدادات المتصفح، فهنعرضلك تنبيه جوه التطبيق بدالها.'); }
+        },function(){ S.rem.on=true; save(); draw(); });
+      }catch(e){ S.rem.on=true; save(); draw(); }
+      return;
+    }
+    S.rem.on=true; delete S.rem.last; save(); draw();
+  };
+  if(el('remTest')) el('remTest').onclick=function(){ show('وِرْد','ده شكل تذكير وردك. تقدر تقفله من زرار «التذكير مفعّل».'); };
+  draw();
+  setInterval(check,60000); setTimeout(check,4000);
+})();
+
+</script>
+</body></html>
