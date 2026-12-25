@@ -212,9 +212,11 @@ dialog::backdrop{background:rgba(18,32,25,.45);backdrop-filter:blur(2px)}
 <section class="today" style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
 <section class="today" id="today"></section>
 <p id="cheer" style="text-align:center;color:var(--teal);font-weight:700"></p>
-<h2>مراجعة ما سبق</h2><div id="rev" class="row"></div>
-<h2>خريطة المصحف</h2><div class="mut">كل صف جزء، وكل مربع صفحة. اضغط المربع لقراءته.</div><div id="map"></div>
-<h2>فتح سورة</h2><select id="sel"></select>
+<section class="today" id="mapCard">
+<h2 style="margin:0 0 8px">مراجعة ما سبق</h2><div id="rev" class="row"></div>
+<h2 style="margin:24px 0 8px">خريطة المصحف</h2><div class="mut">كل صف جزء، وكل مربع صفحة. اضغط المربع لقراءته.</div><div id="map" style="margin-top:12px"></div>
+<h2 style="margin:24px 0 8px">فتح سورة</h2><select id="sel" aria-label="اختر سورة"></select>
+</section>
 <section class="today" id="log">
 <h2 style="margin:0 0 4px">السجل والتقويم</h2>
 <div class="mut">شوف كل يوم كام صفحة اتسجلت، وارجع لأي يوم فاتك.</div>
