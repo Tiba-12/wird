@@ -189,6 +189,24 @@ dialog::backdrop{background:rgba(18,32,25,.45);backdrop-filter:blur(2px)}
   #text,.pg .ay{font-size:var(--fs-lg)}
 }
 
+
+/* ---------- التقويم والسجل ---------- */
+.calbar{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:var(--s4) 0 var(--s3)}
+.calbar b{font-size:var(--fs-lg);font-weight:600}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calgrid .wd{font-size:var(--fs-xs);color:var(--ink-2);text-align:center;padding-bottom:4px}
+.calgrid .day{aspect-ratio:1/1;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--fs-xs);color:var(--ink-2);cursor:pointer;padding:0;min-height:0}
+.calgrid .day.empty{background:transparent;border-color:transparent;cursor:default}
+.calgrid .day.has{border-color:var(--line-2);color:var(--ink);font-weight:600}
+.calgrid .day.l1{background:rgba(27,47,39,.10)}
+.calgrid .day.l2{background:rgba(27,47,39,.20)}
+.calgrid .day.l3{background:rgba(27,47,39,.34);color:#fff}
+.calgrid .day.l4{background:var(--green-800);color:#F7F2E6;border-color:var(--green-800)}
+.calgrid .day.today{box-shadow:inset 0 0 0 2px var(--gold-600)}
+.calgrid .day i{font-style:normal;font-size:10px;opacity:.8}
+.logrow{display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s2) 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
+.logrow:last-child{border-bottom:0}
+
 </style></head><body><main>
 <div class="hero"><div class="hero-bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><h1>وِرْد</h1><div class="hero-tag" id="tag">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div><div class="orn" aria-hidden="true">◆ ◆ ◆</div></div>
 <section class="today" style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
@@ -197,6 +215,16 @@ dialog::backdrop{background:rgba(18,32,25,.45);backdrop-filter:blur(2px)}
 <h2>مراجعة ما سبق</h2><div id="rev" class="row"></div>
 <h2>خريطة المصحف</h2><div class="mut">كل صف جزء، وكل مربع صفحة. اضغط المربع لقراءته.</div><div id="map"></div>
 <h2>فتح سورة</h2><select id="sel"></select>
+<section class="today" id="log">
+<h2 style="margin:0 0 4px">السجل والتقويم</h2>
+<div class="mut">شوف كل يوم كام صفحة اتسجلت، وارجع لأي يوم فاتك.</div>
+<div class="calbar"><button type="button" id="calPrev" aria-label="الشهر السابق">›</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="الشهر التالي">‹</button></div>
+<div class="calgrid" id="calGrid"></div>
+<div class="mut" id="calHint" style="margin-top:8px"></div>
+<h3 style="margin:24px 0 8px">آخر ٣٠ يومًا</h3>
+<div id="logList"></div>
+</section>
+
 <h2>التذكير اليومي</h2><div class="mut">اختر الوقت ثم أضف تكرارًا يوميًا إلى تقويم Google، وسيصلك إشعاره على هاتفك.</div>
 <div class="row"><input type="time" id="time" value="05:30" aria-label="وقت التذكير"><a class="btn on" id="cal" target="_blank" rel="noopener">أضف التذكير</a></div>
 <p class="mut">تقدمك محفوظ على هذا الجهاز وهذا المتصفح فقط.</p>
@@ -270,7 +298,27 @@ dialog::backdrop{background:rgba(18,32,25,.45);backdrop-filter:blur(2px)}
 <button type="button" id="accSync">مزامنة الآن</button>
 <button type="button" id="accOut">خروج</button>
 </div>
-<div id="accMsg" class="mut" style="margin-top:8px"></div><div class="row" id="becomeRow" style="justify-content:center;margin-top:10px" hidden><button type="button" id="becomeT">أنا مربّي قرآن — فعّل حساب المربي</button></div>
+<div id="accMsg" class="mut" style="margin-top:8px"></div>
+<div id="profBox" hidden style="margin-top:14px;text-align:right">
+  <div class="mut">بياناتك</div>
+  <div id="profView" style="margin:6px 0 10px"></div>
+  <div class="row"><input id="prName" placeholder="الاسم"><input id="prPhone" dir="ltr" inputmode="tel" placeholder="الموبايل"><button type="button" id="prSave">حفظ</button></div>
+  <div class="mut" id="prMsg" style="margin-top:6px"></div>
+</div>
+<div id="signupBox" hidden style="margin-top:16px;text-align:right">
+  <h3 style="margin:0 0 6px">إنشاء حساب</h3>
+  <div class="mut" id="suNote">التسجيل بالدعوة فقط — الأدمن هو اللي بيفتح الحسابات.</div>
+  <form id="suForm" style="display:grid;gap:8px;margin-top:10px">
+    <input id="suName" placeholder="الاسم الكامل" autocomplete="name" required>
+    <input id="suPhone" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx أو +20…" autocomplete="tel" required>
+    <input id="suEmail" dir="ltr" type="email" placeholder="البريد الإلكتروني" autocomplete="email" required>
+    <input id="suPass" dir="ltr" type="password" placeholder="كلمة المرور (٨ حروف على الأقل)" minlength="8" autocomplete="new-password" required>
+    <div class="row"><select id="suUnit" aria-label="وحدة الخطة"><option value="page">صفحة</option><option value="quarter">ربع</option><option value="hizb">حزب</option><option value="juz">جزء</option></select><input id="suN" type="number" min="1" value="4" aria-label="المقدار اليومي" style="width:6rem"></div>
+    <div class="row" role="radiogroup" aria-label="نوع الحساب"><label class="row" style="gap:6px"><input type="radio" name="suRole" value="student" checked> طالب</label><label class="row" style="gap:6px"><input type="radio" name="suRole" value="teacher"> شيخ/مربي قرآن</label></div>
+    <button type="submit" class="on">إنشاء الحساب</button>
+  </form>
+  <div class="mut" id="suMsg" style="margin-top:8px"></div>
+</div><div class="row" id="becomeRow" style="justify-content:center;margin-top:10px" hidden><button type="button" id="becomeT">أنا مربّي قرآن — فعّل حساب المربي</button></div>
 </section>
 </main>
 <dialog id="dlg"><div class="bar"><button id="x">إغلاق</button><button id="nx">التالية</button><button id="pv">السابقة</button><button id="tw">صفحتان</button><button id="h">إخفاء للتسميع</button><button id="p" aria-label="تكبير الخط">أ+</button><button id="m" aria-label="تصغير الخط">أ−</button></div><div id="text"></div></dialog>
@@ -346,12 +394,13 @@ function render(){
    row.append(Object.assign(document.createElement('span'),{textContent:N(j)}));
    for(let p=x;p<=y;p++){const bb=btn('',(S.m[p]?'on':'')+(p>=a&&p<=b?' now':''),()=>show(p-1));bb.setAttribute('aria-label','صفحة '+N(p)+(S.m[p]?' محفوظة':''));row.append(bb)}
    M.append(row)}
+ if(window.__drawLog)try{window.__drawLog()}catch(e){}
 }
 const tick=()=>{if(!S.d.includes(key()))S.d.push(key())};
 function markPage(p,level){
  if(!level){delete S.m[p];delete S.v[p];if(S.q)delete S.q[p];}
  else if(level>=1){S.m[p]=key();S.v[p]=key();if(S.q)delete S.q[p];tick();}
- else {if(S.q)S.q[p]=level;delete S.m[p];tick();}
+ else {if(!S.q)S.q={};if(!S.qd)S.qd={};S.q[p]=level;S.qd[p]=key();delete S.m[p];tick();}
  save();render();
 }
 const P=D.P.map(x=>x-1);let pg=0,ra=0,rb=0;
@@ -510,7 +559,7 @@ if('serviceWorker' in navigator){
     },function(){});
   }
   function applyRole(){
-    try{ window.__sb=sb; window.__user=user; window.__prof=prof; if(window.__onAuth) window.__onAuth(prof,user); }catch(e){}
+    try{ window.__sb=sb; window.__user=user; window.__prof=prof; if(window.__onAuth) window.__onAuth(prof,user); if(window.__onAuth2) window.__onAuth2(prof,user); }catch(e){}
     var t=el('teach'), b=el('becomeRow');
     if(!t||!b) return;
     if(prof&&prof.role==='teacher'){ t.hidden=false; b.hidden=true; loadStudents(); }
@@ -686,6 +735,124 @@ if('serviceWorker' in navigator){
     var e=document.getElementById(id); if(e) e.addEventListener('input',drawList);
   });
   if(window.__prof) window.__onAuth(window.__prof,window.__user);
+})();
+
+/* ===== السجل اليومي والتقويم الشهري ===== */
+(function(){
+  var sec=document.getElementById('log'); if(!sec) return;
+  var cur=new Date(); cur.setDate(1);
+  var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  function ymd(d){ return d.toLocaleDateString('en-CA'); }
+  function counts(){
+    var m={};
+    Object.keys(S.m||{}).forEach(function(p){ var d=S.m[p]; if(d) m[d]=(m[d]||0)+1; });
+    Object.keys((S.qd)||{}).forEach(function(p){ var d=S.qd[p]; if(d) m[d]=(m[d]||0)+0.5; });
+    return m;
+  }
+  function level(n){ return n>=8?'l4':n>=5?'l3':n>=2?'l2':n>0?'l1':''; }
+  function drawCal(){
+    var c=counts(), grid=document.getElementById('calGrid'), title=document.getElementById('calTitle');
+    if(!grid) return;
+    var y=cur.getFullYear(), mo=cur.getMonth();
+    title.textContent=cur.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+    var first=new Date(y,mo,1), start=first.getDay(), days=new Date(y,mo+1,0).getDate();
+    var h=WD.map(function(w){return '<div class="wd">'+w.slice(0,3)+'</div>'}).join('');
+    for(var i=0;i<start;i++) h+='<div class="day empty"></div>';
+    var todayK=ymd(new Date());
+    for(var d=1;d<=days;d++){
+      var k=ymd(new Date(y,mo,d)), n=c[k]||0, lv=level(n);
+      h+='<button type="button" class="day '+(n?'has ':'')+lv+(k===todayK?' today':'')+'" data-k="'+k+'" aria-label="'+d+' — '+(n?N(Math.round(n))+' صفحة':'مفيش تسجيل')+'">'+N(d)+(n?'<i>'+N(Math.round(n))+'</i>':'')+'</button>';
+    }
+    grid.innerHTML=h;
+  }
+  function drawLog(){
+    var c=counts(), box=document.getElementById('logList'); if(!box) return;
+    var out=[], t=new Date();
+    for(var i=0;i<30;i++){
+      var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i), k=ymd(d), n=c[k]||0;
+      if(!n) continue;
+      out.push('<div class="logrow"><span>'+d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</span><b>'+N(Math.round(n))+' صفحة</b></div>');
+    }
+    box.innerHTML=out.length?out.join(''):'<div class="mut">لسه مفيش تسجيل. سجّل أول صفحة من «ورد اليوم» وهتظهر هنا.</div>';
+  }
+  function drawHint(k){
+    var c=counts(), n=c[k]||0, hint=document.getElementById('calHint');
+    if(!hint) return;
+    if(!k){ hint.textContent='اضغط أي يوم تشوف اللي اتسجل فيه.'; return; }
+    var d=new Date(k+'T00:00:00');
+    var pages=Object.keys(S.m||{}).filter(function(p){return S.m[p]===k}).map(Number).sort(function(a,b){return a-b});
+    hint.textContent=d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+' — '+(n?N(Math.round(n))+' صفحة'+(pages.length?' (صفحة '+N(pages[0])+(pages.length>1?' إلى '+N(pages[pages.length-1]):'')+')':''):'مفيش تسجيل');
+  }
+  document.getElementById('calPrev').addEventListener('click',function(){ cur.setMonth(cur.getMonth()-1); drawCal(); drawHint(''); });
+  document.getElementById('calNext').addEventListener('click',function(){ cur.setMonth(cur.getMonth()+1); drawCal(); drawHint(''); });
+  document.getElementById('calGrid').addEventListener('click',function(e){
+    var b=e.target.closest('button.day[data-k]'); if(!b) return; drawHint(b.getAttribute('data-k'));
+  });
+  window.__drawLog=function(){ drawCal(); drawLog(); };
+  window.__drawLog();
+})();
+
+/* ===== الملف الشخصي وصفحة التسجيل (مقفولة ورا الأدمن) ===== */
+(function(){
+  var el=function(i){return document.getElementById(i)};
+  var box=el('signupBox'), pb=el('profBox'); if(!box||!pb) return;
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})};
+  var ROLE={student:'طالب',teacher:'مربي قرآن',admin:'أدمن'};
+  function phoneOK(v){
+    var t=String(v||'').replace(/[^0-9+]/g,'');
+    if(/^01[0-9]{9}$/.test(t)) return '+20'+t.slice(1);
+    if(/^\+201[0-9]{9}$/.test(t)) return t;
+    if(/^\+[1-9][0-9]{7,14}$/.test(t)) return t;
+    return '';
+  }
+  function setMsg(id,t){ var e=el(id); if(e) e.textContent=t||''; }
+
+  window.__onAuth2=function(prof,user){
+    if(!user){ pb.hidden=true; box.hidden=true; return; }
+    pb.hidden=false;
+    var view=el('profView');
+    view.innerHTML='<b>'+esc(prof&&prof.full_name||'بدون اسم')+'</b> <span class="badge">'+esc(ROLE[(prof&&prof.role)||'student']||'')+'</span>'+
+      '<div class="mut" dir="ltr" style="font-size:12px">'+esc(user.email||'')+'</div>';
+    el('prName').value=(prof&&prof.full_name)||'';
+    el('prPhone').value=(prof&&prof.phone)||'';
+    var isAdmin=prof&&prof.role==='admin';
+    box.hidden=!isAdmin;
+    if(isAdmin) setMsg('suNote','أنت أدمن — تقدر تفتح حسابات من هنا. (التسجيل العام مقفول.)');
+  };
+
+  el('prSave').addEventListener('click',function(){
+    var sb=window.__sb, u=window.__user; if(!sb||!u) return;
+    var ph=phoneOK(el('prPhone').value);
+    if(el('prPhone').value && !ph){ setMsg('prMsg','رقم الموبايل مش مظبوط. اكتبه 01xxxxxxxxx أو +20…'); return; }
+    setMsg('prMsg','جارٍ الحفظ…');
+    sb.from('profiles').update({full_name:el('prName').value.trim(), phone:ph||null}).eq('id',u.id).then(function(r){
+      if(r.error){ setMsg('prMsg','تعذّر الحفظ: '+r.error.message); return; }
+      setMsg('prMsg','تم الحفظ.'); if(window.__prof){ window.__prof.full_name=el('prName').value.trim(); }
+    });
+  });
+
+  el('suForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var sb=window.__sb; if(!sb) return;
+    var name=el('suName').value.trim(), ph=phoneOK(el('suPhone').value), em=el('suEmail').value.trim(), pw=el('suPass').value;
+    var role=(document.querySelector('input[name=suRole]:checked')||{}).value||'student';
+    if(name.length<3){ setMsg('suMsg','اكتب الاسم الكامل.'); return; }
+    if(!ph){ setMsg('suMsg','رقم الموبايل مش مظبوط. اكتبه 01xxxxxxxxx أو +20…'); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ setMsg('suMsg','البريد الإلكتروني مش مظبوط.'); return; }
+    if(pw.length<8){ setMsg('suMsg','كلمة المرور ٨ حروف على الأقل.'); return; }
+    setMsg('suMsg','جارٍ إنشاء الحساب…');
+    sb.auth.signUp({email:em,password:pw,options:{data:{full_name:name,phone:ph,role:role,plan_unit:el('suUnit').value,plan_n:+el('suN').value||4}}}).then(function(r){
+      if(r.error){
+        var m=r.error.message||'';
+        if(/signup|disabled|not allowed/i.test(m)) setMsg('suMsg','التسجيل العام مقفول. الحساب لازم يتفتح من لوحة Supabase (Authentication → Users → Add user) أو بفتح التسجيل مؤقتًا.');
+        else setMsg('suMsg',m);
+        return;
+      }
+      setMsg('suMsg','تم إنشاء الحساب'+(r.data&&r.data.session?' وتسجيل الدخول.':' — الحساب محتاج تأكيد/تفعيل.'));
+      el('suForm').reset();
+    });
+  });
+  if(window.__prof) window.__onAuth2(window.__prof,window.__user);
 })();
 
 /* ===== حركة خفيفة + شريط تقدم (تحترم تقليل الحركة) ===== */
