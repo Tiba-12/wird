@@ -149,7 +149,9 @@ function planPages(){const n=+((S.plan&&S.plan.n)||4),u=(S.plan&&S.plan.unit)||'
   if(u==='surah')return Math.max(1,remIn(surahRange(Math.max(1,Math.min(114,n)))));
   return Math.max(1,Math.min(PAGES,n));}
 const TOTAL=()=>Math.max(1,Math.ceil((PAGES-doneCount())/planPages()));
-function todayRange(){const n=planPages();let p=1;while(p<=PAGES&&S.m[p])p++;if(p>PAGES)p=PAGES;return [p,Math.min(PAGES,p+n-1)];};;
+function todayRange(){const pl=S.plan||{},u=pl.unit,n=+pl.n||4;
+  if(u==='surah'){const r=surahRange(Math.max(1,Math.min(114,n)));let a=r[0];while(a<=r[1]&&S.m[a])a++;if(a>r[1])a=r[0];return [a,r[1]];}
+  const k=planPages();let p=1;while(p<=PAGES&&S.m[p])p++;if(p>PAGES)p=PAGES;return [p,Math.min(PAGES,p+k-1)];};;
 const name=r=>{const a=A[st[r-1]],b=A[st[r]-1],f=x=>D.S[x[0]][0]+' '+N(x[1]);return 'من '+f(a)+' إلى '+f(b)};
 function btn(t,c,f){const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;return b}
 function render(){
