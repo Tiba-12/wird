@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0e3d2e"><link rel="apple-touch-icon" href="icon-192.png"><title>وِرْد — متابعة الحفظ</title>
 <meta name="claude:search" content="منصة عربية لمتابعة حفظ القرآن على خطة ١٢٠ يومًا، ربعان كل يوم بدءًا من آخر المصحف. تعرض نص المصحف للمراجعة مع إخفاء الآيات للتسميع، وخريطة للأرباع الـ٢٤٠، ورابط تذكير يومي.">
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Reem+Kufi:wght@500;600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Reem+Kufi:wght@500;600&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#edf2ef;--card:#fbfdfb;--ink:#14302b;--mut:#5b716c;--teal:#1d5c4f;--on:#fff;--gold:#a57f2c;--line:#d3dfd9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1d1a;--card:#132723;--ink:#e3eee9;--mut:#92aaa3;--teal:#62b59f;--on:#08201b;--gold:#d3ae5c;--line:#24403a}}
@@ -35,67 +35,82 @@ dialog{width:100%;height:100%;max-width:720px;max-height:100%;border:0;margin:au
 #dlg .pg{min-height:0;height:100%;max-width:none;overflow:auto;padding:2px 4px}@media(min-aspect-ratio:1/1){#dlg .pg{max-width:72vh}}#dlg .hd{font-size:11px;margin:0}#dlg #text h3{margin:2px;line-height:1.7}#dlg .pn{font-size:11px;line-height:1.4}
 
 <style>
-/* ===== نسخة التصميم الإسلامي: طبقة تنسيق فوق الأصل — المحتوى والوظائف كما هي ===== */
+/* ===== وِرْد — طبقة التصميم الاحترافي (روح «التأسيس القرآني»: هدوء، ورق دافي، أخضر عميق، ذهبي) ===== */
 :root{
---bg:#f2e8d5;--card:#fbf5e9;--ink:#1d2a22;--mut:#6c6353;
---teal:#0e3d2e;--on:#fbf5e9;--gold:#a67c2e;--line:#dccdb0;
---serif:'Amiri','Amiri Quran',Georgia,serif;
+--bg:#f6f2ea;--card:#fffdf8;--ink:#1f322c;--mut:#6f7b74;
+--teal:#123c31;--on:#fdf9ef;--gold:#a5844f;--line:#e4dcc9;
+--serif:'Amiri',Georgia,serif;--sans:'Tajawal',sans-serif;
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
---bg:#0b1a14;--card:#12241c;--ink:#f0e7d4;--mut:#a9b8ab;
---teal:#8ecbaa;--on:#0b1a14;--gold:#d9b263;--line:#2a4638;
+--bg:#0d1a16;--card:#14241e;--ink:#f2ecdd;--mut:#a6b3a9;
+--teal:#8ecbaa;--on:#0d1a16;--gold:#d3ae63;--line:#27392f;
 }}
-:root[data-theme=dark]{
---bg:#0b1a14;--card:#12241c;--ink:#f0e7d4;--mut:#a9b8ab;
---teal:#8ecbaa;--on:#0b1a14;--gold:#d9b263;--line:#2a4638;
-}
+:root[data-theme=dark]{--bg:#0d1a16;--card:#14241e;--ink:#f2ecdd;--mut:#a6b3a9;--teal:#8ecbaa;--on:#0d1a16;--gold:#d3ae63;--line:#27392f}
 html{background:var(--bg)}
-body{background:var(--bg);color:var(--ink);font-family:'Tajawal',sans-serif;line-height:1.8;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-background-image:radial-gradient(rgba(120,95,40,.10) 1px,transparent 1px);background-size:5px 5px;opacity:.55}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::before{opacity:.35;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px)}}
-main{position:relative;z-index:1}
-::selection{background:rgba(166,124,46,.28)}
-.wird-top{max-width:640px;margin:4px auto 14px;padding:10px 8px 0;text-align:center}
-.wird-bas{font-family:'Amiri Quran','Amiri',serif;font-size:clamp(19px,5.2vw,26px);line-height:2.1;color:var(--gold)}
-.wird-rule{display:flex;align-items:center;gap:12px;margin:8px 6px 4px;color:var(--gold)}
-.wird-rule::before,.wird-rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.8}
-.wird-rule span{font-family:'Amiri',serif;font-size:17px;line-height:1;color:var(--gold)}
-.wird-salla{font-family:'Amiri',serif;font-size:15px;color:var(--mut);margin-top:2px}
-h1,h2{font-family:var(--serif);font-weight:700}
-h1{font-size:clamp(34px,10vw,46px);line-height:1.25;color:var(--teal);text-align:center;margin:6px 0 2px}
-h1::after{content:"";display:block;width:82px;height:3px;margin:10px auto 0;border-radius:3px;
-background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-main>h1+div.mut{font-family:'Amiri Quran','Amiri',serif;font-size:clamp(15px,4.1vw,18px);line-height:2;color:var(--teal);text-align:center;margin-top:4px}
-h2{font-size:23px;color:var(--teal);margin:34px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line);position:relative}
-h2::after{content:"";position:absolute;right:0;bottom:-1px;width:58px;height:2px;background:var(--gold)}
-.mut{color:var(--mut)}
-.today{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);
-border-radius:6px 6px 20px 20px;padding:18px 16px;margin-top:16px;
-box-shadow:0 10px 24px -20px rgba(20,42,34,.55),0 1px 0 rgba(255,255,255,.6) inset}
-button,a.btn,input,select{font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);
-padding:9px 16px;cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s,color .15s}
-button:hover,a.btn:hover{border-color:var(--gold)}
-.on{background:var(--teal);color:var(--on);border-color:var(--teal);box-shadow:0 8px 16px -12px rgba(14,61,46,.9)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;line-height:1.85;-webkit-font-smoothing:antialiased;letter-spacing:.1px}
+main{max-width:660px;margin:auto;padding:0 0 56px;position:relative;z-index:1}
+/* البطل: قوس محراب أخضر عميق */
+.hero{position:relative;background:linear-gradient(180deg,#164034 0%,#10302a 60%,#0d2621 100%);
+color:#f7f2e6;padding:26px 20px 74px;margin:0 -16px 26px;text-align:center;
+clip-path:polygon(0 0,100% 0,100% 76%,50% 100%,0 76%);
+box-shadow:0 30px 60px -50px #0b1f1a}
+.hero-bas{font-family:'Amiri Quran','Amiri',serif;font-size:clamp(15px,4vw,19px);color:#d9bd8a;opacity:.95;line-height:2}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(44px,13vw,64px);line-height:1.15;margin:6px 0 2px;color:#fbf6e9;letter-spacing:0}
+.hero h1::after{content:"";display:block;width:64px;height:2px;margin:12px auto 0;background:linear-gradient(90deg,transparent,#c8a568,transparent)}
+.hero .hero-tag{font-family:'Amiri Quran','Amiri',serif;font-size:clamp(13px,3.7vw,16px);line-height:2;color:#e8dcc4;margin-top:8px}
+.orn{color:#c8a568;font-size:12px;letter-spacing:.5em;margin-top:12px;opacity:.9}
+/* العناوين */
+h1,h2{font-family:var(--serif)}
+h2{font-size:24px;color:var(--teal);margin:38px 0 12px;padding-top:12px;position:relative;line-height:1.5}
+h2::before{content:"";position:absolute;top:0;right:0;width:36px;height:2px;border-radius:2px;background:var(--gold)}
+.mut{color:var(--mut);font-size:14px}
+/* البطاقات */
+.today{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin-top:16px;
+box-shadow:0 20px 44px -38px rgba(31,50,44,.55);border-top:0}
+#ayah{border-top:0;background:linear-gradient(180deg,var(--card),var(--card))}
+#ayah .mut:first-child{letter-spacing:.18em;font-size:12px;color:var(--gold)}
+/* الأزرار */
+button,a.btn,input,select{font:inherit;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:11px 18px;cursor:pointer;text-decoration:none}
+button:hover,a.btn:hover{border-color:var(--gold);color:var(--teal)}
+.on{background:linear-gradient(180deg,#b08d55,#9c7942);color:#fffdf6;border-color:#9c7942;box-shadow:0 10px 22px -16px rgba(156,121,66,.9)}
+.on:hover{color:#fffdf6;filter:brightness(1.04)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+/* شريط التقدم */
+.wbar{height:6px;border-radius:99px;background:var(--line);margin-top:14px;overflow:hidden}
+.wbar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#9c7942,#c8a568)}
+/* الأرباع */
 .rub{border-bottom:1px solid var(--line);padding:14px 0}
-.rub b{font-family:var(--serif);font-size:18px;color:var(--teal);margin-bottom:2px}
-#map button{background:var(--card)}
+.rub:last-child{border-bottom:0}
+.rub b{font-family:var(--serif);font-size:18px;color:var(--teal)}
+#map button{background:var(--card);border-radius:6px}
 #map button.on{background:var(--teal);border-color:var(--teal)}
 #map button.now{border:2px solid var(--gold)}
 #dlg,#tf{background:var(--card)}
 #text{font-family:'Amiri Quran','Amiri',serif;line-height:2.45}
 #text h3{color:var(--gold);border-color:var(--gold)}
 .bar{background:var(--card);border-bottom:1px solid var(--line)}
-#tf{border-top:3px solid var(--gold)}
-#ta{font-family:'Amiri Quran','Amiri',serif;line-height:2.3}
+#ta{font-family:'Amiri Quran','Amiri',serif}
 .n{color:var(--gold)}
-.pn{color:var(--mut)}
 #cheer{color:var(--teal)}
-#acc{border-top-color:var(--teal)}
-@media(max-width:420px){main{padding:14px 14px 44px}h2{font-size:21px}.today{padding:16px 13px}}
-</style></head><body><main><header class="wird-top"><div class="wird-bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><div class="wird-rule"><span>ﷺ</span></div><div class="wird-salla">اللهم صلِّ وسلِّم على نبينا محمد</div></header>
-<h1>وِرْد</h1><div class="mut" id="tag">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div>
+/* حركة: تخدم الوضوح، وتُلغى مع تقليل الحركة */
+@media (prefers-reduced-motion: no-preference){
+ .hero>*{animation:heroIn .7s cubic-bezier(.2,.7,.2,1) both}
+ .hero>*:nth-child(2){animation-delay:.06s}
+ .hero>*:nth-child(3){animation-delay:.12s}
+ .hero>*:nth-child(4){animation-delay:.18s}
+ @keyframes heroIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+ .reveal{opacity:0;transform:translateY(16px);transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1)}
+ .reveal.in{opacity:1;transform:none}
+ .today{transition:transform .35s ease,box-shadow .35s ease}
+ .today:hover{transform:translateY(-2px);box-shadow:0 26px 50px -38px rgba(31,50,44,.6)}
+ button{transition:transform .12s ease,background .2s ease,border-color .2s ease,color .2s ease}
+ button:active{transform:scale(.975)}
+ .wbar span{transition:width .8s cubic-bezier(.2,.7,.2,1)}
+}
+@media (prefers-reduced-motion: reduce){ .reveal{opacity:1;transform:none} }
+@media(max-width:420px){main{padding-bottom:44px}.hero{margin:0 -16px 22px}h2{font-size:22px}}
+</style></head><body><main>
+<div class="hero"><div class="hero-bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><h1>وِرْد</h1><div class="hero-tag" id="tag">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div><div class="orn">◆ ◆ ◆</div></div>
 <section class="today" style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
 <section class="today" id="today"></section>
 <p id="cheer" style="text-align:center;color:var(--teal);font-weight:700"></p>
@@ -437,6 +452,28 @@ if('serviceWorker' in navigator){
     if(guest) showBar(true); else setTimeout(openGate,600);
   });
 
+})();
+
+/* ===== حركة خفيفة: كشف تدريجي + شريط تقدم ===== */
+(function(){
+  var reduce=false; try{ reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var secs=[].slice.call(document.querySelectorAll('main > section, main > h2'));
+  secs.forEach(function(s){ s.classList.add('reveal'); });
+  if(!reduce && 'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{rootMargin:'0px 0px -8% 0px',threshold:.08});
+    secs.forEach(function(s){ io.observe(s); });
+  } else { secs.forEach(function(s){ s.classList.add('in'); }); }
+  var T=document.getElementById('today');
+  if(T){
+    function bar(){
+      if(!T.querySelector('.wbar')){ var b=document.createElement('div'); b.className='wbar'; b.innerHTML='<span></span>'; T.appendChild(b); }
+      var done=0; try{ done=Object.keys((S&&S.m)||{}).length; }catch(e){}
+      var p=Math.max(0,Math.min(100,Math.round(done/240*100)));
+      var s=T.querySelector('.wbar span'); if(s) s.style.width=p+'%';
+    }
+    bar();
+    new MutationObserver(bar).observe(T,{childList:true});
+  }
 })();
 
 </script></body></html>
