@@ -501,16 +501,11 @@ if('serviceWorker' in navigator){
     msg('جارٍ الدخول…');
     sb.auth.signInWithPassword(c).then(function(r){ if(r.error) msg(errMsg(r.error)); else { msg(''); el('accPass').value=''; } });
   });
-  el('accUp').addEventListener('click',function(){
-    var c=creds();
-    if(!c.email||!c.password){ msg('اكتب إيميل وكلمة مرور (٦ حروف على الأقل) لإنشاء الحساب.'); return; }
-    msg('جارٍ إنشاء الحساب…');
-    sb.auth.signUp(c).then(function(r){
-      if(r.error){ msg(errMsg(r.error)); return; }
-      if(r.data&&r.data.session){ msg(''); el('accPass').value=''; }
-      else { msg('تم إنشاء الحساب. لو مطلوب تأكيد الإيميل، افتح الرسالة ثم سجّل الدخول.'); }
-    });
-  });
+  // التسجيل العام مقفول — الحسابات بالدعوة من الأدمن فقط
+  if(el('accUp')) el('accUp').hidden=true;
+  window.__createAccount=function(email,password,meta){
+    return sb.auth.signUp({email:email,password:password,options:{data:meta||{}}});
+  };
   el('accOut').addEventListener('click',function(){ sb.auth.signOut().then(function(){ msg('خرجت من حسابك. تقدمك على الجهاز زي ما هو.'); }); });
   el('accSync').addEventListener('click',function(){ pull(); });
 
@@ -521,6 +516,7 @@ if('serviceWorker' in navigator){
     if(!user) return;
     sb.from('profiles').select('role,teacher_id,email,full_name').eq('id',user.id).maybeSingle().then(function(r){
       prof=r.data||null; applyRole();
+      try{ sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',user.id).then(function(){},function(){}); }catch(e){}
     },function(){});
   }
   function applyRole(){
@@ -624,7 +620,7 @@ if('serviceWorker' in navigator){
     var box=document.getElementById('admKpi'); if(!box) return;
     k=k||{};
     var items=[['المستخدمون',k.users],['الطلاب',k.students],['المربيون',k.teachers],['موقوفون',k.suspended],
-               ['نشطون (٧ أيام)',k.active_7d],['لهم تقدم',k.with_progress],['متوسط الأرباع',k.avg_quarters]];
+               ['نشطون (٧ أيام)',k.active_7d],['لهم تقدم',k.with_progress],['متوسط الصفحات',k.avg_quarters]];
     box.innerHTML=items.map(function(it){
       return '<div class="kpi"><b>'+N(it[1]==null?0:it[1])+'</b><span>'+it[0]+'</span></div>';
     }).join('');
@@ -654,7 +650,8 @@ if('serviceWorker' in navigator){
         '<div class="mut" dir="ltr" style="font-size:12px">'+esc(r.email||'')+'</div>'+
         '<div class="mut" style="font-size:12px">'+N(r.quarters||0)+' صفحة · '+N(r.days||0)+' يوم نشاط · آخر نشاط '+fmt(r.last_seen||r.last_save)+'</div></div>'+
         '<div class="row" style="gap:6px">'+tsel+
-        '<button type="button" data-act="'+(st==='suspended'?'active':'suspended')+'" data-id="'+r.id+'">'+(st==='suspended'?'تفعيل':'إيقاف')+'</button></div></div>';
+        (window.__user&&r.id===window.__user.id?'<span class="badge">أنت</span>':
+         '<button type="button" data-act="'+(st==='suspended'?'active':'suspended')+'" data-id="'+r.id+'">'+(st==='suspended'?'تفعيل':'إيقاف')+'</button>')+'</div></div>';
     }).join('');
   }
 
