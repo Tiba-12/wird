@@ -1,6 +1,6 @@
 /* وِرْد — service worker: تشغيل أوف لاين */
-const CACHE = 'wird-v1';
-const SHELL = ['./', './index.html', './design.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'wird-v2';
+const SHELL = ['./', './index.html', './design.html', './data.js', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(()=>{})).then(()=>self.skipWaiting()));
 });
