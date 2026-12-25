@@ -219,10 +219,10 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabbar{background:rgba(15,26,22,.92)}}
 
 </style></head><body><main>
-<div class="hero"><div class="hero-bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><h1>وِرْد</h1><div class="hero-tag" id="tag">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div><div class="orn" aria-hidden="true">◆ ◆ ◆</div></div>
+<div data-tab="home" class="hero"><div class="hero-bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><h1>وِرْد</h1><div class="hero-tag" id="tag">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div><div class="orn" aria-hidden="true">◆ ◆ ◆</div></div>
 <section class="today" data-tab="home" style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
 <section class="today" id="today" data-tab="home"></section>
-<p id="cheer" style="text-align:center;color:var(--teal);font-weight:700"></p>
+<p id="cheer" data-tab="home" style="text-align:center;color:var(--teal);font-weight:700"></p>
 <section class="today" id="mapCard" data-tab="home">
 <h2 style="margin:0 0 8px">مراجعة ما سبق</h2><div id="rev" class="row"></div>
 <h2 style="margin:24px 0 8px">خريطة المصحف</h2><div class="mut">كل صف جزء، وكل مربع صفحة. اضغط المربع لقراءته.</div><div id="map" style="margin-top:12px"></div>
@@ -775,7 +775,8 @@ if('serviceWorker' in navigator){
 (function(){
   var sec=document.getElementById('log'); if(!sec) return;
   var cur=new Date(); cur.setDate(1);
-  var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var WD=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  var WD_S=['س','ح','ن','ث','ر','خ','ج'];
   function ymd(d){ return d.toLocaleDateString('en-CA'); }
   function counts(){
     var m={};
@@ -789,8 +790,8 @@ if('serviceWorker' in navigator){
     if(!grid) return;
     var y=cur.getFullYear(), mo=cur.getMonth();
     title.textContent=cur.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
-    var first=new Date(y,mo,1), start=first.getDay(), days=new Date(y,mo+1,0).getDate();
-    var h=WD.map(function(w){return '<div class="wd">'+w.slice(0,3)+'</div>'}).join('');
+    var first=new Date(y,mo,1), start=(first.getDay()+1)%7, days=new Date(y,mo+1,0).getDate();
+    var h=WD_S.map(function(w,i){return '<div class="wd" title="'+WD[i]+'">'+w+'</div>'}).join('');
     for(var i=0;i<start;i++) h+='<div class="day empty"></div>';
     var todayK=ymd(new Date());
     for(var d=1;d<=days;d++){
