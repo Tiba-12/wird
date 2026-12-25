@@ -1,7 +1,23 @@
 /* وِرْد — service worker: تشغيل أوف لاين */
-const CACHE = 'wird-v3';
+const CACHE = 'wird-v4';
 const SHELL = ['./', './index.html', './design.html', './data.js', './manifest.json',
-               './icon-192.png', './icon-512.png', './fonts.css'];
+               './icon-192.png', './icon-512.png', './fonts.css',
+               './fonts/Amiri-400-arabic.woff2',
+               './fonts/Amiri-400-latin.woff2',
+               './fonts/Amiri-700-arabic.woff2',
+               './fonts/Amiri-700-latin.woff2',
+               './fonts/AmiriQuran-400-arabic.woff2',
+               './fonts/AmiriQuran-400-latin.woff2',
+               './fonts/IBMPlexSansArabic-300-arabic.woff2',
+               './fonts/IBMPlexSansArabic-300-latin.woff2',
+               './fonts/IBMPlexSansArabic-400-arabic.woff2',
+               './fonts/IBMPlexSansArabic-400-latin.woff2',
+               './fonts/IBMPlexSansArabic-500-arabic.woff2',
+               './fonts/IBMPlexSansArabic-500-latin.woff2',
+               './fonts/IBMPlexSansArabic-600-arabic.woff2',
+               './fonts/IBMPlexSansArabic-600-latin.woff2',
+               './fonts/IBMPlexSansArabic-700-arabic.woff2',
+               './fonts/IBMPlexSansArabic-700-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
