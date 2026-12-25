@@ -125,12 +125,12 @@ function loadQuran(){
 }
 function buildMap(){
   try{
-    const D=QD(); if(!D||!D.P) return;
-    const A=[]; D.S.forEach((s,i)=>s[1].forEach((t,j)=>A.push([i,j+1])));
+    const Q=QD(); if(!Q||!Q.P) return;
+    const A=[]; Q.S.forEach((s,i)=>s[1].forEach((t,j)=>A.push([i,j+1])));
     const idxOf={}; A.forEach((a,i)=>idxOf[(a[0]+1)+':'+a[1]]=i);
-    const P=D.P.map(x=>x-1);
+    const P=Q.P.map(x=>x-1);
     const pageOf=i=>{let k=0;while(k<603&&P[k+1]<=i)k++;return k+1};
-    PAGE_OF={A:A,page:(s,a)=>idxOf[s+':'+a]!=null?pageOf(idxOf[s+':'+a]):null,names:D.S.map(x=>x[0])};
+    PAGE_OF={A:A,page:(s,a)=>idxOf[s+':'+a]!=null?pageOf(idxOf[s+':'+a]):null,names:Q.S.map(x=>x[0])};
   }catch(e){ PAGE_OF=null; }
 }
 function pageFor(s,a){ return PAGE_OF&&PAGE_OF.page?PAGE_OF.page(s,a):null; }
