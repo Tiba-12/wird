@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مطبعة الرحاب — نظام الطلبات</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#14213d;--mute:#5a6680;--line:#cdd4e0;--c:#00709f;--g:#137a42;--m:#d6246e;--y:#f5c400;--r:#c0392b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Alexandria,Tahoma,sans-serif;padding-bottom:80px}
+.bar{height:8px;background:linear-gradient(90deg,var(--c) 25%,var(--m) 25% 50%,var(--y) 50% 75%,var(--ink) 75%)}
+main{max-width:1000px;margin:auto;padding:14px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:20px 0 8px}h3{font-size:15px;margin:0 0 6px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+label{font-size:12px;color:var(--mute);display:block}
+input,select,button,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;width:100%;min-height:44px}
+button{cursor:pointer;font-weight:600}
+button:disabled{opacity:.55;cursor:not-allowed}
+.p{background:var(--c);border-color:var(--c);color:#fff}
+.g2{background:var(--g);border-color:var(--g);color:#fff}
+.x{color:var(--r);border-color:#f0c8c3}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.row>button{width:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+nav button{width:auto;background:var(--card);border:1px solid var(--line);font-size:14px;min-height:40px;padding:6px 12px;border-radius:999px}
+nav button.on{background:var(--c);border-color:var(--c);color:#fff}
+.badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:#f7f9fc}
+.badge.due{background:#fdeceb;border-color:#f3c2bd;color:var(--r)}
+.badge.ready{background:#e9f7ef;border-color:#bfe3cd;color:var(--g)}
+.badge.delivered{background:#eef1f5;color:var(--mute)}
+.badge.prog{background:#eaf4fb;border-color:#bfdcef;color:var(--c)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 0;border-bottom:1px dashed var(--line);text-align:right;font-size:14px}
+.total{font-size:30px;font-weight:800;color:var(--m)}
+.small{font-size:12px;color:var(--mute)}
+.err{color:var(--r);font-size:13px}
+.ok{color:var(--g);font-size:13px}
+.prog{height:6px;background:#e6ebf2;border-radius:99px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--c)}
+.pill{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}
+.hide{display:none!important}
+@media(max-width:520px){h1{font-size:19px}.total{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<main>
+  <header>
+    <div class="logo">
+      <span style="font-size:26px">🖨️</span>
+      <div>
+        <h1 style="margin:0">الرحاب للطباعة</h1>
+        <div class="small" id="subtitle">أسعار فورية وطلب أونلاين</div>
+      </div>
+    </div>
+    <div class="row" style="gap:6px">
+      <span class="small" id="who"></span>
+      <button id="loginBtn" class="p hide" style="width:auto;min-height:36px;padding:4px 12px">دخول</button>
+      <button id="logoutBtn" class="x hide" style="width:auto;min-height:36px;padding:4px 10px">خروج</button>
+    </div>
+  </header>
+
+  <!-- تسجيل الدخول -->
+  <section id="authView" class="hide">
+    <div class="box">
+      <div class="row" style="margin-bottom:8px">
+        <h3 id="authTitle">تسجيل الدخول</h3>
+        <button id="authToggle" style="width:auto;min-height:34px;padding:2px 10px;font-size:13px">حساب جديد</button>
+      </div>
+      <div class="g">
+        <div id="nameWrap" class="hide"><label>الاسم<input id="auName" autocomplete="name"></label></div>
+        <div id="phoneWrap" class="hide"><label>الموبايل<input id="auPhone" inputmode="tel" autocomplete="tel"></label></div>
+        <div><label>الإيميل<input id="auEmail" type="email" autocomplete="email" dir="ltr"></label></div>
+        <div><label>الباسورد<input id="auPass" type="password" autocomplete="current-password" dir="ltr"></label></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="authGo" class="p" style="width:auto">دخول</button>
+        <span id="authMsg" class="small"></span>
+      </div>
+      <p class="small" style="margin:10px 0 0">العميل بيسجل حساب عشان يتابع طلباته. العامل وصاحب المطبعة بيدخلوا بنفس الشاشة بعد ما صاحب المطبعة يحدد دورهم.</p>
+    </div>
+  </section>
+
+  <!-- التنقل -->
+  <nav id="nav" class="hide"></nav>
+
+  <!-- العميل: احسب واطلب -->
+  <section id="newOrderView" class="hide">
+    <div class="box">
+      <h3>١. اختار فرعك</h3>
+      <select id="branchSel"></select>
+      <p class="small" id="branchInfo" style="margin:6px 0 0"></p>
+    </div>
+    <div class="box">
+      <h3>٢. اختار شغلك</h3>
+      <div class="g">
+        <button id="addDoc">ورق أو مذكرة</button>
+        <button id="addBig">بانر</button>
+        <button id="addVinyl">استيكر بالمتر</button>
+        <button id="addFlex">فليكس</button>
+      </div>
+      <div id="jobs" style="margin-top:10px"></div>
+    </div>
+    <div class="box">
+      <h3>٣. بيانات الطلب</h3>
+      <div class="g">
+        <div><label>اسمك<input id="client"></label></div>
+        <div><label>موبايلك<input id="phone" inputmode="tel"></label></div>
+        <div><label>محتاجه امتى؟<select id="when">
+          <option value="مش مستعجل">مش مستعجل</option>
+          <option value="النهاردة">النهاردة</option>
+          <option value="بكرة">بكرة</option>
+          <option value="خلال ٣ أيام">خلال ٣ أيام</option>
+          <option value="الأسبوع الجاي">الأسبوع الجاي</option>
+        </select></label></div>
+        <div><label>دفعت مقدم كام؟<input id="paid" type="number" min="0" step="any" value="0"></label></div>
+      </div>
+      <div style="margin-top:8px"><label>ملاحظات<textarea id="note" rows="2"></textarea></label></div>
+      <div style="margin-top:8px"><label>ملفاتك (PDF أو صور)<input id="files" type="file" multiple accept=".pdf,image/*"></label></div>
+    </div>
+    <div class="box">
+      <h3>الحساب</h3>
+      <table id="bill"></table>
+      <div class="row" style="margin-top:8px"><span>الإجمالي</span><span class="total" id="total">0 ج</span></div>
+      <p class="small" id="msg"></p>
+      <div class="row" style="margin-top:10px">
+        <button id="submitOrder" class="g2" style="width:auto">ابعت الطلب للمطبعة</button>
+        <button id="copyBtn" style="width:auto">انسخ العرض</button>
+        <a id="waLink" class="badge hide" target="_blank" rel="noopener">واتساب الفرع</a>
+      </div>
+      <p class="small" id="orderMsg"></p>
+    </div>
+  </section>
+
+  <!-- الطلبات -->
+  <section id="ordersView" class="hide">
+    <div class="box">
+      <div class="row">
+        <h3 id="ordersTitle">الطلبات</h3>
+        <div class="row" style="gap:6px">
+          <select id="statusFilter" style="width:auto;min-height:36px">
+            <option value="">كل الحالات</option>
+            <option value="in_progress">تحت التنفيذ</option>
+            <option value="ready">جاهز</option>
+            <option value="delivered">اتسلم</option>
+            <option value="due">عليه فلوس</option>
+          </select>
+          <button id="refreshOrders" style="width:auto;min-height:36px;padding:4px 10px">تحديث</button>
+        </div>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+  </section>
+
+  <!-- المالك: الفروع -->
+  <section id="dashView" class="hide">
+    <div class="box"><h3>الفروع التلاتة</h3><div id="branchCards" class="g"></div></div>
+    <div class="box"><h3>تقارير</h3><table id="report"></table></div>
+  </section>
+
+  <!-- المالك: الأسعار -->
+  <section id="pricesView" class="hide">
+    <div class="box">
+      <div class="row"><h3>أسعار الفرع</h3><select id="priceBranch" style="width:auto"></select></div>
+      <p class="small">التعديل هنا بيخص الفرع المختار بس.</p>
+      <div id="papers"></div>
+      <h3 style="margin-top:14px">خصومات الكمية</h3>
+      <div id="tiers"></div>
+      <h3 style="margin-top:14px">أسعار خدمات تانية</h3>
+      <div id="other" class="g"></div>
+      <div class="row" style="margin-top:12px"><button id="savePrices" class="p" style="width:auto">حفظ الأسعار</button><span id="priceMsg" class="small"></span></div>
+    </div>
+  </section>
+
+  <!-- المالك: الفريق -->
+  <section id="teamView" class="hide">
+    <div class="box">
+      <h3>الفريق</h3>
+      <p class="small">أي حد بيسجل حساب بيظهر هنا كعميل. حوّله لعامل واختار فرعه، أو خليه عميل.</p>
+      <div id="teamList"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ================= الإعداد ================= */
+const SUPABASE_URL = 'https://koywktdwxomixniribos.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_zlO5yh_Ytc07-hgLRBFEbQ_7GMZqiaA';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+const num = v => Math.max(0, +v || 0);
+const money = v => (Math.round(num(v) * 100) / 100).toLocaleString('en') + ' ج';
+const ST = {in_progress:'تحت التنفيذ', ready:'جاهز', delivered:'اتسلم'};
+const STC = {in_progress:'prog', ready:'ready', delivered:'delivered'};
+const due = o => Math.max(0, num(o.total) - num(o.paid));
+
+/* ================= الحالة ================= */
+let user = null, profile = null, branches = [], pricing = {}, S = null, J = [];
+let orders = [], team = [];
+let authMode = 'login';
+
+/* ================= المصادقة ================= */
+async function currentUser(){ const {data} = await sb.auth.getUser(); return data.user || null; }
+
+async function loadProfile(){
+  if(!user) return null;
+  const {data, error} = await sb.from('profiles').select('id,role,full_name,phone,branch_id').eq('id', user.id).maybeSingle();
+  if(error){ console.warn(error); return null; }
+  if(!data){ // احتياط لو الترجر ما اشتغلش
+    const {data:d2} = await sb.from('profiles').insert({id:user.id, full_name:user.user_metadata?.full_name||'', phone:user.user_metadata?.phone||''}).select().maybeSingle();
+    return d2 || null;
+  }
+  return data;
+}
+
+function showAuth(){
+  $('authView').classList.remove('hide');
+  $('nav').classList.add('hide');
+  ['newOrderView','ordersView','dashView','pricesView','teamView'].forEach(v=>$(v).classList.add('hide'));
+  $('logoutBtn').classList.add('hide');
+  $('loginBtn').classList.add('hide');
+  $('who').textContent = '';
+  setAuthMode('login');
+}
+
+function guestView(){
+  $('authView').classList.add('hide');
+  $('nav').classList.add('hide');
+  ['ordersView','dashView','pricesView','teamView'].forEach(v=>$(v).classList.add('hide'));
+  $('newOrderView').classList.remove('hide');
+  $('logoutBtn').classList.add('hide');
+  $('loginBtn').classList.remove('hide');
+  $('who').textContent = 'بتتصفح كزائر — سجّل دخولك عشان طلبك يتحفظ وتتابعه';
+  $('subtitle').textContent = 'أسعار فورية وطلب أونلاين';
+  draw();
+}
+function setAuthMode(m){
+  authMode = m;
+  const signup = m === 'signup';
+  $('authTitle').textContent = signup ? 'حساب جديد' : 'تسجيل الدخول';
+  $('authToggle').textContent = signup ? 'عندي حساب' : 'حساب جديد';
+  $('nameWrap').classList.toggle('hide', !signup);
+  $('phoneWrap').classList.toggle('hide', !signup);
+  $('authGo').textContent = signup ? 'سجّل' : 'دخول';
+  $('auPass').autocomplete = signup ? 'new-password' : 'current-password';
+  $('authMsg').textContent = '';
+}
+$('authToggle').onclick = () => setAuthMode(authMode === 'login' ? 'signup' : 'login');
+
+$('authGo').onclick = async () => {
+  const email = $('auEmail').value.trim(), pass = $('auPass').value;
+  const msg = $('authMsg');
+  msg.className = 'small'; msg.textContent = '...';
+  if(!email || pass.length < 6){ msg.className='err'; msg.textContent='اكتب إيميل وباسورد ٦ حروف على الأقل.'; return; }
+  try{
+    if(authMode === 'signup'){
+      const {data, error} = await sb.auth.signUp({email, password: pass, options:{data:{full_name:$('auName').value.trim(), phone:$('auPhone').value.trim()}}});
+      if(error) throw error;
+      if(!data.session){ msg.className='ok'; msg.textContent='اتعمل الحساب. سجّل دخول.'; setAuthMode('login'); return; }
+    } else {
+      const {error} = await sb.auth.signInWithPassword({email, password: pass});
+      if(error) throw error;
+    }
+    await boot();
+  }catch(e){
+    msg.className = 'err';
+    msg.textContent = (e.message||'').includes('Invalid login') ? 'الإيميل أو الباسورد غلط.' : (e.message || 'حصلت مشكلة، جرّب تاني.');
+  }
+};
+
+$('logoutBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$('loginBtn').onclick = () => showAuth();
+
+/* ================= تحميل البيانات ================= */
+async function loadBranches(){
+  const {data} = await sb.from('branches').select('id,slug,name,phone,whatsapp,hours,sort').eq('active', true).order('sort');
+  branches = data || [];
+  const {data:pr} = await sb.from('branch_pricing').select('branch_id,settings');
+  pricing = {};
+  (pr||[]).forEach(r => pricing[r.branch_id] = r.settings);
+}
+
+function branchName(id){ const b = branches.find(b => b.id === id); return b ? b.name : '—'; }
+function branchById(id){ return branches.find(b => b.id === id); }
+
+/* ================= محرك الأسعار (نفس منطق الصفحة القديمة) ================= */
+const names = {spiral:'تجليد سلك (للنسخة)', staple:'تدبيس (للنسخة)', lam:'سلوفان (للورقة)', cut:'قص (للورقة)', banner:'متر بانر', vinyl:'متر استيكر', flex:'متر فليكس'};
+const yes = [['','لا'],['1','أيوه']];
+
+function steps(j){
+  if(j.big) return [['w','العرض كام متر؟'],['h','الارتفاع كام متر؟'],['copies','عايز كام واحد؟']];
+  const L = [['paper','نوع الورق إيه؟', S.papers.map((p,i)=>[i,p.n])],['pages','الملف كام صفحة؟'],['copies','عايز كام نسخة؟'],
+    ['color','اللون؟',[['b','أبيض وأسود'],['c','ألوان']]],['sides','الطباعة على الورقة؟',[[1,'وش واحد'],[2,'وش وضهر']]],
+    ['up','كام صفحة في الوش؟',[[1,'1'],[2,'2'],[4,'4'],[8,'8']]],['bind','تحب تجلّده؟',[['','من غير'],['staple','تدبيس'],['spiral','سلك']]],['lam','سلوفان؟',yes]];
+  return j.file ? L.filter(x => x[0] !== 'pages') : L;
+}
+
+function drawJobs(){
+  if(!S){ $('jobs').innerHTML = '<div class="box">الأسعار لسه بتتحمل…</div>'; return; }
+  $('jobs').innerHTML = J.map((j,i)=>{
+    const L = steps(j), at = j.step || 0; j.done = at >= L.length;
+    const body = L.slice(0, at+1).map(([k,q,o],n)=>{
+      const now = n === at;
+      if(o && now) return `<p style="margin:10px 0 6px;font-weight:600">${q}</p><div style="display:flex;flex-wrap:wrap;gap:8px">${o.map(([v,t])=>`<button style="flex:1 1 40%;width:auto" data-pick="${k}" data-v="${v}">${esc(t)}</button>`).join('')}</div>`;
+      if(o) return `<label>${q}<select data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${v==j[k]?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+      return `<label${now?' style="font-weight:600;color:var(--ink)"':''}>${q}<input type="number" min="0" step="any" data-k="${k}" value="${esc(j[k])}"></label>${now?'<button class="p" data-next="1" style="width:100%;margin:6px 0">التالي</button>':''}`;
+    }).join('');
+    return `<div class="box" data-j="${i}"><div class="row"><b>${esc(j.name)}${j.file?`، ${j.pages} صفحة`:''}</b><button class="x" data-delj="${i}" style="width:auto;min-height:32px;padding:2px 10px">امسح</button></div>
+      <div class="prog"><i style="width:${Math.min(100, at/L.length*100)}%"></i></div>
+      <label>${j.done?'تمام، سعرك جاهز':`سؤال ${at+1} من ${L.length}`}</label>${body}<div id="j${i}" style="font-weight:600;margin-top:8px"></div></div>`;
+  }).join('') || '<div class="box">ابدأ من الأزرار اللي فوق، والسعر هيظهر تحت.</div>';
+}
+
+function calc(){
+  if(!S) return {R:[], pct:0, disc:0, total:0, sheets:0};
+  let sheets = 0;
+  const R = J.filter(j => j.done).map(j=>{
+    if(j.big){
+      const area = num(j.w) * num(j.h) * num(j.copies);
+      return {j, print: area * num(S.o[j.mat]), extra:0, sh:0, info:`${+area.toFixed(2)} متر مربع`};
+    }
+    const p = S.papers[j.paper] || S.papers[0] || {b1:0,b2:0,c1:0,c2:0,n:''};
+    const faces = Math.ceil(num(j.pages) / j.up), per = Math.ceil(faces / j.sides), n = num(j.copies), sh = per * n;
+    sheets += sh;
+    return {j, sh,
+      print: n * (j.sides == 2 ? Math.floor(faces/2)*p[j.color+'2'] + (faces%2)*p[j.color+'1'] : faces*p[j.color+'1']),
+      extra: (j.bind ? S.o[j.bind]*n : 0) + (j.lam ? sh*S.o.lam : 0) + (j.cut ? sh*S.o.cut : 0),
+      info:`${num(j.pages)} صفحة، ${sh} ورقة ${p.n}، ${j.color==='c'?'ألوان':'أبيض وأسود'}، ${j.sides==2?'وش وضهر':'وش واحد'}`};
+  });
+  const pct = Math.min(100, (S.tiers||[]).reduce((a,t)=> sheets >= t.min ? Math.max(a, t.pct) : a, 0));
+  let sub = 0, disc = 0, rows = '';
+  R.forEach(r=>{
+    const i = J.indexOf(r.j), t = r.print + r.extra;
+    sub += t;
+    if(!r.j.big) disc += r.print * pct / 100;
+    const el = $('j'+i); if(el) el.textContent = `${r.info}: ${money(t)}`;
+    rows += `<tr><td>${esc(r.j.name)}<br><span class="small">${esc(r.info)}، ${num(r.j.copies)} نسخة</span></td><td>${money(t)}</td></tr>`;
+  });
+  const total = sub - disc;
+  if(disc) rows += `<tr><td>خصم ${pct}% على الورق والطباعة (${sheets} ورقة)</td><td>-${money(disc)}</td></tr>`;
+  if($('bill')) $('bill').innerHTML = rows;
+  if($('total')) $('total').textContent = money(total);
+  const next = (S.tiers||[]).filter(t => t.min > sheets && t.pct > pct).sort((a,b)=>a.min-b.min)[0];
+  if($('msg')) $('msg').textContent = next && sheets ? `باقي ${next.min - sheets} ورقة وتاخد خصم ${next.pct}%` : '';
+  return {R, pct, disc, total, sheets};
+}
+
+function draw(){ drawJobs(); calc(); }
+
+const newJob = (name, pages) => ({name, pages, copies:1, paper:0, color:'b', sides:1, up:1, bind:'', lam:'', cut:''});
+
+/* ================= الأحداث: محرك الطلب ================= */
+document.addEventListener('click', e=>{
+  const d = e.target.dataset, box = e.target.closest('[data-j]');
+  if(box && (d.pick || d.next)){
+    const j = J[box.dataset.j];
+    if(d.pick) j[d.pick] = d.v;
+    else { if(!(num(j[steps(j)[j.step||0][0]]) > 0)) return; j.step = (j.step||0) + 1; }
+    draw(); return;
+  }
+  if(d.delj){ J.splice(+d.delj,1); draw(); }
+});
+
+document.addEventListener('input', e=>{
+  const t = e.target, k = t.dataset.k, box = t.closest('[data-j]');
+  if(box && k){ J[box.dataset.j][k] = t.value; calc(); }
+});
+
+$('addDoc').onclick = () => { J.push(newJob('شغلانة ' + (J.length+1), 1)); draw(); };
+[['addBig','banner','بانر'],['addVinyl','vinyl','استيكر'],['addFlex','flex','فليكس']].forEach(([id,mat,name])=>{
+  $(id).onclick = () => { J.push({big:1, name, mat, w:1, h:1, copies:1}); draw(); };
+});
+
+$('branchSel').onchange = () => {
+  const b = branchById($('branchSel').value);
+  S = pricing[b?.id] || null;
+  $('branchInfo').textContent = b ? `مواعيد ${b.name}: ${b.hours || '—'} · تليفون ${b.phone || '—'}` : '';
+  const wa = b?.whatsapp;
+  if(wa){ $('waLink').href = `https://wa.me/${wa}`; $('waLink').classList.remove('hide'); $('waLink').textContent = 'واتساب ' + b.name; }
+  J = J.map(j => j); draw();
+};
+
+$('copyBtn').onclick = async () => {
+  const txt = orderText();
+  try{ await navigator.clipboard.writeText(txt); $('copyBtn').textContent = 'اتنسخ'; }
+  catch(e){ $('orderMsg').textContent = txt; }
+  setTimeout(()=> $('copyBtn').textContent = 'انسخ العرض', 1800);
+};
+
+function orderText(){
+  const q = calc(), b = branchById($('branchSel').value);
+  return [`طلب طباعة — مطبعة الرحاب (${b ? b.name : ''})`,
+    `الاسم: ${$('client').value}`, `الموبايل: ${$('phone').value}`,
+    ...q.R.map(r => `• ${r.j.name}: ${r.info}، ${num(r.j.copies)} نسخة = ${money(r.print + r.extra)}`),
+    q.disc ? `خصم ${q.pct}%: -${money(q.disc)}` : '',
+    `الإجمالي: ${money(q.total)}`,
+    $('when').value ? `محتاجه: ${$('when').value}` : '',
+    $('note').value ? `ملاحظات: ${$('note').value}` : ''
+  ].filter(Boolean).join('\n');
+}
+
+$('submitOrder').onclick = async () => {
+  const m = $('orderMsg'); m.className = 'small';
+  if(!user){ m.className='err'; m.textContent='سجّل دخول الأول عشان الطلب يتحفظ في حسابك.'; showAuth(); return; }
+  const q = calc();
+  if(!J.length || J.some(j => !j.done)){ m.className='err'; m.textContent='كمّل اختيارات الشغل الأول.'; return; }
+  const name = $('client').value.trim() || profile?.full_name || '';
+  const phone = $('phone').value.trim() || profile?.phone || '';
+  if(!name || phone.replace(/\D/g,'').length < 10){ m.className='err'; m.textContent='اكتب اسمك ورقم موبايلك كامل.'; return; }
+  const branchId = $('branchSel').value;
+  if(!branchId){ m.className='err'; m.textContent='اختار الفرع.'; return; }
+  $('submitOrder').disabled = true; m.textContent = 'بيتحفظ…';
+  try{
+    const code = String(Date.now()).slice(-6);
+    const payload = {
+      code, branch_id: branchId,
+      customer_id: profile?.role === 'customer' ? user.id : null,
+      customer_name: name, customer_phone: phone,
+      total: q.total, paid: Math.min(num($('paid').value), q.total),
+      items: q.R.map(r => ({name:r.j.name, info:r.info, copies:num(r.j.copies), price:r.print + r.extra})),
+      note: $('note').value.trim() || null, due_at: $('when').value || null,
+      created_by: user.id
+    };
+    const {data:order, error} = await sb.from('orders').insert(payload).select().single();
+    if(error) throw error;
+
+    const files = [...$('files').files];
+    let uploaded = 0;
+    for(const f of files){
+      const safe = f.name.replace(/[^\w.\-]+/g,'_');
+      const path = `${user.id}/${order.id}/${Date.now()}-${safe}`;
+      const up = await sb.storage.from('orders').upload(path, f, {contentType: f.type || 'application/octet-stream'});
+      if(!up.error){
+        await sb.from('order_files').insert({order_id: order.id, name: f.name, path, size: f.size, mime: f.type, uploaded_by: user.id});
+        uploaded++;
+      }
+    }
+    m.className = 'ok';
+    m.textContent = `اتحفظ طلبك رقم ${code} في فرع ${branchName(branchId)}${uploaded?` مع ${uploaded} ملف`:''}. تقدر تتابعه من «طلباتي».`;
+    J = []; $('files').value = ''; $('note').value = ''; $('paid').value = 0; draw();
+    if(profile?.role !== 'customer'){ await loadOrders(); show('orders'); }
+  }catch(e){
+    m.className = 'err';
+    m.textContent = e.message || 'الطلب متحفظش، جرّب تاني.';
+  }
+  $('submitOrder').disabled = false;
+};
+
+/* ================= الطلبات ================= */
+async function loadOrders(){
+  let q = sb.from('orders').select('id,code,branch_id,customer_id,customer_name,customer_phone,status,total,paid,items,note,due_at,created_at,order_files(id,name,path,size,mime)').order('created_at', {ascending:false}).limit(300);
+  if(profile?.role === 'customer') q = q.eq('customer_id', user.id);
+  if(profile?.role === 'worker') q = q.eq('branch_id', profile.branch_id);
+  const {data, error} = await q;
+  if(error){ $('ordersList').innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
+  orders = data || [];
+  drawOrders();
+}
+
+function drawOrders(){
+  const f = $('statusFilter').value;
+  const L = orders.filter(o => !f || (f === 'due' ? due(o) > 0 : o.status === f));
+  $('ordersTitle').textContent = profile?.role === 'owner' ? 'طلبات كل الفروع' : profile?.role === 'worker' ? `طلبات فرع ${branchName(profile.branch_id)}` : 'طلباتي';
+  $('ordersList').innerHTML = L.map(o=>{
+    const isStaff = profile?.role === 'owner' || profile?.role === 'worker';
+    return `<div class="box" data-order="${o.id}">
+      <div class="row">
+        <div><b>${esc(o.customer_name)}</b> <span class="small">طلب ${esc(o.code)} · ${new Date(o.created_at).toLocaleDateString('ar-EG')}</span></div>
+        <span class="badge ${STC[o.status]}">${ST[o.status]}</span>
+      </div>
+      <div class="small">${esc(branchName(o.branch_id))} · ${esc(o.customer_phone)}${o.due_at?` · محتاجه: ${esc(o.due_at)}`:''}</div>
+      <div style="margin:6px 0">${(o.items||[]).map(it=>`<div class="small">${esc(it.name)}: ${esc(it.info)}، ${it.copies} نسخة — ${money(it.price)}</div>`).join('')}</div>
+      <div class="row">
+        <div><b>${money(o.total)}</b> ${due(o) ? `<span class="badge due">عليه فلوس ${money(due(o))}</span>` : '<span class="badge ready">مدفوع</span>'}</div>
+        <div class="row" style="gap:6px">
+          ${(o.order_files||[]).map(f=>`<button class="badge" style="width:auto;min-height:30px;padding:2px 8px" data-file="${esc(f.path)}">📎 ${esc(f.name)}</button>`).join('')}
+        </div>
+      </div>
+      ${isStaff ? `<div class="row" style="gap:6px;margin-top:8px">
+        <select data-st="${o.id}" style="width:auto;min-height:36px">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===o.status?' selected':''}>${v}</option>`).join('')}</select>
+        ${due(o) ? `<button data-pay="${o.id}" style="width:auto;min-height:36px;padding:4px 10px">اتدفع الباقي</button>` : ''}
+      </div>` : ''}
+    </div>`;
+  }).join('') || '<div class="box">مفيش طلبات هنا.</div>';
+}
+
+document.addEventListener('change', async e=>{
+  const id = e.target.dataset.st;
+  if(!id) return;
+  const {error} = await sb.from('orders').update({status: e.target.value}).eq('id', id);
+  if(error){ alert(error.message); return; }
+  const o = orders.find(x => x.id === id); if(o) o.status = e.target.value;
+  drawOrders();
+});
+
+document.addEventListener('click', async e=>{
+  const pay = e.target.dataset.pay, file = e.target.dataset.file;
+  if(pay){
+    const o = orders.find(x => x.id === pay);
+    const {error} = await sb.from('orders').update({paid: num(o.total)}).eq('id', pay);
+    if(error){ alert(error.message); return; }
+    o.paid = o.total; drawOrders();
+  }
+  if(file){
+    const {data, error} = await sb.storage.from('orders').createSignedUrl(file, 3600);
+    if(error){ alert('الملف مش متاح.'); return; }
+    window.open(data.signedUrl, '_blank');
+  }
+});
+
+$('refreshOrders').onclick = loadOrders;
+$('statusFilter').onchange = drawOrders;
+
+/* ================= لوحة صاحب المطبعة ================= */
+async function loadDash(){
+  let q = sb.from('orders').select('id,branch_id,status,total,paid,created_at').order('created_at',{ascending:false}).limit(1000);
+  const {data} = await q;
+  const all = data || [];
+  const day = t => new Date(t).toLocaleDateString('en-CA');
+  const today = day(Date.now());
+  $('branchCards').innerHTML = branches.map(b=>{
+    const L = all.filter(o => o.branch_id === b.id);
+    const T = L.filter(o => day(o.created_at) === today);
+    const sales = T.reduce((a,o)=>a+num(o.total),0);
+    const open = L.filter(o => o.status !== 'delivered').length;
+    const dues = L.reduce((a,o)=>a+due(o),0);
+    return `<div class="box" style="margin:0">
+      <h3>${esc(b.name)}</h3>
+      <div class="small">${esc(b.hours||'')}</div>
+      <table>
+        <tr><td>طلبات النهاردة</td><td><b>${T.length}</b></td></tr>
+        <tr><td>مبيعات النهاردة</td><td><b>${money(sales)}</b></td></tr>
+        <tr><td>طلبات مفتوحة</td><td><b>${open}</b></td></tr>
+        <tr><td>فلوس عند العملاء</td><td><b>${money(dues)}</b></td></tr>
+      </table></div>`;
+  }).join('');
+  const month = today.slice(0,7);
+  const M = all.filter(o => day(o.created_at).slice(0,7) === month);
+  const rows = [
+    ['طلبات النهاردة', all.filter(o=>day(o.created_at)===today).length],
+    ['مبيعات النهاردة', money(all.filter(o=>day(o.created_at)===today).reduce((a,o)=>a+num(o.total),0))],
+    ['طلبات الشهر', M.length],
+    ['مبيعات الشهر', money(M.reduce((a,o)=>a+num(o.total),0))],
+    ['فلوس لسه عند العملاء', money(all.reduce((a,o)=>a+due(o),0))],
+    ['طلبات لسه متسلمتش', all.filter(o=>o.status!=='delivered').length]
+  ];
+  $('report').innerHTML = rows.map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('');
+}
+
+/* ================= الأسعار ================= */
+function drawPrices(){
+  if(!S) return;
+  S.papers = S.papers || []; S.tiers = S.tiers || []; S.o = S.o || {};
+  $('papers').innerHTML = (S.papers||[]).map((p,i)=>`<div class="g" data-p="${i}" style="margin-bottom:8px">
+    <div><label>نوع الورق<input type="text" data-k="n" value="${esc(p.n)}"></label></div>
+    <div><label>أبيض/أسود ورقة وش<input type="number" step="any" data-k="b1" value="${esc(p.b1)}"></label></div>
+    <div><label>أبيض/أسود وش وضهر<input type="number" step="any" data-k="b2" value="${esc(p.b2)}"></label></div>
+    <div><label>ألوان ورقة وش<input type="number" step="any" data-k="c1" value="${esc(p.c1)}"></label></div>
+    <div><label>ألوان وش وضهر<input type="number" step="any" data-k="c2" value="${esc(p.c2)}"></label></div>
+  </div>`).join('');
+  $('tiers').innerHTML = (S.tiers||[]).map((t,i)=>`<div class="g" data-t="${i}" style="margin-bottom:8px">
+    <div><label>من عدد ورق<input type="number" step="any" data-k="min" value="${esc(t.min)}"></label></div>
+    <div><label>نسبة الخصم %<input type="number" step="any" data-k="pct" value="${esc(t.pct)}"></label></div>
+  </div>`).join('');
+  $('other').innerHTML = Object.keys(names).map(k=>`<div><label>${names[k]}<input type="number" step="any" data-o="${k}" value="${esc(S.o[k] ?? 0)}"></label></div>`).join('');
+}
+
+document.addEventListener('input', e=>{
+  const t = e.target, k = t.dataset.k, p = t.closest('[data-p]'), tr = t.closest('[data-t]');
+  if(p && k){ S.papers[p.dataset.p][k] = k === 'n' ? t.value : num(t.value); }
+  else if(tr && k){ S.tiers[tr.dataset.t][k] = num(t.value); }
+  else if(t.dataset.o){ S.o[t.dataset.o] = num(t.value); }
+});
+
+$('savePrices').onclick = async () => {
+  const bid = $('priceBranch').value, m = $('priceMsg');
+  m.className = 'small'; m.textContent = 'بيتحفظ…';
+  const {error} = await sb.from('branch_pricing').upsert({branch_id: bid, settings: S, updated_at: new Date().toISOString(), updated_by: user.id});
+  if(error){ m.className = 'err'; m.textContent = error.message; return; }
+  pricing[bid] = S;
+  m.className = 'ok'; m.textContent = 'اتحفظت أسعار ' + branchName(bid);
+};
+
+$('priceBranch').onchange = () => { S = JSON.parse(JSON.stringify(pricing[$('priceBranch').value] || {})); drawPrices(); };
+
+/* ================= الفريق ================= */
+async function loadTeam(){
+  const {data, error} = await sb.from('profiles').select('id,role,full_name,phone,branch_id,created_at').order('created_at',{ascending:false}).limit(300);
+  if(error){ $('teamList').innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
+  team = data || [];
+  $('teamList').innerHTML = team.map(p=>`<div class="box" data-user="${p.id}">
+    <div class="row"><b>${esc(p.full_name || 'بدون اسم')}</b><span class="small">${esc(p.phone||'')}</span></div>
+    <div class="g" style="margin-top:8px">
+      <div><label>الدور<select data-role="${p.id}">
+        <option value="customer"${p.role==='customer'?' selected':''}>عميل</option>
+        <option value="worker"${p.role==='worker'?' selected':''}>عامل</option>
+        <option value="owner"${p.role==='owner'?' selected':''}>صاحب المطبعة</option>
+      </select></label></div>
+      <div><label>الفرع<select data-branch="${p.id}">
+        <option value="">—</option>
+        ${branches.map(b=>`<option value="${b.id}"${p.branch_id===b.id?' selected':''}>${esc(b.name)}</option>`).join('')}
+      </select></label></div>
+    </div></div>`).join('') || '<div class="box">مفيش حسابات لسه.</div>';
+}
+
+document.addEventListener('change', async e=>{
+  const rid = e.target.dataset.role, bid = e.target.dataset.branch;
+  if(!rid && !bid) return;
+  const id = rid || bid;
+  const patch = rid ? {role: e.target.value} : {branch_id: e.target.value || null};
+  const {error} = await sb.from('profiles').update(patch).eq('id', id);
+  if(error){ alert(error.message); return; }
+  const p = team.find(x => x.id === id);
+  if(p) Object.assign(p, patch);
+});
+
+/* ================= التنقل ================= */
+function show(view){
+  ['newOrderView','ordersView','dashView','pricesView','teamView'].forEach(v => $(v).classList.add('hide'));
+  $(view).classList.remove('hide');
+  [...document.querySelectorAll('#nav button')].forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  if(view === 'ordersView') loadOrders();
+  if(view === 'dashView') loadDash();
+  if(view === 'teamView') loadTeam();
+  if(view === 'pricesView'){ if(!$('priceBranch').value && branches[0]) $('priceBranch').value = branches[0].id; S = JSON.parse(JSON.stringify(pricing[$('priceBranch').value] || {})); drawPrices(); }
+}
+
+function buildNav(){
+  const role = profile?.role || 'customer';
+  const items = [];
+  if(role === 'owner'){
+    items.push(['dashView','الفروع'],['ordersView','الطلبات'],['pricesView','الأسعار'],['teamView','الفريق'],['newOrderView','طلب جديد']);
+  } else if(role === 'worker'){
+    items.push(['ordersView','طلبات فرعي'],['newOrderView','طلب جديد']);
+  } else {
+    items.push(['newOrderView','اطلب'],['ordersView','طلباتي']);
+  }
+  $('nav').innerHTML = items.map(([v,t],i)=>`<button data-view="${v}" class="${i===0?'on':''}">${t}</button>`).join('');
+  $('nav').classList.remove('hide');
+  $('nav').querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.view));
+  show(items[0][0]);
+}
+
+/* ================= التشغيل ================= */
+async function boot(){
+  try{
+    user = await currentUser();
+    await loadBranches();
+    $('branchSel').innerHTML = branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
+    $('priceBranch').innerHTML = branches.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
+    if(branches[0]){ $('branchSel').value = branches[0].id; $('branchSel').dispatchEvent(new Event('change')); }
+    if(!user){ profile = null; guestView(); return; }
+    profile = await loadProfile();
+    $('authView').classList.add('hide');
+    $('loginBtn').classList.add('hide');
+    $('logoutBtn').classList.remove('hide');
+    const roleName = {owner:'صاحب المطبعة', worker:'عامل', customer:'عميل'}[profile?.role || 'customer'];
+    $('who').textContent = `${profile?.full_name || user.email} · ${roleName}${profile?.branch_id ? ' · ' + branchName(profile.branch_id) : ''}`;
+    $('subtitle').textContent = roleName;
+    if(profile?.full_name) $('client').value = profile.full_name;
+    if(profile?.phone) $('phone').value = profile.phone;
+    buildNav();
+    draw();
+  }catch(e){
+    console.warn('boot failed', e);
+    if(!user){ profile = null; guestView(); }
+    const m = $('authMsg');
+    if(m){ m.className = 'err'; m.textContent = 'مش قادر أوصل للسيرفر. حدّث الصفحة وجرّب تاني.'; }
+  }
+}
+
+sb.auth.onAuthStateChange((evt) => { if(evt === 'SIGNED_OUT'){ location.reload(); } });
+guestView();
+boot();
+</script>
+</body>
+</html>
