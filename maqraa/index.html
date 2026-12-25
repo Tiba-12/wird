@@ -89,6 +89,7 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
 <!-- ===== المالك ===== -->
 <section id="own" class="hide">
   <h2>نظرة عامة</h2>
+  <div class="row" style="margin-bottom:10px"><button type="button" id="syncBtn">تحديث من الشيت</button><span class="mut" id="syncMsg"></span></div>
   <div class="kpis" id="ownKpi"></div>
   <h2>المجموعات</h2>
   <div id="ownGroups"></div>
@@ -115,6 +116,44 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const ymd=d=>d.toLocaleDateString('en-CA');
 const arDate=d=>d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
 let ME=null,GROUPS=[],STUDENTS=[],REC={},CUR=null,SETUP=false;
+const SHEET_ID='1cIyF91Ry9gTFC0kmezQ6qC6NLTr-_Wq64DCwtEjXhZE';
+const SHEET_WRITE=false; // مفتاح الكتابة الراجعة — مقفول لحد موافقة علاء
+let SHEET_CACHE={},SHEET_AT=null;
+
+function csvRows(txt){
+  const rows=[]; let row=[],cell='',q=false;
+  for(let i=0;i<txt.length;i++){
+    const c=txt[i];
+    if(q){ if(c==='"'){ if(txt[i+1]==='"'){cell+='"';i++} else q=false } else cell+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(cell); cell='' }
+    else if(c==='\n'){ row.push(cell); rows.push(row); row=[]; cell='' }
+    else if(c!=='\r') cell+=c;
+  }
+  if(cell.length||row.length){ row.push(cell); rows.push(row) }
+  return rows;
+}
+async function fetchTab(tab){
+  if(SHEET_CACHE[tab]) return SHEET_CACHE[tab];
+  const u='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(tab);
+  const r=await fetch(u,{credentials:'omit'});
+  if(!r.ok) throw new Error('تعذّر قراءة ورقة '+tab);
+  const rows=csvRows(await r.text());
+  SHEET_CACHE[tab]=rows; SHEET_AT=new Date();
+  return rows;
+}
+function sheetStudents(rows){
+  // صف العنوان فيه أسماء الأعمدة، والطلاب بعده
+  let hi=rows.findIndex(r=>r.some(c=>String(c).trim()==='الاسم'||String(c).trim()==='اسم الطالب'));
+  if(hi<0) return [];
+  const out=[];
+  for(let i=hi+1;i<rows.length;i++){
+    const r=rows[i]||[], nm=(r[1]||'').trim();
+    if(!nm||nm==='اسم الطالب') continue;
+    out.push({name:nm,parts:(r[2]||'').trim(),surah:(r[3]||'').trim(),hifz:(r[4]||'').trim(),att:(r[5]||'').trim(),beh:(r[6]||'').trim(),total:(r[7]||'').trim(),grade:(r[8]||'').trim(),notes:(r[9]||'').trim(),row:i+1});
+  }
+  return out;
+}
 
 /* ---------- موضع الطالب في المصحف ---------- */
 let PAGE_OF=null;
@@ -329,6 +368,24 @@ async function renderOwner(){
   });
 }
 
+async function syncSheet(){
+  const m=$('syncMsg'); if(m) m.textContent='جارٍ القراءة من الشيت…';
+  SHEET_CACHE={};
+  const tabs=GROUPS.map(g=>g.level).filter(Boolean);
+  let groups=0,studs=0,failed=[];
+  for(const t of tabs){
+    try{
+      const rows=await fetchTab(t);
+      const list=sheetStudents(rows);
+      groups++; studs+=list.length;
+    }catch(e){ failed.push(t); }
+  }
+  if(m){
+    m.textContent='اتقرأ '+N(groups)+' ورقة · '+N(studs)+' طالب'+(failed.length?' · فشل: '+failed.join('، '):'')+' · '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+  }
+}
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='syncBtn') syncSheet(); });
+
 /* ---------- ملف الطالب ---------- */
 async function openFile(id){
   view('file');
@@ -350,6 +407,30 @@ async function openFile(id){
     $('pMsg').textContent=r.error?setupMsg(r.error):'تم الحفظ.';
     if(!r.error) $('fMeta').textContent=posText({juz:+$('pj').value,surah:s2,ayah:a,page:p});
   };
+  /* قيم الشيت كما هي */
+  try{
+    const g=GROUPS.find(x=>x.id===st.group_id)||GROUPS.find(x=>x.name&&st.group_id===x.id);
+    const grp=g||(await sb.from('mq_groups').select('id,name,level').eq('id',st.group_id).maybeSingle()).data;
+    if(grp&&grp.level){
+      const rows=await fetchTab(grp.level);
+      const list=sheetStudents(rows);
+      const row=list.find(x=>x.name.trim()===String(st.full_name).trim());
+      const box=document.createElement('div'); box.className='card';
+      box.innerHTML='<div class="mut">من الشيت — ورقة «'+esc(grp.level)+'»'+(SHEET_AT?' · '+SHEET_AT.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'')+'</div>'
+        +(row?'<div class="grid2" style="margin-top:8px">'
+          +'<div><label class="f">الأجزاء</label><div>'+(row.parts||'غير موجود في الشيت')+'</div></div>'
+          +'<div><label class="f">السورة الحالية</label><div>'+(row.surah||'غير موجود في الشيت')+'</div></div>'
+          +'<div><label class="f">الحفظ /٦</label><div>'+(row.hifz||'غير موجود في الشيت')+'</div></div>'
+          +'<div><label class="f">الحضور /٢</label><div>'+(row.att||'غير موجود في الشيت')+'</div></div>'
+          +'<div><label class="f">السلوك /٢</label><div>'+(row.beh||'غير موجود في الشيت')+'</div></div>'
+          +'<div><label class="f">الإجمالي /١٠</label><div>'+(row.total||'غير موجود في الشيت')+'</div></div>'
+          +'<div><label class="f">التقدير</label><div>'+(row.grade||'غير موجود في الشيت')+'</div></div>'
+          +'</div>'+(row.notes?'<div class="mut" style="margin-top:8px">ملاحظات الشيت: '+esc(row.notes)+'</div>':'')
+          :'<div class="mut" style="margin-top:6px">الاسم مش موجود في ورقة الشيت.</div>');
+      const host=$('fPos'); if(host&&host.parentNode) host.parentNode.insertBefore(box,host.nextSibling);
+    }
+  }catch(e){}
+
   const rc=await sb.from('mq_records').select('*').eq('student_id',id).order('session_date',{ascending:false}).limit(60);
   const rows=rc.data||[];
   $('fLog').innerHTML=rows.length?rows.map(r=>{
