@@ -117,7 +117,8 @@ let S={u:2,m:{},v:{},d:[],q:{},plan:{unit:'page',n:4}};
 try{var _ld=JSON.parse(localStorage.wird||'{}');S=Object.assign(S,_ld)}catch(e){}
 const save=()=>{try{localStorage.wird=JSON.stringify(S)}catch(e){}};
 /* ترحيل نموذج الأرباع (v1) إلى نموذج الصفحات (v2) */
-if(!S.u||S.u<2){
+var _isV2=!!(_ld&&_ld.u&&_ld.u>=2);
+if(!_isV2){
   var _oM=S.m||{},_oV=S.v||{},_nM={},_nV={},_DP=D.P.map(function(x){return x-1});
   Object.keys(_oM).forEach(function(q){var qi=+q-1;if(!(qi>=0&&qi<240))return;var a=st[qi],b=qi<239?st[qi+1]:A.length;
     for(var k=0;k<604;k++){if(_DP[k]>=a&&_DP[k]<b){_nM[k+1]=_oM[q];if(_oV[q])_nV[k+1]=_oV[q];}}});
