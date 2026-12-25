@@ -259,18 +259,21 @@ function drawSession(){
         '<button type="button" data-att="'+v+'" class="'+(at===v?'on':'')+'">'+t+'</button>').join('')
       +'<span class="pill'+(at?' ok':'')+'" data-state>'+(at?'تم':'لم يُسجل')+'</span>'
       +'</div>'
-      +'<div class="grid2">'
+      +'<div class="more'+(at?'':' hide')+'">'
+      +'<label class="f" style="margin-top:8px">الحفظ الحالي (السورة وآخر آية)</label><input type="text" data-f="memorized" value="'+esc(r.memorized||'')+'" placeholder="مثال: النبأ ٥">'
+      +'<div class="grid2" style="margin-top:8px">'
       +'<div><label class="f">الحفظ /٦</label><input type="number" step="0.5" min="0" max="6" data-f="hifz_score" value="'+(r.hifz_score??'')+'"></div>'
       +'<div><label class="f">السلوك /٢</label><input type="number" step="0.5" min="0" max="2" data-f="behavior_score" value="'+(r.behavior_score??'')+'"></div>'
       +'<div><label class="f">ورد النهاردة (صفحات)</label><input type="number" step="0.5" min="0" data-f="wird_pages" value="'+(r.wird_pages??'')+'"></div>'
       +'</div>'
-      +'<label class="f" style="margin-top:8px">إيه اللي حفظه النهاردة</label><input type="text" data-f="memorized" value="'+esc(r.memorized||'')+'" placeholder="مثال: من سورة النبأ إلى الناس">'
-      +'<label class="f" style="margin-top:8px">ملاحظات وحالته</label><textarea data-f="notes" placeholder="ملاحظات المعلم">'+esc(r.notes||'')+'</textarea>';
+      +'<label class="f" style="margin-top:8px">ملاحظات وحالته</label><textarea data-f="notes" placeholder="ملاحظات المعلم">'+esc(r.notes||'')+'</textarea>'
+      +'</div>';
     c.dataset.sid=st.id;
     c.querySelectorAll('[data-att]').forEach(b=>b.onclick=()=>{
       c.querySelectorAll('[data-att]').forEach(x=>x.classList.remove('on'));
       b.classList.add('on'); c.dataset.att=b.dataset.att;
       const st=c.querySelector('[data-state]'); if(st){ st.textContent='تم'; st.className='pill ok'; }
+      const more=c.querySelector('.more'); if(more) more.classList.remove('hide');
       countLeft();
     });
     c.dataset.att=at;
