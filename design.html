@@ -13,6 +13,16 @@ h1,h2{font-family:'Reem Kufi',sans-serif;margin:0}h1{font-size:40px;color:var(--
 button,a.btn,input,select{font:inherit;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);padding:7px 14px;cursor:pointer;text-decoration:none}
 .on{background:var(--teal);color:var(--on);border-color:var(--teal)}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;line-height:1.2}
+.kpi span{font-size:12px;opacity:.7}
+.arow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0}
+.arow .who{min-width:180px}
+.badge{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.badge.teacher{background:rgba(31,50,44,.08)}
+.badge.admin{background:rgba(201,162,77,.18)}
+.badge.suspended{background:rgba(180,60,60,.12);border-color:rgba(180,60,60,.3)}
 #map{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
 #map .mrow{display:flex;gap:2px;align-items:center}
 #map .mrow>span{width:1.6rem;text-align:center;flex:none}
@@ -206,6 +216,18 @@ input::placeholder{color:var(--ink-2);opacity:.8}
 <div class="row"><input id="tEmail" dir="ltr" placeholder="إيميل الطالب"><button type="button" id="tAdd">أضف طالب</button></div>
 <div class="mut" id="tMsg" style="margin-top:8px"></div>
 <div id="tList" style="margin-top:10px"></div>
+</section>
+<section class="today" id="admin" hidden>
+<h2 style="margin:0 0 8px">لوحة الأدمن</h2>
+<div class="mut" style="margin-bottom:10px">نظرة عامة على المستخدمين والتقدم، من غير كشف محتوى ورد أي حد.</div>
+<div id="admKpi" class="kpis"></div>
+<div class="row" id="admFilters" style="margin:12px 0;flex-wrap:wrap">
+  <input id="admQ" type="search" placeholder="ابحث بالاسم أو الإيميل" aria-label="بحث" style="flex:1;min-width:180px">
+  <select id="admRole" aria-label="الدور"><option value="">كل الأدوار</option><option value="student">طالب</option><option value="teacher">مربي</option><option value="admin">أدمن</option></select>
+  <select id="admStatus" aria-label="الحالة"><option value="">الكل</option><option value="active">نشط</option><option value="suspended">موقوف</option></select>
+</div>
+<div class="mut" id="admMsg"></div>
+<div id="admList"></div>
 </section>
 <section class="today" id="planCard">
 <h2 style="margin:0 0 6px">خطة الحفظ اليومية</h2>
@@ -502,6 +524,7 @@ if('serviceWorker' in navigator){
     },function(){});
   }
   function applyRole(){
+    try{ window.__sb=sb; window.__user=user; window.__prof=prof; if(window.__onAuth) window.__onAuth(prof,user); }catch(e){}
     var t=el('teach'), b=el('becomeRow');
     if(!t||!b) return;
     if(prof&&prof.role==='teacher'){ t.hidden=false; b.hidden=true; loadStudents(); }
@@ -586,6 +609,96 @@ if('serviceWorker' in navigator){
     if(guest) showBar(true); else setTimeout(openGate,600);
   });
 
+})();
+
+/* ===== لوحة الأدمن ===== */
+(function(){
+  var sec=document.getElementById('admin'); if(!sec) return;
+  var rows=[], teachers=[];
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function fmt(d){ if(!d) return '—'; try{ return new Date(d).toLocaleDateString('ar-EG'); }catch(e){ return '—'; } }
+  function msg(t){ var m=document.getElementById('admMsg'); if(m) m.textContent=t||''; }
+  var ROLE={student:'طالب',teacher:'مربي',admin:'أدمن'};
+
+  function drawKpi(k){
+    var box=document.getElementById('admKpi'); if(!box) return;
+    k=k||{};
+    var items=[['المستخدمون',k.users],['الطلاب',k.students],['المربيون',k.teachers],['موقوفون',k.suspended],
+               ['نشطون (٧ أيام)',k.active_7d],['لهم تقدم',k.with_progress],['متوسط الأرباع',k.avg_quarters]];
+    box.innerHTML=items.map(function(it){
+      return '<div class="kpi"><b>'+N(it[1]==null?0:it[1])+'</b><span>'+it[0]+'</span></div>';
+    }).join('');
+  }
+
+  function drawList(){
+    var box=document.getElementById('admList'); if(!box) return;
+    var q=(document.getElementById('admQ').value||'').trim().toLowerCase();
+    var fr=document.getElementById('admRole').value, fs=document.getElementById('admStatus').value;
+    var list=rows.filter(function(r){
+      if(fr&&r.role!==fr) return false;
+      if(fs&&(r.status||'active')!==fs) return false;
+      if(!q) return true;
+      return ((r.full_name||'')+' '+(r.email||'')).toLowerCase().indexOf(q)>-1;
+    });
+    if(!list.length){ box.innerHTML='<div class="mut">مفيش نتائج.</div>'; return; }
+    box.innerHTML=list.map(function(r){
+      var role=r.role||'student', st=r.status||'active';
+      var badge='<span class="badge '+(role==='admin'?'admin':role==='teacher'?'teacher':'')+'">'+(ROLE[role]||role)+'</span>';
+      if(st==='suspended') badge+=' <span class="badge suspended">موقوف</span>';
+      var tsel='';
+      if(role==='student'){
+        tsel='<select data-link="'+r.id+'" aria-label="المربي"><option value="">— اربط بمربي —</option>'+
+          teachers.map(function(t){ return '<option value="'+t.id+'"'+(r.teacher_id===t.id?' selected':'')+'>'+esc(t.full_name||t.email)+'</option>'; }).join('')+'</select>';
+      }
+      return '<div class="arow"><div class="who"><b>'+esc(r.full_name||r.email||'بدون اسم')+'</b> '+badge+
+        '<div class="mut" dir="ltr" style="font-size:12px">'+esc(r.email||'')+'</div>'+
+        '<div class="mut" style="font-size:12px">'+N(r.quarters||0)+' صفحة · '+N(r.days||0)+' يوم نشاط · آخر نشاط '+fmt(r.last_seen||r.last_save)+'</div></div>'+
+        '<div class="row" style="gap:6px">'+tsel+
+        '<button type="button" data-act="'+(st==='suspended'?'active':'suspended')+'" data-id="'+r.id+'">'+(st==='suspended'?'تفعيل':'إيقاف')+'</button></div></div>';
+    }).join('');
+  }
+
+  function load(){
+    var sb=window.__sb; if(!sb){ return; }
+    msg('جارٍ التحميل…');
+    sb.rpc('admin_stats').then(function(r){
+      if(r.error){ msg('تعذّر تحميل الإحصائيات: '+r.error.message); return; }
+      drawKpi(r.data);
+    });
+    sb.rpc('admin_users').then(function(r){
+      if(r.error){ msg('تعذّر تحميل المستخدمين: '+r.error.message); return; }
+      rows=r.data||[]; teachers=rows.filter(function(x){return x.role==='teacher'||x.role==='admin'});
+      msg(''); drawList();
+    });
+  }
+
+  window.__onAuth=function(prof,user){
+    if(prof&&prof.role==='admin'){ sec.hidden=false; load(); }
+    else { sec.hidden=true; }
+  };
+
+  sec.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-act]'); if(!b) return;
+    var sb=window.__sb; if(!sb) return;
+    b.disabled=true;
+    sb.rpc('admin_set_status',{target:b.getAttribute('data-id'),new_status:b.getAttribute('data-act')}).then(function(r){
+      b.disabled=false;
+      if(r.error){ msg('تعذّر التغيير: '+r.error.message); return; }
+      msg('تم التحديث.'); load();
+    });
+  });
+  sec.addEventListener('change',function(e){
+    var sel=e.target.closest('select[data-link]'); if(!sel||!sel.value) return;
+    var sb=window.__sb; if(!sb) return;
+    sb.rpc('admin_link_student',{student:sel.getAttribute('data-link'),teacher:sel.value}).then(function(r){
+      if(r.error){ msg('تعذّر الربط: '+r.error.message); return; }
+      msg('تم ربط الطالب بالمربي.'); load();
+    });
+  });
+  ['admQ','admRole','admStatus'].forEach(function(id){
+    var e=document.getElementById(id); if(e) e.addEventListener('input',drawList);
+  });
+  if(window.__prof) window.__onAuth(window.__prof,window.__user);
 })();
 
 /* ===== حركة خفيفة + شريط تقدم (تحترم تقليل الحركة) ===== */
