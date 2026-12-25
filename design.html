@@ -105,6 +105,13 @@ button:hover,a.btn:hover{border-color:var(--gold)}
 <h2>التذكير اليومي</h2><div class="mut">اختر الوقت ثم أضف تكرارًا يوميًا إلى تقويم Google، وسيصلك إشعاره على هاتفك.</div>
 <div class="row"><input type="time" id="time" value="05:30" aria-label="وقت التذكير"><a class="btn on" id="cal" target="_blank" rel="noopener">أضف التذكير</a></div>
 <p class="mut">تقدمك محفوظ على هذا الجهاز وهذا المتصفح فقط.</p>
+<section class="today" id="ayah" style="text-align:center"></section>
+<section class="today" id="teach" hidden>
+<h2 style="margin:0 0 8px">طلابي</h2>
+<div class="row"><input id="tEmail" dir="ltr" placeholder="إيميل الطالب"><button type="button" id="tAdd">أضف طالب</button></div>
+<div class="mut" id="tMsg" style="margin-top:8px"></div>
+<div id="tList" style="margin-top:10px"></div>
+</section>
 <section class="today" id="planCard">
 <h2 style="margin:0 0 6px">خطة الحفظ اليومية</h2>
 <div class="mut" style="margin-bottom:10px">اختار كمية وردك في اليوم، والتطبيق يمشي عليها ويحسب لك أيام الختم.</div>
@@ -156,7 +163,7 @@ button:hover,a.btn:hover{border-color:var(--gold)}
 <button type="button" id="accSync">مزامنة الآن</button>
 <button type="button" id="accOut">خروج</button>
 </div>
-<div id="accMsg" class="mut" style="margin-top:8px"></div>
+<div id="accMsg" class="mut" style="margin-top:8px"></div><div class="row" id="becomeRow" style="justify-content:center;margin-top:10px" hidden><button type="button" id="becomeT">أنا مربّي قرآن — فعّل حساب المربي</button></div>
 </section>
 </main>
 <dialog id="dlg"><div class="bar"><button id="x">إغلاق</button><button id="nx">التالية</button><button id="pv">السابقة</button><button id="tw">صفحتان</button><button id="h">إخفاء للتسميع</button><button id="p" aria-label="تكبير الخط">أ+</button><button id="m" aria-label="تصغير الخط">أ−</button></div><div id="text"></div></dialog>
@@ -220,6 +227,19 @@ let zi=Math.floor(Date.now()/864e5)%Z.length;const zkr=()=>{const z=Z[zi];$('zk'
 const cheer=()=>{const c=Object.keys(S.m).length,t=S.d.includes(key());$('cheer').textContent=c==240?'الحمد لله على تمام الحفظ، فداوم على المراجعة والعمل به.':t?'بارك الله فيك على ورد اليوم. اختر آية منه واعمل بها.':c?'أحسنتَ فيما مضى، ولا تنقطع اليوم ولو بآيات قليلة.':'ابدأ اليوم بنية صادقة، واستعن بالله.'};
 $('today').addEventListener('click',cheer);cheer();
 $('time').oninput=cal;cal();render();
+
+/* ===== آية اليوم (من نص المصحف داخل التطبيق) ===== */
+(function(){
+  var V=[[73,4],[54,17],[17,9],[27,92],[35,29],[29,49],[47,24],[38,29],[2,121],[39,23],[18,1],[20,114],[25,30],[16,98],[7,204],[6,155],[42,52],[10,57],[2,2],[15,9],[36,69],[50,45],[68,52],[87,6]];
+  var box=document.getElementById('ayah'); if(!box) return;
+  var day=Math.floor(Date.now()/86400000);
+  var p=V[((day%V.length)+V.length)%V.length];
+  var x=null; for(var i=0;i<A.length;i++){ if(A[i][0]===p[0]-1&&A[i][1]===p[1]){ x=A[i]; break; } }
+  if(!x){ box.style.display='none'; return; }
+  box.innerHTML='<div class="mut" style="margin-bottom:6px">آية اليوم</div>'+
+    '<div style="font-family:\'Amiri Quran\',\'Amiri\',serif;font-size:20px;line-height:2.2">﴿'+x[2]+'﴾</div>'+
+    '<div class="mut" style="margin-top:6px">سورة '+D.S[x[0]][0]+' — الآية '+N(x[1])+'</div>';
+})();
 
 /* ===== تطبيق قابل للتثبيت + أوف لاين ===== */
 if('serviceWorker' in navigator){
@@ -322,13 +342,64 @@ if('serviceWorker' in navigator){
   });
   el('accOut').addEventListener('click',function(){ sb.auth.signOut().then(function(){ msg('خرجت من حسابك. تقدمك على الجهاز زي ما هو.'); }); });
   el('accSync').addEventListener('click',function(){ pull(); });
+
+  /* ===== دور المربي ===== */
+  var prof=null;
+  var esc=function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  function loadProfile(){
+    if(!user) return;
+    sb.from('profiles').select('role,teacher_id,email,full_name').eq('id',user.id).maybeSingle().then(function(r){
+      prof=r.data||null; applyRole();
+    },function(){});
+  }
+  function applyRole(){
+    var t=el('teach'), b=el('becomeRow');
+    if(!t||!b) return;
+    if(prof&&prof.role==='teacher'){ t.hidden=false; b.hidden=true; loadStudents(); }
+    else { t.hidden=true; b.hidden=!user; }
+  }
+  function fmtDate(s){ try{ return new Date(s).toLocaleDateString('ar-EG'); }catch(e){ return ''; } }
+  function loadStudents(){
+    if(!user) return;
+    var list=el('tList'), m=el('tMsg');
+    sb.from('profiles').select('id,email,full_name').eq('teacher_id',user.id).then(function(r){
+      var st=r.data||[];
+      if(!st.length){ list.innerHTML='<div class="mut">لسه مفيش طلاب. ضيف إيميل الطالب فوق.</div>'; return; }
+      var ids=st.map(function(x){return x.id});
+      sb.from('wird_progress').select('user_id,data,updated_at').in('user_id',ids).then(function(rr){
+        var rows=rr.data||[], by={}; rows.forEach(function(x){ by[x.user_id]=x; });
+        list.innerHTML=st.map(function(s){
+          var d=by[s.id]||{}, data=(d.data||{}), mem=Object.keys(data.m||{}).length, days=(data.d||[]).length;
+          var plan=data.plan||2, total=Math.ceil(240/plan);
+          var doneDays=Math.floor(mem/plan);
+          return '<div class="rub"><b>'+esc(s.full_name||s.email||'طالب')+'</b>'+
+            '<div class="mut">حفظ '+N(mem)+' من ٢٤٠ ربعًا · تقدّم '+N(doneDays)+' من '+N(total)+' يومًا · خطة '+N(plan)+' ربع/يوم</div>'+
+            '<div class="mut">آخر نشاط: '+(d.updated_at?fmtDate(d.updated_at):'—')+'</div></div>';
+        }).join('');
+      },function(){ list.innerHTML='<div class="mut">تعذّر تحميل تقدم الطلاب.</div>'; });
+    },function(e){ m.textContent='تعذّر تحميل الطلاب: '+((e&&e.message)||''); });
+  }
+  if(el('tAdd')) el('tAdd').addEventListener('click',function(){
+    var v=(el('tEmail').value||'').trim(); if(!v){ el('tMsg').textContent='اكتب إيميل الطالب.'; return; }
+    el('tMsg').textContent='بيتم الربط…';
+    sb.rpc('link_student',{student_email:v}).then(function(r){
+      var code=r.data||'error';
+      var map={ok:'تم ربط الطالب بحسابك.',not_found:'مفيش حساب بالإيميل ده. لازم الطالب يعمل حساب الأول.',already_linked:'الطالب مربوط بمربي تاني.',self:'ده حسابك أنت.',not_teacher:'حسابك مش مفعّل كمربي.'};
+      el('tMsg').textContent=map[code]||('تعذّر الربط: '+(code||''));
+      if(code==='ok'){ el('tEmail').value=''; loadStudents(); }
+    },function(e){ el('tMsg').textContent='تعذّر الربط: '+((e&&e.message)||''); });
+  });
+  if(el('becomeT')) el('becomeT').addEventListener('click',function(){
+    sb.rpc('become_teacher').then(function(){ loadProfile(); },function(e){ el('accMsg').textContent='تعذّر التفعيل: '+((e&&e.message)||''); });
+  });
+
   window.addEventListener('online',function(){ if(user) push(); });
   sb.auth.onAuthStateChange(function(ev,session){
-    user=(session&&session.user)||null; ui();
+    user=(session&&session.user)||null; ui(); if(user) loadProfile();
     if(user&&!ready){ ready=true; setTimeout(pull,50); }
     if(!user){ ready=false; }
   });
-  sb.auth.getSession().then(function(r){ var s=r&&r.data&&r.data.session; if(s&&s.user){ user=s.user; ui(); if(!ready){ ready=true; pull(); } } else ui(); });
+  sb.auth.getSession().then(function(r){ var s=r&&r.data&&r.data.session; if(s&&s.user){ user=s.user; ui(); loadProfile(); if(!ready){ ready=true; pull(); } } else ui(); });
   /* بوابة البداية: دخول أو زائر */
   var gate=el('gate'), bar=el('guestBar');
   function showBar(on){ if(bar) bar.hidden=!on; }
