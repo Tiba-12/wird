@@ -53,13 +53,27 @@ dialog{width:100%;height:100%;max-width:720px;max-height:100%;border:0;margin:au
 
 <dialog id="gate" style="max-width:420px;height:auto;border-radius:18px;padding:0;border:1px solid var(--line);background:var(--card)">
 <div style="padding:20px 18px;text-align:center">
-<h2 style="margin:0 0 6px">أهلاً بيك في وِرْد</h2>
+<div id="gateIntro">
+<h2 style="margin:0 0 10px">أهلاً بيك في وِرْد</h2>
+<div class="mut" style="text-align:right;line-height:2">
+وِرْد تطبيق بيمشي معاك في حفظ القرآن على خطة يومية واضحة: بيقولك وردك النهاردة إيه، بتسجّل اللي حفظته، وبيتابع لك أيامك المتتالية لحد ما تتم المصحف.
+</div>
+<ul class="mut" style="text-align:right;line-height:2;margin:12px 18px 0;padding:0">
+<li>تختار كمية وردك: ربع، ربعان، حزب، أو حزبان كل يوم.</li>
+<li>تقرأ الربع من المصحف داخل التطبيق، وتسجّل حفظك بضغطة.</li>
+<li>تقدمك بيتحفظ في حسابك، وتلاقيه على أي جهاز.</li>
+</ul>
+<div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="on" id="gateNext">يلا نبدأ</button></div>
+</div>
+<div id="gateChoice" hidden>
+<h2 style="margin:0 0 6px">تحب تكمل إزاي؟</h2>
 <div class="mut" style="margin-bottom:14px">سجّل بحسابك يتحفظ تقدمك في حسابك وتلاقيه على أي جهاز. أو كمّل كزائر من غير حساب.</div>
 <div class="row" style="justify-content:center">
 <button type="button" class="on" id="gateIn">دخول / حساب جديد</button>
 <button type="button" id="gateGuest">كمّل كزائر</button>
 </div>
 <div class="mut" style="margin-top:12px;font-size:13px">الزائر: تقدمك بيتحفظ على الجهاز ده بس، ومش هتلاقيه على جهاز تاني.</div>
+</div>
 </div>
 </dialog>
 <div id="guestBar" class="today" hidden style="border-top-color:var(--gold);text-align:center;padding:12px">
@@ -257,7 +271,19 @@ if('serviceWorker' in navigator){
   /* بوابة البداية: دخول أو زائر */
   var gate=el('gate'), bar=el('guestBar');
   function showBar(on){ if(bar) bar.hidden=!on; }
-  function openGate(){ if(!gate) return; try{ if(gate.showModal) gate.showModal(); else gate.setAttribute('open',''); }catch(e){} }
+  function openGate(){
+    if(!gate) return;
+    var intro=el('gateIntro'), choice=el('gateChoice'), seen=false;
+    try{ seen=localStorage.wirdIntro==='1'; }catch(e){}
+    if(intro&&choice){ intro.hidden=seen; choice.hidden=!seen; }
+    try{ if(gate.showModal) gate.showModal(); else gate.setAttribute('open',''); }catch(e){}
+  }
+  if(el('gateNext')) el('gateNext').addEventListener('click',function(){
+    try{ localStorage.wirdIntro='1'; }catch(e){}
+    var intro=el('gateIntro'), choice=el('gateChoice');
+    if(intro) intro.hidden=true;
+    if(choice) choice.hidden=false;
+  });
   if(el('gateIn')) el('gateIn').addEventListener('click',function(){
     try{ gate.close(); }catch(e){}
     if(el('accEmail')) el('accEmail').focus();
