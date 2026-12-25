@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>وِرْد — متابعة الحفظ</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0e3d2e"><link rel="apple-touch-icon" href="icon-192.png"><title>وِرْد — متابعة الحفظ</title>
 <meta name="claude:search" content="منصة عربية لمتابعة حفظ القرآن على خطة ١٢٠ يومًا، ربعان كل يوم بدءًا من آخر المصحف. تعرض نص المصحف للمراجعة مع إخفاء الآيات للتسميع، وخريطة للأرباع الـ٢٤٠، ورابط تذكير يومي.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Reem+Kufi:wght@500;600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -95,7 +95,7 @@ button:hover,a.btn:hover{border-color:var(--gold)}
 #acc{border-top-color:var(--teal)}
 @media(max-width:420px){main{padding:14px 14px 44px}h2{font-size:21px}.today{padding:16px 13px}}
 </style></head><body><main><header class="wird-top"><div class="wird-bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><div class="wird-rule"><span>ﷺ</span></div><div class="wird-salla">اللهم صلِّ وسلِّم على نبينا محمد</div></header>
-<h1>وِرْد</h1><div class="mut">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div>
+<h1>وِرْد</h1><div class="mut" id="tag">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div>
 <section class="today" style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
 <section class="today" id="today"></section>
 <p id="cheer" style="text-align:center;color:var(--teal);font-weight:700"></p>
@@ -105,6 +105,12 @@ button:hover,a.btn:hover{border-color:var(--gold)}
 <h2>التذكير اليومي</h2><div class="mut">اختر الوقت ثم أضف تكرارًا يوميًا إلى تقويم Google، وسيصلك إشعاره على هاتفك.</div>
 <div class="row"><input type="time" id="time" value="05:30" aria-label="وقت التذكير"><a class="btn on" id="cal" target="_blank" rel="noopener">أضف التذكير</a></div>
 <p class="mut">تقدمك محفوظ على هذا الجهاز وهذا المتصفح فقط.</p>
+<section class="today" id="planCard">
+<h2 style="margin:0 0 6px">خطة الحفظ اليومية</h2>
+<div class="mut" style="margin-bottom:10px">اختار كمية وردك في اليوم، والتطبيق يمشي عليها ويحسب لك أيام الختم.</div>
+<div class="row" id="planRow" style="justify-content:center"></div>
+<div class="mut" id="planInfo" style="margin-top:10px"></div>
+</section>
 
 <dialog id="gate" style="max-width:420px;height:auto;border-radius:18px;padding:0;border:1px solid var(--line);background:var(--card)">
 <div style="padding:20px 18px;text-align:center">
@@ -148,20 +154,21 @@ const A=[];D.S.forEach((s,i)=>s[1].forEach((t,j)=>A.push([i,j+1,t])));
 const st=D.R.map(([s,a])=>A.findIndex(x=>x[0]==s-1&&x[1]==a));st.push(A.length);
 let S={m:{},v:{},d:[]};try{S=Object.assign(S,JSON.parse(localStorage.wird||'{}'))}catch(e){}
 const save=()=>{try{localStorage.wird=JSON.stringify(S)}catch(e){}};
-const day=d=>[242-2*d,241-2*d],key=(t=new Date())=>t.toLocaleDateString('en-CA');
+const TOTAL=()=>Math.ceil(240/(S.plan||2));
+const day=d=>{const P=S.plan||2,a=[];for(let i=0;i<P;i++){const r=240-(d-1)*P-i;if(r>=1)a.push(r)}return a},key=(t=new Date())=>t.toLocaleDateString('en-CA');
 const name=r=>{const a=A[st[r-1]],b=A[st[r]-1],f=x=>D.S[x[0]][0]+' '+N(x[1]);return 'من '+f(a)+' إلى '+f(b)};
 function btn(t,c,f){const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;return b}
 function render(){
- let d=1;while(d<=120&&day(d).every(r=>S.m[r]))d++;
+ let d=1;while(d<=TOTAL()&&day(d).every(r=>S.m[r]))d++;
  let k=0,t=new Date();if(!S.d.includes(key(t)))t.setDate(t.getDate()-1);while(S.d.includes(key(t))){k++;t.setDate(t.getDate()-1)}
  const done=Object.keys(S.m).length,T=$('today');
- T.innerHTML=(d>120?'<h2 style="margin:0">ختمتَ الحفظ، الحمد لله</h2>':'<h2 style="margin:0">ورد اليوم '+N(d)+' من ١٢٠</h2>')+'<div class="mut">حفظت '+N(done)+' من ٢٤٠ ربعًا. أيام متتالية: '+N(k)+'</div>';
- if(d<=120)day(d).forEach(r=>{const e=document.createElement('div');e.className='rub';e.innerHTML='<b>الربع '+N(r)+' · الجزء '+N(Math.ceil(r/8))+' · الحزب '+N(Math.ceil(r/4))+'</b><span class="mut">'+name(r)+'</span>';
+ T.innerHTML=(d>TOTAL()?'<h2 style="margin:0">ختمتَ الحفظ، الحمد لله</h2>':'<h2 style="margin:0">ورد اليوم '+N(d)+' من '+N(TOTAL())+'</h2>')+'<div class="mut">حفظت '+N(done)+' من ٢٤٠ ربعًا. أيام متتالية: '+N(k)+'</div>';
+ if(d<=TOTAL())day(d).forEach(r=>{const e=document.createElement('div');e.className='rub';e.innerHTML='<b>الربع '+N(r)+' · الجزء '+N(Math.ceil(r/8))+' · الحزب '+N(Math.ceil(r/4))+'</b><span class="mut">'+name(r)+'</span>';
   const w=document.createElement('div');w.className='row';w.append(btn('اقرأ','',()=>rub(r)),btn(S.m[r]?'✓ حفظته':'سجّل الحفظ',S.m[r]?'on':'',()=>mark(r)));e.append(w);T.append(e)});
  const R=$('rev'),all=Object.keys(S.m).map(Number).sort((a,b)=>(S.v[a]||'').localeCompare(S.v[b]||'')||b-a).slice(0,4);
  R.innerHTML=all.length?'':'<span class="mut">بعد تسجيل أول ربع تظهر هنا الأرباع الأقدم مراجعةً.</span>';
  all.forEach(r=>R.append(btn((S.v[r]==key()?'✓ ':'')+'الربع '+N(r),S.v[r]==key()?'on':'',()=>{S.v[r]=key();tick();save();render();rub(r)})));
- const M=$('map');M.innerHTML='';for(let j=30;j>0;j--){M.append(Object.assign(document.createElement('span'),{textContent:N(j)}));for(let q=8;q>0;q--){const r=(j-1)*8+q,b=btn('',(S.m[r]?'on':'')+(d<=120&&day(d).includes(r)?' now':''),()=>rub(r));b.setAttribute('aria-label','الربع '+r+(S.m[r]?' محفوظ':''));M.append(b)}}
+ const M=$('map');M.innerHTML='';for(let j=30;j>0;j--){M.append(Object.assign(document.createElement('span'),{textContent:N(j)}));for(let q=8;q>0;q--){const r=(j-1)*8+q,b=btn('',(S.m[r]?'on':'')+(d<=TOTAL()&&day(d).includes(r)?' now':''),()=>rub(r));b.setAttribute('aria-label','الربع '+r+(S.m[r]?' محفوظ':''));M.append(b)}}
 }
 const tick=()=>{if(!S.d.includes(key()))S.d.push(key())};
 function mark(r){if(S.m[r]){delete S.m[r];delete S.v[r]}else{S.m[r]=key();S.v[r]=key();tick()}save();render()}
@@ -192,13 +199,43 @@ let fs=1;const z=n=>{fs=Math.min(1.6,Math.max(.8,fs+n));fit()};$('p').onclick=()
 $('sel').add(new Option('اختر السورة',''));D.S.forEach((s,i)=>$('sel').add(new Option(N(i+1)+'. '+s[0],i)));
 $('sel').onchange=e=>{if(e.target.value==='')return;const i=+e.target.value,a=A.findIndex(x=>x[0]==i);open(a,a+D.S[i][1].length);e.target.value=''};
 function cal(){const d=new Date(),p=n=>String(n).padStart(2,'0'),[h,m]=($('time').value||'05:30').split(':').map(Number);d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);const f=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+'T'+p(x.getHours())+p(x.getMinutes())+'00';
-$('cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('ورد الحفظ: ربعان')+'&dates='+f(d)+'/'+f(new Date(+d+18e5))+'&recur=RRULE:FREQ%3DDAILY%3BCOUNT%3D120'}
+$('cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('ورد الحفظ: ربعان')+'&dates='+f(d)+'/'+f(new Date(+d+18e5))+'&recur=RRULE:FREQ%3DDAILY%3BCOUNT%3D'+TOTAL()+''}
 const Q=(k,s,n)=>[k,'﴿'+A.find(x=>x[0]==s-1&&x[1]==n)[2]+'﴾','سورة '+D.S[s-1][0]+': '+N(n)],H=(k,t,s)=>[k,'قال رسول الله ﷺ: «'+t+'»',s];
 const Z=[H('فضل القرآن','خيركم من تعلَّم القرآن وعلَّمه','رواه البخاري'),Q('تيسير الحفظ',54,17),H('فضل القرآن','اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه','رواه مسلم'),Q('فهم القرآن',38,29),H('تشجيع','الماهر بالقرآن مع السفرة الكرام البررة، والذي يقرأ القرآن ويتتعتع فيه وهو عليه شاق له أجران','متفق عليه، واللفظ لمسلم'),Q('العمل بالقرآن',6,155),H('العمل بالقرآن','والقرآن حجة لك أو عليك','رواه مسلم'),Q('فهم القرآن',47,24),H('المراجعة','تعاهدوا هذا القرآن، فوالذي نفس محمد بيده لهو أشد تفلتًا من الإبل في عقلها','متفق عليه'),Q('الهداية',17,9),H('الأجر','من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها','رواه الترمذي وصححه'),Q('الأجر',35,29),H('المداومة','أحب الأعمال إلى الله أدومها وإن قل','متفق عليه'),Q('العمل بالقرآن',39,55),H('الرفعة','إن الله يرفع بهذا الكتاب أقوامًا ويضع به آخرين','رواه مسلم'),H('الرفعة','يقال لصاحب القرآن: اقرأ وارتقِ ورتِّل كما كنت ترتل في الدنيا، فإن منزلتك عند آخر آية تقرؤها','رواه أبو داود والترمذي')];
 let zi=Math.floor(Date.now()/864e5)%Z.length;const zkr=()=>{const z=Z[zi];$('zk').textContent=z[0];$('zt').textContent=z[1];$('zs').textContent=z[2]};$('zn').onclick=()=>{zi=(zi+1)%Z.length;zkr()};zkr();
 const cheer=()=>{const c=Object.keys(S.m).length,t=S.d.includes(key());$('cheer').textContent=c==240?'الحمد لله على تمام الحفظ، فداوم على المراجعة والعمل به.':t?'بارك الله فيك على ورد اليوم. اختر آية منه واعمل بها.':c?'أحسنتَ فيما مضى، ولا تنقطع اليوم ولو بآيات قليلة.':'ابدأ اليوم بنية صادقة، واستعن بالله.'};
 $('today').addEventListener('click',cheer);cheer();
 $('time').oninput=cal;cal();render();
+
+/* ===== تطبيق قابل للتثبيت + أوف لاين ===== */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+
+/* ===== خطة الحفظ اليومية ===== */
+(function(){
+  var OPT=[[1,'ربع'],[2,'ربعان'],[4,'حزب'],[8,'حزبان']];
+  var row=document.getElementById('planRow'), info=document.getElementById('planInfo');
+  if(!row) return;
+  function label(p){ for(var i=0;i<OPT.length;i++) if(OPT[i][0]===p) return OPT[i][1]; return 'ربعان'; }
+  function days(p){ return Math.ceil(240/p); }
+  function draw(){
+    var p=S.plan||2;
+    row.innerHTML='';
+    OPT.forEach(function(o){
+      var b=document.createElement('button');
+      b.type='button'; b.textContent=o[1]; if(o[0]===p) b.className='on';
+      b.onclick=function(){ S.plan=o[0]; save(); draw(); render(); tag(); };
+      row.appendChild(b);
+    });
+    if(info) info.textContent='الخطة الحالية: '+label(p)+' كل يوم — يتم المصحف في '+days(p)+' يومًا.';
+  }
+  function tag(){
+    var t=document.getElementById('tag');
+    if(t) t.textContent='«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — '+label(S.plan||2)+' كل يوم، ويتم المصحف في '+days(S.plan||2)+' يومًا';
+  }
+  draw(); tag();
+})();
 
 /* ===== حساب المستخدم: حفظ التقدم في السحابة (Supabase) ===== */
 (function(){
@@ -271,6 +308,7 @@ $('time').oninput=cal;cal();render();
   });
   el('accOut').addEventListener('click',function(){ sb.auth.signOut().then(function(){ msg('خرجت من حسابك. تقدمك على الجهاز زي ما هو.'); }); });
   el('accSync').addEventListener('click',function(){ pull(); });
+  window.addEventListener('online',function(){ if(user) push(); });
   sb.auth.onAuthStateChange(function(ev,session){
     user=(session&&session.user)||null; ui();
     if(user&&!ready){ ready=true; setTimeout(pull,50); }
