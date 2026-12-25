@@ -32,10 +32,10 @@
   --fs-xs:12px; --fs-sm:14px; --fs-base:16px; --fs-lg:18px; --fs-xl:22px; --fs-2xl:28px; --fs-3xl:36px;
   --lh-tight:1.25; --lh-body:1.75; --lh-quran:2.35;
   /* الألوان */
-  --green-900:#122019; --green-800:#1B2F27; --green-700:#26453A;
-  --gold-600:#C6A15B; --gold-500:#D8B87A;
-  --ivory:#F6F1E7; --paper:#FFFCF6;
-  --ink:#1E2A25; --ink-2:#5A6B63; --line:#E4DCCB; --line-2:#D3C7AE;
+  --green-900:#0E3529; --green-800:#103B2F; --green-700:#1A5140;
+  --gold-600:#C4A15A; --gold-500:#D8B87A;
+  --ivory:#F7F3E9; --paper:#FFFCF6;
+  --ink:#1C2A24; --ink-2:#5E6B64; --line:#E8E3D8; --line-2:#D8D1C2;
   --danger:#A4483C;
   /* الحدود والظلال */
   --r-sm:8px; --r-md:12px; --r-lg:18px; --r-pill:999px;
@@ -207,17 +207,28 @@ dialog::backdrop{background:rgba(18,32,25,.45);backdrop-filter:blur(2px)}
 .logrow{display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s2) 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
 .logrow:last-child{border-bottom:0}
 
+
+/* ---------- التنقل السفلي ---------- */
+.tabbar{position:fixed;inset-inline:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:var(--s2);
+  padding:var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom,0px));
+  background:rgba(247,243,233,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.tabbar button{flex:1;max-width:180px;min-height:44px;border-radius:var(--r-pill);background:transparent;border:1px solid transparent;color:var(--ink-2);font-weight:600}
+.tabbar button.on{background:var(--green-800);border-color:var(--green-800);color:#F7F2E6}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.tab-off{display:none!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabbar{background:rgba(15,26,22,.92)}}
+
 </style></head><body><main>
 <div class="hero"><div class="hero-bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><h1>وِرْد</h1><div class="hero-tag" id="tag">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div><div class="orn" aria-hidden="true">◆ ◆ ◆</div></div>
-<section class="today" style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
-<section class="today" id="today"></section>
+<section class="today" data-tab="home" style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
+<section class="today" id="today" data-tab="home"></section>
 <p id="cheer" style="text-align:center;color:var(--teal);font-weight:700"></p>
-<section class="today" id="mapCard">
+<section class="today" id="mapCard" data-tab="home">
 <h2 style="margin:0 0 8px">مراجعة ما سبق</h2><div id="rev" class="row"></div>
 <h2 style="margin:24px 0 8px">خريطة المصحف</h2><div class="mut">كل صف جزء، وكل مربع صفحة. اضغط المربع لقراءته.</div><div id="map" style="margin-top:12px"></div>
 <h2 style="margin:24px 0 8px">فتح سورة</h2><select id="sel" aria-label="اختر سورة"></select>
 </section>
-<section class="today" id="log">
+<section class="today" id="log" data-tab="cal">
 <h2 style="margin:0 0 4px">السجل والتقويم</h2>
 <div class="mut">شوف كل يوم كام صفحة اتسجلت، وارجع لأي يوم فاتك.</div>
 <div class="calbar"><button type="button" id="calPrev" aria-label="الشهر السابق">›</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="الشهر التالي">‹</button></div>
@@ -230,14 +241,14 @@ dialog::backdrop{background:rgba(18,32,25,.45);backdrop-filter:blur(2px)}
 <h2>التذكير اليومي</h2><div class="mut">اختر الوقت ثم أضف تكرارًا يوميًا إلى تقويم Google، وسيصلك إشعاره على هاتفك.</div>
 <div class="row"><input type="time" id="time" value="05:30" aria-label="وقت التذكير"><a class="btn on" id="cal" target="_blank" rel="noopener">أضف التذكير</a></div>
 <p class="mut">تقدمك محفوظ على هذا الجهاز وهذا المتصفح فقط.</p>
-<section class="today" id="ayah" style="text-align:center"></section>
-<section class="today" id="teach" hidden>
+<section class="today" id="ayah" data-tab="home" style="text-align:center"></section>
+<section class="today" id="teach" data-tab="acc" hidden>
 <h2 style="margin:0 0 8px">طلابي</h2>
 <div class="row"><input id="tEmail" dir="ltr" placeholder="إيميل الطالب"><button type="button" id="tAdd">أضف طالب</button></div>
 <div class="mut" id="tMsg" style="margin-top:8px"></div>
 <div id="tList" style="margin-top:10px"></div>
 </section>
-<section class="today" id="admin" hidden>
+<section class="today" id="admin" data-tab="acc" hidden>
 <h2 style="margin:0 0 8px">لوحة الأدمن</h2>
 <div class="mut" style="margin-bottom:10px">نظرة عامة على المستخدمين والتقدم، من غير كشف محتوى ورد أي حد.</div>
 <div id="admKpi" class="kpis"></div>
@@ -249,7 +260,7 @@ dialog::backdrop{background:rgba(18,32,25,.45);backdrop-filter:blur(2px)}
 <div class="mut" id="admMsg"></div>
 <div id="admList"></div>
 </section>
-<section class="today" id="planCard">
+<section class="today" id="planCard" data-tab="home">
 <h2 style="margin:0 0 6px">خطة الحفظ اليومية</h2>
 <div class="mut" style="margin-bottom:10px">اختار كمية وردك في اليوم، والتطبيق يمشي عليها ويحسب لك أيام الختم.</div>
 <div class="row" id="planRow" style="justify-content:center"></div>
@@ -286,7 +297,7 @@ dialog::backdrop{background:rgba(18,32,25,.45);backdrop-filter:blur(2px)}
 <button type="button" id="guestGo">سجّل الدخول لحفظ تقدمك في حسابك</button>
 </div>
 
-<section class="today" id="acc" aria-live="polite">
+<section class="today" id="acc" aria-live="polite" data-tab="acc">
 <h2 style="margin:0 0 6px">حسابك</h2>
 <div id="accNote" class="mut">سجّل بحسابك ليتزامن تقدمك بين أجهزتك.</div>
 <form id="accForm" class="row" style="justify-content:center" autocomplete="on">
@@ -322,6 +333,12 @@ dialog::backdrop{background:rgba(18,32,25,.45);backdrop-filter:blur(2px)}
   <div class="mut" id="suMsg" style="margin-top:8px"></div>
 </div><div class="row" id="becomeRow" style="justify-content:center;margin-top:10px" hidden><button type="button" id="becomeT">أنا مربّي قرآن — فعّل حساب المربي</button></div>
 </section>
+
+<nav class="tabbar" role="tablist" aria-label="أقسام التطبيق">
+  <button type="button" role="tab" data-go="home" class="on" aria-selected="true">الرئيسية</button>
+  <button type="button" role="tab" data-go="cal" aria-selected="false">التقويم</button>
+  <button type="button" role="tab" data-go="acc" aria-selected="false">حسابي</button>
+</nav>
 </main>
 <dialog id="dlg"><div class="bar"><button id="x">إغلاق</button><button id="nx">التالية</button><button id="pv">السابقة</button><button id="tw">صفحتان</button><button id="h">إخفاء للتسميع</button><button id="p" aria-label="تكبير الخط">أ+</button><button id="m" aria-label="تصغير الخط">أ−</button></div><div id="text"></div></dialog>
 <dialog id="tf"><div class="bar"><button id="tc">إغلاق</button><select id="ts" aria-label="التفسير"></select><button id="tn">الآية التالية</button><button id="tp">السابقة</button></div><div id="ta"></div><div id="tb"></div></dialog>
@@ -377,8 +394,16 @@ function render(){
  const [a,b]=todayRange();
  let k=0,t=new Date();if(!S.d.includes(key(t)))t.setDate(t.getDate()-1);while(S.d.includes(key(t))){k++;t.setDate(t.getDate()-1)}
  const done=doneCount(),T=$('today');
- T.innerHTML='<h2 style="margin:0">ورد اليوم: صفحة '+N(a)+(b>a?' إلى '+N(b):'')+'</h2>'
-  +'<div class="mut">حفظت '+N(done)+' من ٦٠٤ صفحة · متبقي '+N(PAGES-done)+' · أيام متتالية: '+N(k)+'</div>';
+ const todayLine=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+ const left=remIn([a,b]);
+ T.innerHTML='<div class="mut" style="margin-bottom:4px">'+todayLine+'</div>'
+  +'<h2 style="margin:0">ما وردي اليوم؟</h2>'
+  +'<div style="font-size:var(--fs-lg);font-weight:600;margin:6px 0 2px">صفحة '+N(a)+(b>a?' إلى '+N(b):'')+'</div>'
+  +'<div class="mut">متبقي '+N(left)+' من '+N(b-a+1)+' صفحة · حفظت '+N(done)+' من ٦٠٤ · أيام متتالية: '+N(k)+'</div>';
+ const acts=document.createElement('div'); acts.className='row'; acts.style.margin='12px 0 4px';
+ acts.append(btn('أتممت الورد','on',()=>markRange(a,b,1)));
+ if(left<b-a+1) acts.append(btn('تراجع عن تسجيل اليوم','',()=>markRange(a,b,0)));
+ T.append(acts);
  for(let p=a;p<=b;p++){
    const jz=pageJuz(p),hz=pageHizb(p),sn=D.S[A[pgIdx(p-1)][0]][0];
    const e=document.createElement('div');e.className='rub';
@@ -399,6 +424,13 @@ function render(){
  if(window.__drawLog)try{window.__drawLog()}catch(e){}
 }
 const tick=()=>{if(!S.d.includes(key()))S.d.push(key())};
+function markRange(a,b,level){
+ for(let p=a;p<=b;p++){
+   if(level){S.m[p]=key();S.v[p]=key();if(S.q)delete S.q[p];}
+   else {delete S.m[p];delete S.v[p];if(S.q)delete S.q[p];}
+ }
+ tick();save();render();
+}
 function markPage(p,level){
  if(!level){delete S.m[p];delete S.v[p];if(S.q)delete S.q[p];}
  else if(level>=1){S.m[p]=key();S.v[p]=key();if(S.q)delete S.q[p];tick();}
@@ -855,6 +887,25 @@ if('serviceWorker' in navigator){
     });
   });
   if(window.__prof) window.__onAuth2(window.__prof,window.__user);
+})();
+
+/* ===== تبويبات التنقل ===== */
+(function(){
+  var bar=document.querySelector('.tabbar'); if(!bar) return;
+  var secs=[].slice.call(document.querySelectorAll('[data-tab]'));
+  function go(t){
+    secs.forEach(function(sec){ sec.classList.toggle('tab-off', sec.getAttribute('data-tab')!==t); });
+    [].forEach.call(bar.querySelectorAll('button'),function(b){
+      var on=b.getAttribute('data-go')===t;
+      b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false');
+    });
+    try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
+  }
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-go]'); if(!b) return; go(b.getAttribute('data-go'));
+  });
+  window.__goTab=go;
+  go('home');
 })();
 
 /* ===== حركة خفيفة + شريط تقدم (تحترم تقليل الحركة) ===== */
