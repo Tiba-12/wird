@@ -79,6 +79,7 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
 <section id="teach" class="hide">
   <h2>جلسة اليوم</h2>
   <div class="mut" id="sessInfo"></div>
+  <div id="sessCount" class="banner hide" style="margin-top:10px"></div>
   <div id="sessList"></div>
   <div class="row" style="margin-top:12px"><button type="button" id="saveAll" class="on">حفظ الجلسة</button><span class="mut" id="saveMsg"></span></div>
   <h2>مجموعتي</h2>
@@ -210,13 +211,14 @@ function drawSession(){
   if(!STUDENTS.length){ box.innerHTML='<div class="card mut">مفيش طلاب في مجموعتك.</div>'; return; }
   STUDENTS.forEach(st=>{
     const r=REC[st.id]||{};
-    const at=r.attendance||'present';
+    const at=r.attendance||'';
     const c=document.createElement('div'); c.className='card';
     c.innerHTML='<div class="row" style="justify-content:space-between"><b>'+esc(st.full_name)+'</b>'
       +'<span class="mut" style="font-size:12px">'+posText(st)+'</span></div>'
       +'<div class="row" style="margin:8px 0">'
       +[['present','جه'],['absent','غاب'],['excused','بعذر']].map(([v,t])=>
         '<button type="button" data-att="'+v+'" class="'+(at===v?'on':'')+'">'+t+'</button>').join('')
+      +'<span class="pill'+(at?' ok':'')+'" data-state>'+(at?'تم':'لم يُسجل')+'</span>'
       +'</div>'
       +'<div class="grid2">'
       +'<div><label class="f">الحفظ /٦</label><input type="number" step="0.5" min="0" max="6" data-f="hifz_score" value="'+(r.hifz_score??'')+'"></div>'
@@ -229,11 +231,26 @@ function drawSession(){
     c.querySelectorAll('[data-att]').forEach(b=>b.onclick=()=>{
       c.querySelectorAll('[data-att]').forEach(x=>x.classList.remove('on'));
       b.classList.add('on'); c.dataset.att=b.dataset.att;
-      const ai=c.querySelector('[data-f="att_score"]');
+      const st=c.querySelector('[data-state]'); if(st){ st.textContent='تم'; st.className='pill ok'; }
+      countLeft();
     });
     c.dataset.att=at;
     box.append(c);
   });
+  countLeft();
+}
+function countLeft(){
+  const cards=[...document.querySelectorAll('#sessList .card[data-sid]')];
+  const left=cards.filter(c=>!c.dataset.att).length;
+  const el=$('sessCount'); if(!el) return;
+  if(!cards.length){ el.classList.add('hide'); return; }
+  el.classList.remove('hide');
+  if(!left){ el.textContent='تمام — كل الطلاب اتسجلوا النهاردة ('+N(cards.length)+').'; el.style.borderColor='rgba(16,59,47,.35)'; el.style.background='rgba(16,59,47,.08)'; }
+  else { el.textContent='فاضل '+N(left)+' من '+N(cards.length)+' — لسه ما اتسجلوش.'; el.style.borderColor='rgba(196,161,90,.5)'; el.style.background='rgba(196,161,90,.14)'; }
+  const b=$('banner');
+  if(b && isSessionToday() && !b.classList.contains('hide')){
+    b.textContent=left?'النهاردة يوم جلسة. فاضل '+N(left)+' طالب ما اتسجلوش.':'النهاردة يوم جلسة، وكل الطلاب اتسجلوا. بارك الله فيك.';
+  }
 }
 function posText(st){
   if(!st.surah) return 'لسه ما اتحددش';
@@ -244,7 +261,7 @@ function drawMyStudents(){
   if(!STUDENTS.length){ box.innerHTML=''; return; }
   box.innerHTML=STUDENTS.map(st=>{
     const r=REC[st.id];
-    const pill=r?(r.attendance==='present'?'<span class="pill ok">حضر</span>':r.attendance==='absent'?'<span class="pill no">غاب</span>':'<span class="pill ex">بعذر</span>'):'<span class="pill">لسه</span>';
+    const pill=r?(r.attendance==='present'?'<span class="pill ok">حضر</span>':r.attendance==='absent'?'<span class="pill no">غاب</span>':'<span class="pill ex">بعذر</span>'):'<span class="pill no">لم يُسجل</span>';
     return '<div class="st"><div class="who"><b>'+esc(st.full_name)+'</b><div class="mut">'+posText(st)+'</div></div>'
       +'<div class="row">'+pill+'<button type="button" data-file="'+st.id+'">الملف</button></div></div>';
   }).join('');
@@ -259,12 +276,12 @@ $('saveAll').onclick=async()=>{
     const get=f=>{const e=c.querySelector('[data-f="'+f+'"]');return e?(e.value===''?null:(e.type==='number'?+e.value:e.value)):null};
     const hifz=get('hifz_score'), beh=get('behavior_score'), wp=get('wird_pages'), mem=get('memorized'), nts=get('notes');
     const att=c.dataset.att||'present';
-    if(hifz==null&&beh==null&&wp==null&&!mem&&!nts&&att==='present') return;
+    if(!att) return;
     rows.push({session_date:day,student_id:c.dataset.sid,teacher_id:ME.id,attendance:att,
       att_score:att==='present'?2:att==='excused'?1:0, hifz_score:hifz, behavior_score:beh,
       wird_pages:wp, memorized:mem, notes:nts, updated_at:new Date().toISOString()});
   });
-  if(!rows.length){ $('saveMsg').textContent='مفيش حاجة تتسجل.'; return; }
+  if(!rows.length){ $('saveMsg').textContent='مفيش طالب اتحدد له حضور أو غياب لسه.'; return; }
   const r=await sb.from('mq_records').upsert(rows,{onConflict:'student_id,session_date'});
   if(r.error){ $('saveMsg').textContent=setupMsg(r.error); return; }
   $('saveMsg').textContent='تم حفظ '+N(rows.length)+' سجل.';
@@ -291,10 +308,15 @@ async function renderOwner(){
     +'<div class="kpi"><b>'+N(GROUPS.length)+'</b><span>المجموعات</span></div>'
     +'<div class="kpi"><b>'+N(st.filter(x=>x.active).length)+'</b><span>الطلاب</span></div>'
     +'<div class="kpi"><b>'+N(recs.length)+'</b><span>سجلات مسجّلة</span></div>';
+  const day=ymd(sessionDay());
+  const todayRecs=recs.filter(x=>x.session_date===day);
+  const recByTeacher={}; todayRecs.forEach(x=>{ recByTeacher[x.teacher_id]=(recByTeacher[x.teacher_id]||0)+1; });
   $('ownGroups').innerHTML=GROUPS.length?GROUPS.map(g=>{
     const n=byGroup[g.id]||0, last=lastBy[g.teacher_id];
+    const done=recByTeacher[g.teacher_id]||0, missing=Math.max(0,n-done);
     return '<div class="st"><div class="who"><b>'+esc(g.name)+'</b><div class="mut">'+esc(tname[g.teacher_id]||'بدون معلم')+' · '+N(n)+' طالب</div></div>'
-      +'<div class="row"><span class="pill">'+(last?'آخر تسجيل '+new Date(last).toLocaleDateString('ar-EG'):'مفيش تسجيل')+'</span><button type="button" data-g="'+g.id+'">الطلاب</button></div></div>';
+      +'<div class="row">'+(missing?'<span class="pill no">ناقص '+N(missing)+' في جلسة '+new Date(day).toLocaleDateString('ar-EG')+'</span>':'<span class="pill ok">مسجّل في جلسة '+new Date(day).toLocaleDateString('ar-EG')+'</span>')
+      +'<span class="pill">'+(last?'آخر تسجيل '+new Date(last).toLocaleDateString('ar-EG'):'مفيش تسجيل')+'</span><button type="button" data-g="'+g.id+'">الطلاب</button></div></div>';
   }).join(''):'<div class="card mut">مفيش مجموعات لسه.</div>';
   $('ownGroups').querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{
     const s2=await sb.from('mq_students').select('id,full_name,juz,surah,ayah,page').eq('group_id',b.dataset.g).order('full_name');
