@@ -13,8 +13,11 @@ h1,h2{font-family:'Reem Kufi',sans-serif;margin:0}h1{font-size:40px;color:var(--
 button,a.btn,input,select{font:inherit;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);padding:7px 14px;cursor:pointer;text-decoration:none}
 .on{background:var(--teal);color:var(--on);border-color:var(--teal)}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#map{display:grid;grid-template-columns:auto repeat(8,1fr);gap:3px;align-items:center;font-size:12px;color:var(--mut)}
-#map button{padding:0;height:22px;border-radius:4px;background:var(--card)}#map button.on{background:var(--teal)}#map button.now{border:2px solid var(--gold)}
+#map{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+#map .mrow{display:flex;gap:2px;align-items:center}
+#map .mrow>span{width:1.6rem;text-align:center;flex:none}
+#map .mrow>button{flex:1}
+#map button{padding:0;height:14px;border-radius:3px;background:var(--card);min-width:0}#map button.on{background:var(--teal)}#map button.now{border:2px solid var(--gold)}
 dialog{width:100%;height:100%;max-width:720px;max-height:100%;border:0;margin:auto;padding:0;background:var(--card);color:var(--ink)}
 .bar{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;display:flex;gap:8px;flex-wrap:wrap}
 #text{font-family:'Amiri Quran','Amiri',serif;font-size:var(--fs,26px);line-height:2.5;text-align:justify;padding:10px 18px 60px}
@@ -148,8 +151,11 @@ input::placeholder{color:var(--ink-2);opacity:.8}
 .rub{border-bottom:1px solid var(--line-2);padding:var(--s3) 0}
 .rub:last-child{border-bottom:0}
 .rub b{font-family:var(--font-display);font-size:18px;color:var(--green-800);display:block;margin-bottom:2px}
-#map{display:grid;grid-template-columns:auto repeat(8,1fr);gap:3px;align-items:center;font-size:12px;color:var(--ink-2)}
-#map button{padding:0;height:24px;border-radius:6px;background:var(--surface);min-height:0}
+#map{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink-2)}
+#map .mrow{display:flex;gap:2px;align-items:center}
+#map .mrow>span{width:1.6rem;text-align:center;flex:none}
+#map .mrow>button{flex:1}
+#map button{padding:0;height:16px;border-radius:4px;background:var(--surface);min-height:0;min-width:0}
 #map button.on{background:var(--green-800);border-color:var(--green-800)}
 #map button.now{border:2px solid var(--gold-600)}
 #dlg,#tf{background:var(--surface)}
@@ -189,7 +195,7 @@ input::placeholder{color:var(--ink-2);opacity:.8}
 <section class="today" id="today"></section>
 <p id="cheer" style="text-align:center;color:var(--teal);font-weight:700"></p>
 <h2>مراجعة ما سبق</h2><div id="rev" class="row"></div>
-<h2>خريطة المصحف</h2><div class="mut">كل صف جزء، وكل مربع ربع. اضغط المربع لقراءته.</div><div id="map"></div>
+<h2>خريطة المصحف</h2><div class="mut">كل صف جزء، وكل مربع صفحة. اضغط المربع لقراءته.</div><div id="map"></div>
 <h2>فتح سورة</h2><select id="sel"></select>
 <h2>التذكير اليومي</h2><div class="mut">اختر الوقت ثم أضف تكرارًا يوميًا إلى تقويم Google، وسيصلك إشعاره على هاتفك.</div>
 <div class="row"><input type="time" id="time" value="05:30" aria-label="وقت التذكير"><a class="btn on" id="cal" target="_blank" rel="noopener">أضف التذكير</a></div>
@@ -324,8 +330,10 @@ function render(){
  R.innerHTML=all.length?'':'<span class="mut">بعد تسجيل أول صفحة تظهر هنا الصفحات الأقدم مراجعةً.</span>';
  all.forEach(p=>R.append(btn((S.v[p]===key()?'✓ ':'')+'صفحة '+N(p),S.v[p]===key()?'on':'',()=>{S.v[p]=key();tick();save();render();show(p-1)})));
  const M=$('map');M.innerHTML='';
- for(let j=30;j>0;j--){const [x,y]=juzRange(j);M.append(Object.assign(document.createElement('span'),{textContent:N(j)}));
-   for(let p=x;p<=y;p++){const bb=btn('',(S.m[p]?'on':'')+(p>=a&&p<=b?' now':''),()=>show(p-1));bb.setAttribute('aria-label','صفحة '+N(p)+(S.m[p]?' محفوظة':''));M.append(bb)}}
+ for(let j=30;j>0;j--){const [x,y]=juzRange(j);const row=document.createElement('div');row.className='mrow';
+   row.append(Object.assign(document.createElement('span'),{textContent:N(j)}));
+   for(let p=x;p<=y;p++){const bb=btn('',(S.m[p]?'on':'')+(p>=a&&p<=b?' now':''),()=>show(p-1));bb.setAttribute('aria-label','صفحة '+N(p)+(S.m[p]?' محفوظة':''));row.append(bb)}
+   M.append(row)}
 }
 const tick=()=>{if(!S.d.includes(key()))S.d.push(key())};
 function markPage(p,level){
