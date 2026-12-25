@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>وِرْد — متابعة الحفظ</title>
 <meta name="claude:search" content="منصة عربية لمتابعة حفظ القرآن على خطة ١٢٠ يومًا، ربعان كل يوم بدءًا من آخر المصحف. تعرض نص المصحف للمراجعة مع إخفاء الآيات للتسميع، وخريطة للأرباع الـ٢٤٠، ورابط تذكير يومي.">
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Reem+Kufi:wght@500;600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Reem+Kufi:wght@500;600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#edf2ef;--card:#fbfdfb;--ink:#14302b;--mut:#5b716c;--teal:#1d5c4f;--on:#fff;--gold:#a57f2c;--line:#d3dfd9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1d1a;--card:#132723;--ink:#e3eee9;--mut:#92aaa3;--teal:#62b59f;--on:#08201b;--gold:#d3ae5c;--line:#24403a}}
@@ -33,7 +33,68 @@ dialog{width:100%;height:100%;max-width:720px;max-height:100%;border:0;margin:au
 #dlg .bar{flex-wrap:nowrap;gap:4px;padding-inline:4px;overflow-x:auto}#dlg .bar button{padding:2px 8px;font-size:13px;white-space:nowrap}
 #dlg #text{flex:1;min-height:0;width:100%;margin:0;padding:2px 2px env(safe-area-inset-bottom,0px);line-height:1.95;overflow:hidden}
 #dlg .pg{min-height:0;height:100%;max-width:none;overflow:auto;padding:2px 4px}@media(min-aspect-ratio:1/1){#dlg .pg{max-width:72vh}}#dlg .hd{font-size:11px;margin:0}#dlg #text h3{margin:2px;line-height:1.7}#dlg .pn{font-size:11px;line-height:1.4}
-</style></head><body><main>
+
+<style>
+/* ===== نسخة التصميم الإسلامي: طبقة تنسيق فوق الأصل — المحتوى والوظائف كما هي ===== */
+:root{
+--bg:#f2e8d5;--card:#fbf5e9;--ink:#1d2a22;--mut:#6c6353;
+--teal:#0e3d2e;--on:#fbf5e9;--gold:#a67c2e;--line:#dccdb0;
+--serif:'Amiri','Amiri Quran',Georgia,serif;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+--bg:#0b1a14;--card:#12241c;--ink:#f0e7d4;--mut:#a9b8ab;
+--teal:#8ecbaa;--on:#0b1a14;--gold:#d9b263;--line:#2a4638;
+}}
+:root[data-theme=dark]{
+--bg:#0b1a14;--card:#12241c;--ink:#f0e7d4;--mut:#a9b8ab;
+--teal:#8ecbaa;--on:#0b1a14;--gold:#d9b263;--line:#2a4638;
+}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:'Tajawal',sans-serif;line-height:1.8;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+background-image:radial-gradient(rgba(120,95,40,.10) 1px,transparent 1px);background-size:5px 5px;opacity:.55}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::before{opacity:.35;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px)}}
+main{position:relative;z-index:1}
+::selection{background:rgba(166,124,46,.28)}
+.wird-top{max-width:640px;margin:4px auto 14px;padding:10px 8px 0;text-align:center}
+.wird-bas{font-family:'Amiri Quran','Amiri',serif;font-size:clamp(19px,5.2vw,26px);line-height:2.1;color:var(--gold)}
+.wird-rule{display:flex;align-items:center;gap:12px;margin:8px 6px 4px;color:var(--gold)}
+.wird-rule::before,.wird-rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.8}
+.wird-rule span{font-family:'Amiri',serif;font-size:17px;line-height:1;color:var(--gold)}
+.wird-salla{font-family:'Amiri',serif;font-size:15px;color:var(--mut);margin-top:2px}
+h1,h2{font-family:var(--serif);font-weight:700}
+h1{font-size:clamp(34px,10vw,46px);line-height:1.25;color:var(--teal);text-align:center;margin:6px 0 2px}
+h1::after{content:"";display:block;width:82px;height:3px;margin:10px auto 0;border-radius:3px;
+background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+main>h1+div.mut{font-family:'Amiri Quran','Amiri',serif;font-size:clamp(15px,4.1vw,18px);line-height:2;color:var(--teal);text-align:center;margin-top:4px}
+h2{font-size:23px;color:var(--teal);margin:34px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line);position:relative}
+h2::after{content:"";position:absolute;right:0;bottom:-1px;width:58px;height:2px;background:var(--gold)}
+.mut{color:var(--mut)}
+.today{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);
+border-radius:6px 6px 20px 20px;padding:18px 16px;margin-top:16px;
+box-shadow:0 10px 24px -20px rgba(20,42,34,.55),0 1px 0 rgba(255,255,255,.6) inset}
+button,a.btn,input,select{font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);
+padding:9px 16px;cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s,color .15s}
+button:hover,a.btn:hover{border-color:var(--gold)}
+.on{background:var(--teal);color:var(--on);border-color:var(--teal);box-shadow:0 8px 16px -12px rgba(14,61,46,.9)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.rub{border-bottom:1px solid var(--line);padding:14px 0}
+.rub b{font-family:var(--serif);font-size:18px;color:var(--teal);margin-bottom:2px}
+#map button{background:var(--card)}
+#map button.on{background:var(--teal);border-color:var(--teal)}
+#map button.now{border:2px solid var(--gold)}
+#dlg,#tf{background:var(--card)}
+#text{font-family:'Amiri Quran','Amiri',serif;line-height:2.45}
+#text h3{color:var(--gold);border-color:var(--gold)}
+.bar{background:var(--card);border-bottom:1px solid var(--line)}
+#tf{border-top:3px solid var(--gold)}
+#ta{font-family:'Amiri Quran','Amiri',serif;line-height:2.3}
+.n{color:var(--gold)}
+.pn{color:var(--mut)}
+#cheer{color:var(--teal)}
+#acc{border-top-color:var(--teal)}
+@media(max-width:420px){main{padding:14px 14px 44px}h2{font-size:21px}.today{padding:16px 13px}}
+</style></head><body><main><header class="wird-top"><div class="wird-bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><div class="wird-rule"><span>ﷺ</span></div><div class="wird-salla">اللهم صلِّ وسلِّم على نبينا محمد</div></header>
 <h1>وِرْد</h1><div class="mut">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div>
 <section class="today" style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
 <section class="today" id="today"></section>
@@ -44,6 +105,22 @@ dialog{width:100%;height:100%;max-width:720px;max-height:100%;border:0;margin:au
 <h2>التذكير اليومي</h2><div class="mut">اختر الوقت ثم أضف تكرارًا يوميًا إلى تقويم Google، وسيصلك إشعاره على هاتفك.</div>
 <div class="row"><input type="time" id="time" value="05:30" aria-label="وقت التذكير"><a class="btn on" id="cal" target="_blank" rel="noopener">أضف التذكير</a></div>
 <p class="mut">تقدمك محفوظ على هذا الجهاز وهذا المتصفح فقط.</p>
+
+<dialog id="gate" style="max-width:420px;height:auto;border-radius:18px;padding:0;border:1px solid var(--line);background:var(--card)">
+<div style="padding:20px 18px;text-align:center">
+<h2 style="margin:0 0 6px">أهلاً بيك في وِرْد</h2>
+<div class="mut" style="margin-bottom:14px">سجّل بحسابك يتحفظ تقدمك في حسابك وتلاقيه على أي جهاز. أو كمّل كزائر من غير حساب.</div>
+<div class="row" style="justify-content:center">
+<button type="button" class="on" id="gateIn">دخول / حساب جديد</button>
+<button type="button" id="gateGuest">كمّل كزائر</button>
+</div>
+<div class="mut" style="margin-top:12px;font-size:13px">الزائر: تقدمك بيتحفظ على الجهاز ده بس، ومش هتلاقيه على جهاز تاني.</div>
+</div>
+</dialog>
+<div id="guestBar" class="today" hidden style="border-top-color:var(--gold);text-align:center;padding:12px">
+<div class="mut" id="guestTxt" style="margin-bottom:8px">أنت بتستخدم وِرْد كزائر — تقدمك محفوظ على الجهاز ده بس، ومش هتلاقيه على جهاز تاني.</div>
+<button type="button" id="guestGo">سجّل الدخول لحفظ تقدمك في حسابك</button>
+</div>
 
 <section class="today" id="acc" aria-live="polite">
 <h2 style="margin:0 0 6px">حسابك</h2>
@@ -141,7 +218,7 @@ $('time').oninput=cal;cal();render();
   var sync='تقدمك محفوظ على هذا الجهاز، ومتزامن مع حسابك على كل أجهزتك.';
   function ui(){
     var f=el('accForm'),w=el('accWho'),n=el('accNote');
-    if(user){ f.style.display='none'; w.style.display='flex'; n.textContent='أنت مسجّل بحسابك، وتقدمك بيتزامن تلقائيًا.';
+    if(user){ f.style.display='none'; w.style.display='flex'; n.textContent='أنت مسجّل بحسابك، وتقدمك بيتزامن تلقائيًا.'; var gb=el('guestBar'); if(gb) gb.hidden=true;
       el('accMail').textContent=user.email||''; if(note) note.textContent=sync; }
     else { f.style.display='flex'; w.style.display='none'; n.textContent='سجّل بحسابك ليتزامن تقدمك بين أجهزتك.';
       el('accMail').textContent=''; if(note) note.textContent=plain; }
@@ -200,6 +277,31 @@ $('time').oninput=cal;cal();render();
     if(!user){ ready=false; }
   });
   sb.auth.getSession().then(function(r){ var s=r&&r.data&&r.data.session; if(s&&s.user){ user=s.user; ui(); if(!ready){ ready=true; pull(); } } else ui(); });
+  /* بوابة البداية: دخول أو زائر */
+  var gate=el('gate'), bar=el('guestBar');
+  function showBar(on){ if(bar) bar.hidden=!on; }
+  function openGate(){ if(!gate) return; try{ if(gate.showModal) gate.showModal(); else gate.setAttribute('open',''); }catch(e){} }
+  if(el('gateIn')) el('gateIn').addEventListener('click',function(){
+    try{ gate.close(); }catch(e){}
+    if(el('accEmail')) el('accEmail').focus();
+    if(card.scrollIntoView) card.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  if(el('gateGuest')) el('gateGuest').addEventListener('click',function(){
+    try{ gate.close(); }catch(e){}
+    try{ localStorage.wirdGuest='1'; }catch(e){}
+    showBar(true);
+  });
+  if(el('guestGo')) el('guestGo').addEventListener('click',function(){
+    if(el('accEmail')) el('accEmail').focus();
+    if(card.scrollIntoView) card.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  sb.auth.getSession().then(function(r){
+    var s=r&&r.data&&r.data.session;
+    if(s&&s.user){ showBar(false); return; }
+    var guest=false; try{ guest=localStorage.wirdGuest==='1'; }catch(e){}
+    if(guest) showBar(true); else setTimeout(openGate,600);
+  });
+
 })();
 
 </script></body></html>
