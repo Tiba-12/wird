@@ -216,8 +216,8 @@ input::placeholder{color:var(--ink-2);opacity:.8}
 وِرْد تطبيق بيمشي معاك في حفظ القرآن على خطة يومية واضحة: بيقولك وردك النهاردة إيه، بتسجّل اللي حفظته، وبيتابع لك أيامك المتتالية لحد ما تتم المصحف.
 </div>
 <ul class="mut" style="text-align:right;line-height:2;margin:12px 18px 0;padding:0">
-<li>تختار كمية وردك: ربع، ربعان، حزب، أو حزبان كل يوم.</li>
-<li>تقرأ الربع من المصحف داخل التطبيق، وتسجّل حفظك بضغطة.</li>
+<li>تختار وردك بالصفحات أو الأرباع أو الأحزاب أو الأجزاء أو السور.</li>
+<li>تقرأ الورد من المصحف داخل التطبيق، وتسجّل حفظك كاملًا أو جزئيًا.</li>
 <li>تقدمك بيتحفظ في حسابك، وتلاقيه على أي جهاز.</li>
 </ul>
 <div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="on" id="gateNext">يلا نبدأ</button></div>
@@ -257,32 +257,80 @@ input::placeholder{color:var(--ink-2);opacity:.8}
 </main>
 <dialog id="dlg"><div class="bar"><button id="x">إغلاق</button><button id="nx">التالية</button><button id="pv">السابقة</button><button id="tw">صفحتان</button><button id="h">إخفاء للتسميع</button><button id="p" aria-label="تكبير الخط">أ+</button><button id="m" aria-label="تصغير الخط">أ−</button></div><div id="text"></div></dialog>
 <dialog id="tf"><div class="bar"><button id="tc">إغلاق</button><select id="ts" aria-label="التفسير"></select><button id="tn">الآية التالية</button><button id="tp">السابقة</button></div><div id="ta"></div><div id="tb"></div></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="supabase.js"></script>
 <script src="data.js"></script>
 <script>
 $=i=>document.getElementById(i),N=n=>n.toLocaleString('ar-EG',{useGrouping:false});
 const A=[];D.S.forEach((s,i)=>s[1].forEach((t,j)=>A.push([i,j+1,t])));
 const st=D.R.map(([s,a])=>A.findIndex(x=>x[0]==s-1&&x[1]==a));st.push(A.length);
-let S={m:{},v:{},d:[]};try{S=Object.assign(S,JSON.parse(localStorage.wird||'{}'))}catch(e){}
+let S={u:2,m:{},v:{},d:[],q:{},plan:{unit:'page',n:4}};
+try{var _ld=JSON.parse(localStorage.wird||'{}');S=Object.assign(S,_ld)}catch(e){}
 const save=()=>{try{localStorage.wird=JSON.stringify(S)}catch(e){}};
-const TOTAL=()=>Math.ceil(240/(S.plan||2));
-const day=d=>{const P=S.plan||2,a=[];for(let i=0;i<P;i++){const r=240-(d-1)*P-i;if(r>=1)a.push(r)}return a},key=(t=new Date())=>t.toLocaleDateString('en-CA');
+/* ترحيل نموذج الأرباع (v1) إلى نموذج الصفحات (v2) */
+if(!S.u||S.u<2){
+  var _oM=S.m||{},_oV=S.v||{},_nM={},_nV={},_DP=D.P.map(function(x){return x-1});
+  Object.keys(_oM).forEach(function(q){var qi=+q-1;if(!(qi>=0&&qi<240))return;var a=st[qi],b=qi<239?st[qi+1]:A.length;
+    for(var k=0;k<604;k++){if(_DP[k]>=a&&_DP[k]<b){_nM[k+1]=_oM[q];if(_oV[q])_nV[k+1]=_oV[q];}}});
+  S.m=_nM;S.v=_nV;S.u=2;
+  if(typeof S.plan==='number'){S.plan={unit:'page',n:Math.max(1,Math.round(S.plan*2.52))}}
+  if(!S.q)S.q={};
+  save();
+}
+if(!S.q)S.q={};
+if(!S.plan||typeof S.plan!=='object')S.plan={unit:'page',n:4};
+const key=(t=new Date())=>t.toLocaleDateString('en-CA');
+const PAGES=604;
+const pgIdx=k=>D.P[k]-1;
+const idxPage=i=>{let k=0;while(k<603&&(D.P[k+1]-1)<=i)k++;return k+1};
+const qPage=q=>idxPage(st[q-1]);
+const juzRange=j=>[qPage((j-1)*8+1), j>=30?604:qPage(j*8+1)-1];
+const hizbRange=h=>[qPage((h-1)*4+1), h>=60?604:qPage(h*4+1)-1];
+const surahFirst=s=>idxPage(A.findIndex(x=>x[0]===s-1));
+const surahRange=s=>[surahFirst(s), s>=114?604:surahFirst(s+1)-1];
+const partOf=p=>(S.q&&S.q[p])||0;
+const doneCount=()=>Object.keys(S.m).length;
+const remIn=r=>{let n=0;for(let p=r[0];p<=r[1];p++)if(!S.m[p])n++;return n};
+const pageJuz=p=>{let j=1;while(j<30&&p>juzRange(j)[1])j++;return j};
+const pageHizb=p=>{let h=1;while(h<60&&p>hizbRange(h)[1])h++;return h};
+function planPages(){const n=+((S.plan&&S.plan.n)||4),u=(S.plan&&S.plan.unit)||'page';
+  if(u==='quarter')return Math.max(1,Math.round(n*PAGES/240));
+  if(u==='hizb')return Math.max(1,Math.round(n*PAGES/60));
+  if(u==='juz')return Math.max(1,Math.round(n*PAGES/30));
+  if(u==='surah')return Math.max(1,remIn(surahRange(Math.max(1,Math.min(114,n)))));
+  return Math.max(1,Math.min(PAGES,n));}
+const TOTAL=()=>Math.max(1,Math.ceil((PAGES-doneCount())/planPages()));
+function todayRange(){const n=planPages();let p=1;while(p<=PAGES&&S.m[p])p++;if(p>PAGES)p=PAGES;return [p,Math.min(PAGES,p+n-1)];};
 const name=r=>{const a=A[st[r-1]],b=A[st[r]-1],f=x=>D.S[x[0]][0]+' '+N(x[1]);return 'من '+f(a)+' إلى '+f(b)};
 function btn(t,c,f){const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;return b}
 function render(){
- let d=1;while(d<=TOTAL()&&day(d).every(r=>S.m[r]))d++;
+ const [a,b]=todayRange();
  let k=0,t=new Date();if(!S.d.includes(key(t)))t.setDate(t.getDate()-1);while(S.d.includes(key(t))){k++;t.setDate(t.getDate()-1)}
- const done=Object.keys(S.m).length,T=$('today');
- T.innerHTML=(d>TOTAL()?'<h2 style="margin:0">ختمتَ الحفظ، الحمد لله</h2>':'<h2 style="margin:0">ورد اليوم '+N(d)+' من '+N(TOTAL())+'</h2>')+'<div class="mut">حفظت '+N(done)+' من ٢٤٠ ربعًا. أيام متتالية: '+N(k)+'</div>';
- if(d<=TOTAL())day(d).forEach(r=>{const e=document.createElement('div');e.className='rub';e.innerHTML='<b>الربع '+N(r)+' · الجزء '+N(Math.ceil(r/8))+' · الحزب '+N(Math.ceil(r/4))+'</b><span class="mut">'+name(r)+'</span>';
-  const w=document.createElement('div');w.className='row';w.append(btn('اقرأ','',()=>rub(r)),btn(S.m[r]?'✓ حفظته':'سجّل الحفظ',S.m[r]?'on':'',()=>mark(r)));e.append(w);T.append(e)});
- const R=$('rev'),all=Object.keys(S.m).map(Number).sort((a,b)=>(S.v[a]||'').localeCompare(S.v[b]||'')||b-a).slice(0,4);
- R.innerHTML=all.length?'':'<span class="mut">بعد تسجيل أول ربع تظهر هنا الأرباع الأقدم مراجعةً.</span>';
- all.forEach(r=>R.append(btn((S.v[r]==key()?'✓ ':'')+'الربع '+N(r),S.v[r]==key()?'on':'',()=>{S.v[r]=key();tick();save();render();rub(r)})));
- const M=$('map');M.innerHTML='';for(let j=30;j>0;j--){M.append(Object.assign(document.createElement('span'),{textContent:N(j)}));for(let q=8;q>0;q--){const r=(j-1)*8+q,b=btn('',(S.m[r]?'on':'')+(d<=TOTAL()&&day(d).includes(r)?' now':''),()=>rub(r));b.setAttribute('aria-label','الربع '+r+(S.m[r]?' محفوظ':''));M.append(b)}}
+ const done=doneCount(),T=$('today');
+ T.innerHTML='<h2 style="margin:0">ورد اليوم: صفحة '+N(a)+(b>a?' إلى '+N(b):'')+'</h2>'
+  +'<div class="mut">حفظت '+N(done)+' من ٦٠٤ صفحة · متبقي '+N(PAGES-done)+' · أيام متتالية: '+N(k)+'</div>';
+ for(let p=a;p<=b;p++){
+   const jz=pageJuz(p),hz=pageHizb(p),sn=D.S[A[pgIdx(p-1)][0]][0];
+   const e=document.createElement('div');e.className='rub';
+   e.innerHTML='<b>صفحة '+N(p)+' · الجزء '+N(jz)+' · الحزب '+N(hz)+'</b><span class="mut">'+sn+' — '+(S.m[p]?'✓ تم '+S.m[p]:(partOf(p)?'جزئي '+Math.round(partOf(p)*100)+'%':'لم تُسجَّل بعد'))+'</span>';
+   const w=document.createElement('div');w.className='row';
+   const b1=btn(S.m[p]?'إلغاء التسجيل':'تم','',()=>markPage(p,S.m[p]?0:1)); if(S.m[p])b1.className='on';
+   w.append(btn('اقرأ','',()=>show(p-1)),b1,btn('جزئي',partOf(p)?'on':'',()=>markPage(p,S.m[p]?0:0.5)));
+   e.append(w);T.append(e);
+ }
+ const R=$('rev'),all=Object.keys(S.m).map(Number).sort((x,y)=>(S.v[x]||'').localeCompare(S.v[y]||'')||y-x).slice(0,4);
+ R.innerHTML=all.length?'':'<span class="mut">بعد تسجيل أول صفحة تظهر هنا الصفحات الأقدم مراجعةً.</span>';
+ all.forEach(p=>R.append(btn((S.v[p]===key()?'✓ ':'')+'صفحة '+N(p),S.v[p]===key()?'on':'',()=>{S.v[p]=key();tick();save();render();show(p-1)})));
+ const M=$('map');M.innerHTML='';
+ for(let j=30;j>0;j--){const [x,y]=juzRange(j);M.append(Object.assign(document.createElement('span'),{textContent:N(j)}));
+   for(let p=x;p<=y;p++){const bb=btn('',(S.m[p]?'on':'')+(p>=a&&p<=b?' now':''),()=>show(p-1));bb.setAttribute('aria-label','صفحة '+N(p)+(S.m[p]?' محفوظة':''));M.append(bb)}}
 }
 const tick=()=>{if(!S.d.includes(key()))S.d.push(key())};
-function mark(r){if(S.m[r]){delete S.m[r];delete S.v[r]}else{S.m[r]=key();S.v[r]=key();tick()}save();render()}
+function markPage(p,level){
+ if(!level){delete S.m[p];delete S.v[p];if(S.q)delete S.q[p];}
+ else if(level>=1){S.m[p]=key();S.v[p]=key();if(S.q)delete S.q[p];tick();}
+ else {if(S.q)S.q[p]=level;delete S.m[p];tick();}
+ save();render();
+}
 const P=D.P.map(x=>x-1);let pg=0,ra=0,rb=0;
 const pageOf=i=>{let k=0;while(k<603&&P[k+1]<=i)k++;return k};
 let two=true;try{two=localStorage.wirdTwo!=='0'}catch(e){}
@@ -338,27 +386,27 @@ if('serviceWorker' in navigator){
 
 /* ===== خطة الحفظ اليومية ===== */
 (function(){
-  var OPT=[[1,'ربع'],[2,'ربعان'],[4,'حزب'],[8,'حزبان']];
+  var U=[['page','صفحة'],['quarter','ربع'],['hizb','حزب'],['juz','جزء'],['surah','سورة']];
   var row=document.getElementById('planRow'), info=document.getElementById('planInfo');
   if(!row) return;
-  function label(p){ for(var i=0;i<OPT.length;i++) if(OPT[i][0]===p) return OPT[i][1]; return 'ربعان'; }
-  function days(p){ return Math.ceil(240/p); }
+  function maxFor(u){return u==='surah'?114:u==='juz'?30:u==='hizb'?60:u==='quarter'?240:604}
   function draw(){
-    var p=S.plan||2;
+    var p=(S.plan&&typeof S.plan==='object')?S.plan:{unit:'page',n:4};
     row.innerHTML='';
-    OPT.forEach(function(o){
-      var b=document.createElement('button');
-      b.type='button'; b.textContent=o[1]; if(o[0]===p) b.className='on';
-      b.onclick=function(){ S.plan=o[0]; save(); draw(); render(); tag(); };
-      row.appendChild(b);
-    });
-    if(info) info.textContent='الخطة الحالية: '+label(p)+' كل يوم — يتم المصحف في '+days(p)+' يومًا.';
+    var sel=document.createElement('select'); sel.setAttribute('aria-label','وحدة الخطة');
+    U.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if(o[0]===p.unit)op.selected=true;sel.append(op)});
+    var num=document.createElement('input'); num.type='number'; num.min='1'; num.max=String(maxFor(p.unit)); num.value=p.n; num.setAttribute('aria-label','المقدار اليومي'); num.style.width='5.5rem';
+    sel.onchange=function(){var u=sel.value;S.plan={unit:u,n:u==='surah'?18:u==='juz'?1:u==='hizb'?1:u==='quarter'?2:4};save();draw();render();tag()};
+    num.onchange=function(){S.plan={unit:p.unit,n:Math.max(1,Math.min(maxFor(p.unit),+num.value||1))};save();draw();render();tag()};
+    row.append(sel,num);
+    if(info) info.textContent='يعني حوالي '+N(planPages())+' صفحة في اليوم — وتختم المصحف في '+N(Math.ceil((PAGES-doneCount())/planPages()))+' يومًا.';
   }
   function tag(){
     var t=document.getElementById('tag');
-    if(t) t.textContent='«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — '+label(S.plan||2)+' كل يوم، ويتم المصحف في '+days(S.plan||2)+' يومًا';
+    if(t) t.textContent='«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — حوالي '+N(planPages())+' صفحة كل يوم، وتختم المصحف في '+N(Math.ceil((PAGES-doneCount())/planPages()))+' يومًا';
   }
   draw(); tag();
+  window.__planDraw=draw;
 })();
 
 /* ===== حساب المستخدم: حفظ التقدم في السحابة (Supabase) ===== */

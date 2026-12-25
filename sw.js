@@ -1,6 +1,6 @@
 /* وِرْد — service worker: تشغيل أوف لاين */
-const CACHE = 'wird-v4';
-const SHELL = ['./', './index.html', './design.html', './data.js', './manifest.json',
+const CACHE = 'wird-v5';
+const SHELL = ['./', './index.html', './design.html', './data.js', './supabase.js', './manifest.json',
                './icon-192.png', './icon-512.png', './fonts.css',
                './fonts/Amiri-400-arabic.woff2',
                './fonts/Amiri-400-latin.woff2',
