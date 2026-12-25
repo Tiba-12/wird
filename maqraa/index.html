@@ -89,7 +89,7 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
 <!-- ===== المالك ===== -->
 <section id="own" class="hide">
   <h2>نظرة عامة</h2>
-  <div class="row" style="margin-bottom:10px"><button type="button" id="syncBtn">تحديث من الشيت</button><span class="mut" id="syncMsg"></span></div>
+  <div class="row" style="margin-bottom:10px"><button type="button" id="syncBtn">تحديث من الشيت</button><button type="button" id="expBtn">تصدير CSV</button><span class="mut" id="syncMsg"></span></div>
   <div class="kpis" id="ownKpi"></div>
   <h2>المجموعات</h2>
   <div id="ownGroups"></div>
@@ -384,7 +384,31 @@ async function syncSheet(){
     m.textContent='اتقرأ '+N(groups)+' ورقة · '+N(studs)+' طالب'+(failed.length?' · فشل: '+failed.join('، '):'')+' · '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
   }
 }
-document.addEventListener('click',e=>{ if(e.target&&e.target.id==='syncBtn') syncSheet(); });
+document.addEventListener('click',e=>{
+  if(e.target&&e.target.id==='syncBtn') syncSheet();
+  if(e.target&&e.target.id==='expBtn') exportCSV();
+});
+async function exportCSV(){
+  const m=$('syncMsg'); if(m) m.textContent='جارٍ التجهيز…';
+  const r=await sb.from('mq_records').select('session_date,attendance,hifz_score,att_score,behavior_score,wird_pages,memorized,notes,student_id').order('session_date');
+  if(r.error){ if(m) m.textContent=setupMsg(r.error); return; }
+  const s2=await sb.from('mq_students').select('id,full_name,group_id');
+  const g2=await sb.from('mq_groups').select('id,name');
+  const nm={},gn={};
+  (s2.data||[]).forEach(x=>nm[x.id]=x); (g2.data||[]).forEach(x=>gn[x.id]=x.name);
+  const head=['التاريخ','المجموعة','الطالب','الحضور','الحفظ /٦','الحضور /٢','السلوك /٢','ورد (صفحات)','إيه اللي حفظه','ملاحظات'];
+  const lines=[head.join(',')];
+  const esc2=v=>{const t=(v==null?'':String(v)).replace(/"/g,'""'); return /[",\n]/.test(t)?'"'+t+'"':t};
+  (r.data||[]).forEach(x=>{
+    const st=nm[x.student_id]||{};
+    lines.push([x.session_date,gn[st.group_id]||'',st.full_name||'',x.attendance==='present'?'حضر':x.attendance==='absent'?'غاب':'بعذر',
+      x.hifz_score??'',x.att_score??'',x.behavior_score??'',x.wird_pages??'',x.memorized||'',x.notes||''].map(esc2).join(','));
+  });
+  const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='سجلات-المقرأة-'+ymd(new Date())+'.csv'; document.body.append(a); a.click(); a.remove();
+  if(m) m.textContent='تم تصدير '+N(lines.length-1)+' سجل.';
+}
 
 /* ---------- ملف الطالب ---------- */
 async function openFile(id){
