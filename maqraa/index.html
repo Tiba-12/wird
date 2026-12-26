@@ -77,6 +77,8 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
 
 <!-- ===== الشيخ ===== -->
 <section id="teach" class="hide">
+  <h2>وردي</h2>
+  <div class="card" id="wirdBox"><div class="mut">جارٍ التحميل…</div></div>
   <h2>جلسة اليوم</h2>
   <div class="mut" id="sessInfo"></div>
   <div id="sessCount" class="banner hide" style="margin-top:10px"></div>
@@ -242,6 +244,7 @@ async function renderTeacher(){
   const day=ymd(sessionDay());
   const rc=await sb.from('mq_records').select('*').eq('session_date',day).in('teacher_id',[ME.id]);
   REC={}; (rc.data||[]).forEach(r=>REC[r.student_id]=r);
+  loadWird();
   $('sessInfo').textContent=arDate(sessionDay())+' · '+N(STUDENTS.length)+' طالب · المجموعة: '+GROUPS.map(x=>x.name).join('، ');
   drawSession(); drawMyStudents();
 }
@@ -331,6 +334,51 @@ $('saveAll').onclick=async()=>{
   renderTeacher();
 };
 
+/* ---------- ورد الشيخ ---------- */
+let WIRD=null;
+const PAGES=604;
+async function loadWird(){
+  const r=await sb.from('mq_wird').select('data').eq('user_id',ME.id).maybeSingle();
+  WIRD=(r.data&&r.data.data)||{m:{},plan:4};
+  if(!WIRD.m) WIRD.m={};
+  if(!WIRD.plan) WIRD.plan=4;
+  drawWird();
+}
+function wirdDone(){ return Object.keys(WIRD.m||{}).length }
+function wirdRange(){
+  const n=Math.max(1,+WIRD.plan||4);
+  let p=1; while(p<=PAGES && WIRD.m[p]) p++;
+  if(p>PAGES) return [PAGES,PAGES];
+  return [p,Math.min(PAGES,p+n-1)];
+}
+async function saveWird(){
+  const r=await sb.from('mq_wird').upsert({user_id:ME.id,data:WIRD,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  return r.error;
+}
+function drawWird(){
+  const box=$('wirdBox'); if(!box) return;
+  const d=wirdDone(), [a,b]=wirdRange(), n=+WIRD.plan||4;
+  const pct=Math.round(d/PAGES*100), days=Math.ceil((PAGES-d)/n);
+  box.innerHTML='<div class="row" style="justify-content:space-between"><b>وردك النهاردة: صفحة '+N(a)+(b>a?' إلى '+N(b):'')+'</b>'
+    +'<span class="pill">'+N(d)+' من ٦٠٤</span></div>'
+    +'<div style="height:8px;background:rgba(30,42,37,.08);border-radius:99px;overflow:hidden;margin:10px 0"><span style="display:block;height:100%;width:'+pct+'%;background:linear-gradient(90deg,#1A5140,#C4A15A)"></span></div>'
+    +'<div class="mut">خلصت '+N(pct)+'٪ من المصحف · على '+N(n)+' صفحة في اليوم تختم في '+N(days)+' يوم</div>'
+    +'<div class="row" style="margin-top:10px"><button type="button" id="wDone" class="on">أتممت وردي</button>'
+    +'<input id="wPlan" type="number" min="1" max="20" value="'+n+'" aria-label="صفحات في اليوم" style="width:5rem"><span class="mut">صفحة/يوم</span></div>'
+    +'<div class="mut" id="wMsg" style="margin-top:6px"></div>';
+  $('wDone').onclick=async()=>{
+    const [x,y]=wirdRange(), k=new Date().toLocaleDateString('en-CA');
+    for(let p=x;p<=y;p++) WIRD.m[p]=k;
+    const e=await saveWird(); drawWird();
+    $('wMsg').textContent=e?'تعذّر الحفظ: '+e.message:'تم. بارك الله فيك.';
+  };
+  $('wPlan').onchange=async()=>{
+    WIRD.plan=Math.max(1,Math.min(20,+$('wPlan').value||4));
+    const e=await saveWird(); drawWird();
+    $('wMsg').textContent=e?'تعذّر الحفظ: '+e.message:'';
+  };
+}
+
 /* ---------- المالك ---------- */
 async function renderOwner(){
   view('own'); $('banner').classList.add('hide');
@@ -341,10 +389,11 @@ async function renderOwner(){
   const teachers=p.data||[];
   const s=await sb.from('mq_students').select('id,group_id,active');
   const st=s.data||[];
-  const r=await sb.from('mq_records').select('teacher_id,session_date').order('session_date',{ascending:false}).limit(500);
+  const r=await sb.from('mq_records').select('teacher_id,session_date,student_id,wird_pages').order('session_date',{ascending:false}).limit(1000);
   const recs=r.data||[];
   const tname={}; teachers.forEach(t=>tname[t.id]=t.full_name);
-  const byGroup={}; st.forEach(x=>{ byGroup[x.group_id]=(byGroup[x.group_id]||0)+1; });
+  const byGroup={}, grpOf={}; st.forEach(x=>{ byGroup[x.group_id]=(byGroup[x.group_id]||0)+1; grpOf[x.id]=x.group_id; });
+  const wirdBy={}; recs.forEach(x=>{ if(x.wird_pages){ const g=grpOf[x.student_id]; if(g) wirdBy[g]=(wirdBy[g]||0)+(+x.wird_pages||0); } });
   const lastBy={}; recs.forEach(x=>{ if(!lastBy[x.teacher_id]) lastBy[x.teacher_id]=x.session_date; });
   $('ownKpi').innerHTML=
     '<div class="kpi"><b>'+N(teachers.length)+'</b><span>المعلمون</span></div>'
@@ -358,7 +407,7 @@ async function renderOwner(){
     const n=byGroup[g.id]||0, last=lastBy[g.teacher_id];
     const done=recByTeacher[g.teacher_id]||0, missing=Math.max(0,n-done);
     return '<div class="st"><div class="who"><b>'+esc(g.name)+'</b><div class="mut">'+esc(tname[g.teacher_id]||'بدون معلم')+' · '+N(n)+' طالب</div></div>'
-      +'<div class="row">'+(missing?'<span class="pill no">ناقص '+N(missing)+' في جلسة '+new Date(day).toLocaleDateString('ar-EG')+'</span>':'<span class="pill ok">مسجّل في جلسة '+new Date(day).toLocaleDateString('ar-EG')+'</span>')
+      +'<div class="row"><span class="pill">'+(wirdBy[g.id]?'ورد: '+N(Math.round(wirdBy[g.id]))+' صفحة':'ورد: مفيش تسجيل')+'</span>'+(missing?'<span class="pill no">ناقص '+N(missing)+' في جلسة '+new Date(day).toLocaleDateString('ar-EG')+'</span>':'<span class="pill ok">مسجّل في جلسة '+new Date(day).toLocaleDateString('ar-EG')+'</span>')
       +'<span class="pill">'+(last?'آخر تسجيل '+new Date(last).toLocaleDateString('ar-EG'):'مفيش تسجيل')+'</span><button type="button" data-g="'+g.id+'">الطلاب</button></div></div>';
   }).join(''):'<div class="card mut">مفيش مجموعات لسه.</div>';
   $('ownGroups').querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{
