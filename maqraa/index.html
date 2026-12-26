@@ -450,29 +450,6 @@ async function openFile(id){
       +'</div>'+(st.sheet_notes?'<div class="mut" style="margin-top:8px">ملاحظات الشيت: '+esc(st.sheet_notes)+'</div>':'');
     const host=$('fPos'); if(host&&host.parentNode) host.parentNode.insertBefore(box,host.nextSibling);
   }
-  try{
-    const g=GROUPS.find(x=>x.id===st.group_id)||GROUPS.find(x=>x.name&&st.group_id===x.id);
-    const grp=g||(await sb.from('mq_groups').select('id,name,level').eq('id',st.group_id).maybeSingle()).data;
-    if(grp&&grp.level){
-      const rows=await fetchTab(grp.level);
-      const list=sheetStudents(rows);
-      const row=list.find(x=>x.name.trim()===String(st.full_name).trim());
-      const box=document.createElement('div'); box.className='card';
-      box.innerHTML='<div class="mut">من الشيت — ورقة «'+esc(grp.level)+'»'+(SHEET_AT?' · '+SHEET_AT.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'')+'</div>'
-        +(row?'<div class="grid2" style="margin-top:8px">'
-          +'<div><label class="f">الأجزاء</label><div>'+(row.parts||'غير موجود في الشيت')+'</div></div>'
-          +'<div><label class="f">السورة الحالية</label><div>'+(row.surah||'غير موجود في الشيت')+'</div></div>'
-          +'<div><label class="f">الحفظ /٦</label><div>'+(row.hifz||'غير موجود في الشيت')+'</div></div>'
-          +'<div><label class="f">الحضور /٢</label><div>'+(row.att||'غير موجود في الشيت')+'</div></div>'
-          +'<div><label class="f">السلوك /٢</label><div>'+(row.beh||'غير موجود في الشيت')+'</div></div>'
-          +'<div><label class="f">الإجمالي /١٠</label><div>'+(row.total||'غير موجود في الشيت')+'</div></div>'
-          +'<div><label class="f">التقدير</label><div>'+(row.grade||'غير موجود في الشيت')+'</div></div>'
-          +'</div>'+(row.notes?'<div class="mut" style="margin-top:8px">ملاحظات الشيت: '+esc(row.notes)+'</div>':'')
-          :'<div class="mut" style="margin-top:6px">الاسم مش موجود في ورقة الشيت.</div>');
-      const host=$('fPos'); if(host&&host.parentNode) host.parentNode.insertBefore(box,host.nextSibling);
-    }
-  }catch(e){}
-
   const tst=await sb.from('mq_tests').select('*').eq('student_id',id).order('created_at',{ascending:false}).limit(5);
   if(tst.data&&tst.data.length){
     const t0=tst.data[0];
