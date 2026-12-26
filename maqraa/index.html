@@ -237,7 +237,7 @@ async function renderTeacher(){
   if(g.error){ $('banner').classList.remove('hide'); $('banner').textContent=setupMsg(g.error); return; }
   if(!GROUPS.length){ $('sessList').innerHTML='<div class="card mut">لسه مفيش مجموعة مربوطة بحسابك. كلّم إدارة المقرأة.</div>'; $('myStudents').innerHTML=''; return; }
   const ids=GROUPS.map(x=>x.id);
-  const s=await sb.from('mq_students').select('id,full_name,group_id,juz,surah,ayah,page,active').in('group_id',ids).eq('active',true).order('full_name');
+  const s=await sb.from('mq_students').select('id,full_name,group_id,juz,surah,ayah,page,parts,surah_text,active').in('group_id',ids).eq('active',true).order('full_name');
   STUDENTS=s.data||[];
   const day=ymd(sessionDay());
   const rc=await sb.from('mq_records').select('*').eq('session_date',day).in('teacher_id',[ME.id]);
@@ -260,7 +260,7 @@ function drawSession(){
       +'<span class="pill'+(at?' ok':'')+'" data-state>'+(at?'تم':'لم يُسجل')+'</span>'
       +'</div>'
       +'<div class="more'+(at?'':' hide')+'">'
-      +'<label class="f" style="margin-top:8px">الحفظ الحالي (السورة وآخر آية)</label><input type="text" data-f="memorized" value="'+esc(r.memorized||'')+'" placeholder="مثال: النبأ ٥">'
+      +'<label class="f" style="margin-top:8px">الحفظ الحالي (السورة وآخر آية)</label><input type="text" data-f="memorized" value="'+esc(r.memorized||st.surah_text||'')+'" placeholder="مثال: النبأ ٥">'
       +'<div class="grid2" style="margin-top:8px">'
       +'<div><label class="f">الحفظ /٦</label><input type="number" step="0.5" min="0" max="6" data-f="hifz_score" value="'+(r.hifz_score??'')+'"></div>'
       +'<div><label class="f">السلوك /٢</label><input type="number" step="0.5" min="0" max="2" data-f="behavior_score" value="'+(r.behavior_score??'')+'"></div>'
@@ -295,8 +295,9 @@ function countLeft(){
   }
 }
 function posText(st){
-  if(!st.surah) return 'لسه ما اتحددش';
-  return 'الجزء '+N(st.juz||'؟')+' · '+surahName(st.surah)+(st.ayah?' : '+N(st.ayah):'')+(st.page?' · صفحة '+N(st.page):'');
+  if(st&&st.surah_text) return (st.parts?st.parts+' · ':'')+st.surah_text+(st.page?' · صفحة '+N(st.page):' · غير موجود في الشيت');
+  if(st&&st.surah) return surahName(st.surah)+(st.ayah?' '+N(st.ayah):'')+(st.page?' · صفحة '+N(st.page):'');
+  return 'غير موجود في الشيت';
 }
 function drawMyStudents(){
   const box=$('myStudents'); if(!box) return;
@@ -361,7 +362,7 @@ async function renderOwner(){
       +'<span class="pill">'+(last?'آخر تسجيل '+new Date(last).toLocaleDateString('ar-EG'):'مفيش تسجيل')+'</span><button type="button" data-g="'+g.id+'">الطلاب</button></div></div>';
   }).join(''):'<div class="card mut">مفيش مجموعات لسه.</div>';
   $('ownGroups').querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{
-    const s2=await sb.from('mq_students').select('id,full_name,juz,surah,ayah,page').eq('group_id',b.dataset.g).order('full_name');
+    const s2=await sb.from('mq_students').select('id,full_name,juz,surah,ayah,page,parts,surah_text').eq('group_id',b.dataset.g).order('full_name');
     const list=s2.data||[];
     $('ownGroups').innerHTML='<div class="card"><div class="row" style="justify-content:space-between"><b>طلاب المجموعة</b><button type="button" id="backG">رجوع</button></div>'
       +list.map(x=>'<div class="st"><div class="who"><b>'+esc(x.full_name)+'</b><div class="mut">'+posText(x)+'</div></div><button type="button" data-file="'+x.id+'">الملف</button></div>').join('')
@@ -434,7 +435,21 @@ async function openFile(id){
     $('pMsg').textContent=r.error?setupMsg(r.error):'تم الحفظ.';
     if(!r.error) $('fMeta').textContent=posText({juz:+$('pj').value,surah:s2,ayah:a,page:p});
   };
-  /* قيم الشيت كما هي */
+  /* بطاقة الشيت المخزنة */
+  if(st.surah_text||st.hifz_score!=null||st.grade||st.sheet_notes){
+    const box=document.createElement('div'); box.className='card';
+    box.innerHTML='<div class="mut">من الشيت'+(st.sheet_tab?' — ورقة «'+esc(st.sheet_tab)+'»':'')+'</div>'
+      +'<div class="grid2" style="margin-top:8px">'
+      +'<div><label class="f">الأجزاء</label><div>'+(esc(st.parts)||'غير موجود في الشيت')+'</div></div>'
+      +'<div><label class="f">السورة الحالية</label><div>'+(esc(st.surah_text)||'غير موجود في الشيت')+'</div></div>'
+      +'<div><label class="f">الحفظ /٦</label><div>'+(st.hifz_score!=null?N(st.hifz_score):'غير موجود في الشيت')+'</div></div>'
+      +'<div><label class="f">الحضور /٢</label><div>'+(st.att_score!=null?N(st.att_score):'غير موجود في الشيت')+'</div></div>'
+      +'<div><label class="f">السلوك /٢</label><div>'+(st.beh_score!=null?N(st.beh_score):'غير موجود في الشيت')+'</div></div>'
+      +'<div><label class="f">الإجمالي /١٠</label><div>'+(st.total_score!=null?N(st.total_score):'غير موجود في الشيت')+'</div></div>'
+      +'<div><label class="f">التقدير</label><div>'+(esc(st.grade)||'غير موجود في الشيت')+'</div></div>'
+      +'</div>'+(st.sheet_notes?'<div class="mut" style="margin-top:8px">ملاحظات الشيت: '+esc(st.sheet_notes)+'</div>':'');
+    const host=$('fPos'); if(host&&host.parentNode) host.parentNode.insertBefore(box,host.nextSibling);
+  }
   try{
     const g=GROUPS.find(x=>x.id===st.group_id)||GROUPS.find(x=>x.name&&st.group_id===x.id);
     const grp=g||(await sb.from('mq_groups').select('id,name,level').eq('id',st.group_id).maybeSingle()).data;
@@ -458,6 +473,21 @@ async function openFile(id){
     }
   }catch(e){}
 
+  const tst=await sb.from('mq_tests').select('*').eq('student_id',id).order('created_at',{ascending:false}).limit(5);
+  if(tst.data&&tst.data.length){
+    const t0=tst.data[0];
+    const tb=document.createElement('div'); tb.className='card';
+    tb.innerHTML='<div class="mut">'+esc(t0.label||'آخر اختبار')+'</div>'
+      +'<div class="grid2" style="margin-top:8px">'
+      +'<div><label class="f">الأجزاء</label><div>'+(esc(t0.parts)||'غير موجود في الشيت')+'</div></div>'
+      +'<div><label class="f">السورة</label><div>'+(esc(t0.surah)||'غير موجود في الشيت')+'</div></div>'
+      +'<div><label class="f">الدرجة</label><div>'+(t0.score!=null?N(t0.score):'غير موجود في الشيت')+'</div></div>'
+      +'<div><label class="f">النسبة</label><div>'+(esc(t0.pct)||'غير موجود في الشيت')+'</div></div>'
+      +'<div><label class="f">التقدير</label><div>'+(esc(t0.grade)||'غير موجود في الشيت')+'</div></div>'
+      +'</div>'+(t0.weak?'<div class="mut" style="margin-top:8px">السور الضعيفة: '+esc(t0.weak)+'</div>':'')
+      +(t0.notes?'<div class="mut">ملاحظات: '+esc(t0.notes)+'</div>':'');
+    const host2=$('fLog'); if(host2&&host2.parentNode) host2.parentNode.insertBefore(tb,host2);
+  }
   const rc=await sb.from('mq_records').select('*').eq('student_id',id).order('session_date',{ascending:false}).limit(60);
   const rows=rc.data||[];
   $('fLog').innerHTML=rows.length?rows.map(r=>{
