@@ -445,6 +445,7 @@ function render(){
  const done=currentDone(),old2=olderCount(),T=$('today');
  const todayLine=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
  const left=remIn([a,b]);
+ const seq=[];if(S.dir==='back'){for(let p=b;p>=a;p--)seq.push(p)}else{for(let p=a;p<=b;p++)seq.push(p)}
  const hi=Math.max(a,b), lo=Math.min(a,b), pct=Math.round(done/604*100);
  const seqS=[]; seq.forEach(p=>{const sn=D.S[A[pgIdx(p-1)][0]][0]; if(seqS.indexOf(sn)<0)seqS.push(sn);});
  const fJ=pageJuz(hi), fH=pageHizb(hi);
@@ -457,7 +458,8 @@ function render(){
   +'<div class="facts">متبقي '+N(left)+' من '+N(b-a+1)+' صفحة · حفظت '+N(done)+' من ٦٠٤'
   +(old2?' · و'+N(old2)+' صفحة قديمة في سجلك':'')+'</div>'
   +'<div class="facts">موضعك في المصحف: الجزء '+N(fJ)+' · الحزب '+N(fH)+'</div>'
-  +'<button type="button" class="on main" id="wDone">أتممت وردي</button>'
+  +'<button type="button" class="on main" id="wDone">'+(left===0?'أتممت ورد النهاردة ✓':'أتممت وردي')+'</button>'
+  +(left===0?'<div class="mut" style="margin-top:8px;color:var(--green-700)">بارك الله فيك — أتممت ورد النهاردة. لا تقطع.</div>':'')
   +(left<b-a+1?'<div style="margin-top:10px"><button type="button" id="wUndo" style="background:none;border:0;color:var(--ink-2);text-decoration:underline;min-height:0;padding:0">تراجع عن تسجيل اليوم</button></div>':'')
   +'<div class="pagesline">'+seq.map(p=>N(p)).join(' · ')+'</div>'
   +'<div class="mut" style="margin-top:10px;font-size:12px">مرجع متابعتك صفحة «ربعين» على Instinct — <a href="https://files.instinct.com/7zhlrmtjyyiw" target="_blank" rel="noopener">افتحها</a></div>'
