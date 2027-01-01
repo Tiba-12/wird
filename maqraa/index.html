@@ -55,13 +55,22 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
 
 <section id="auth" class="card hide">
 <h1>مقرأة دار السعادة</h1>
-<div class="mut" style="margin-bottom:12px">متابعة الحضور والحفظ. الدخول بحسابك من إدارة المقرأة.</div>
-<form id="authForm" style="display:grid;gap:8px">
-<input id="em" type="email" dir="ltr" placeholder="البريد الإلكتروني" autocomplete="email" required>
-<input id="pw" type="password" dir="ltr" placeholder="كلمة المرور" autocomplete="current-password" required>
-<button type="submit" class="on">دخول</button>
+<form id="authForm" style="display:grid;gap:10px;margin-top:14px">
+<input id="em" type="text" dir="ltr" placeholder="اسم الدخول" autocomplete="username" autocapitalize="none" required style="text-align:center">
+<input id="pw" type="password" dir="ltr" placeholder="كلمة المرور" autocomplete="current-password" required style="text-align:center">
+<button type="submit" class="on" style="min-height:48px">دخول</button>
 </form>
 <div class="mut" id="authMsg" style="margin-top:8px"></div>
+</section>
+
+<section id="chpass" class="card hide">
+<h1>كلمة مرور جديدة</h1>
+<div class="mut" style="margin-bottom:12px">دي أول مرة تدخل. اختار كلمة مرور تعرفها.</div>
+<form id="cpForm" style="display:grid;gap:10px">
+<input id="cpNew" type="password" dir="ltr" placeholder="كلمة المرور الجديدة" autocomplete="new-password" minlength="6" required style="text-align:center">
+<button type="submit" class="on" style="min-height:48px">حفظ</button>
+</form>
+<div class="mut" id="cpMsg" style="margin-top:8px"></div>
 </section>
 
 <section id="app" class="hide">
@@ -93,6 +102,18 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
   <h2>نظرة عامة</h2>
   <div class="row" style="margin-bottom:10px"><button type="button" id="syncBtn">تحديث من الشيت</button><button type="button" id="expBtn">تصدير CSV</button><span class="mut" id="syncMsg"></span></div>
   <div class="kpis" id="ownKpi"></div>
+  <div class="card">
+    <h3 style="margin-bottom:10px">إضافة معلم</h3>
+    <div class="grid2">
+      <div><label class="f">اسم الشيخ</label><input id="tName" placeholder="مثال: علي أحمد"></div>
+      <div><label class="f">اسم الدخول</label><input id="tUser" dir="ltr" placeholder="ali.ahmed" autocapitalize="none"></div>
+      <div><label class="f">كلمة المرور</label><input id="tPass" dir="ltr" placeholder="6 حروف على الأقل"></div>
+      <div><label class="f">المجموعة</label><select id="tGroup"></select></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button type="button" id="tCreate" class="on">إنشاء الحساب</button><span class="mut" id="tMsg"></span></div>
+  </div>
+  <h2>المعلمون</h2>
+  <div id="ownTeachers"></div>
   <h2>المجموعات</h2>
   <div id="ownGroups"></div>
 </section>
@@ -187,7 +208,7 @@ function sessionDay(){
 const isSessionToday=()=>{const w=new Date().getDay();return w===0||w===3};
 
 /* ---------- أدوات ---------- */
-function show(id){ ['boot','auth','app'].forEach(x=>$(x).classList.add('hide')); if(id)$(id).classList.remove('hide'); }
+function show(id){ ['boot','auth','app','chpass'].forEach(x=>{const e=$(x); if(e) e.classList.add('hide')}); if(id)$(id).classList.remove('hide'); }
 function view(name){ ['teach','own','file'].forEach(x=>$(x).classList.add('hide')); if(name)$(name).classList.remove('hide'); $('homeBtn').classList.toggle('hide',name==='home'||!name); }
 function setupMsg(e){
   const m=(e&&(e.message||e.details))||'';
@@ -201,12 +222,23 @@ async function boot(){
   if(session&&session.user) return afterLogin();
   show('auth'); $('boot').classList.add('hide');
 }
+const toEmail=v=>{ const t=String(v||'').trim().toLowerCase(); return t.includes('@')?t:t.replace(/\s+/g,'.')+'@maqraa.local'; };
 $('authForm').addEventListener('submit',async e=>{
   e.preventDefault();
   $('authMsg').textContent='جارٍ الدخول…';
-  const r=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
-  if(r.error){ $('authMsg').textContent=/Invalid login/i.test(r.error.message)?'البريد أو كلمة المرور غير صحيحة.':r.error.message; return; }
-  $('authMsg').textContent=''; afterLogin();
+  const r=await sb.auth.signInWithPassword({email:toEmail($('em').value),password:$('pw').value});
+  if(r.error){ $('authMsg').textContent=/Invalid login/i.test(r.error.message)?'اسم الدخول أو كلمة المرور مش مظبوطة.':r.error.message; return; }
+  $('authMsg').textContent=''; $('pw').value=''; afterLogin();
+});
+$('cpForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const np=$('cpNew').value||'';
+  if(np.length<6){ $('cpMsg').textContent='6 حروف على الأقل.'; return; }
+  $('cpMsg').textContent='جارٍ الحفظ…';
+  const r=await sb.auth.updateUser({password:np});
+  if(r.error){ $('cpMsg').textContent=r.error.message; return; }
+  await sb.from('mq_people').update({must_change:false}).eq('id',ME.id);
+  $('cpMsg').textContent='تم.'; $('cpNew').value=''; show('app'); render();
 });
 $('logout').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
 $('homeBtn').onclick=()=>{ render(); };
@@ -214,11 +246,12 @@ $('homeBtn').onclick=()=>{ render(); };
 async function afterLogin(){
   const {data:{user}}=await sb.auth.getUser();
   if(!user){ show('auth'); return; }
-  const r=await sb.from('mq_people').select('id,role,full_name,email').eq('id',user.id).maybeSingle();
+  const r=await sb.from('mq_people').select('id,role,full_name,email,username,must_change').eq('id',user.id).maybeSingle();
   if(r.error){ show('app'); $('who').textContent=''; view(null); $('banner').classList.remove('hide'); $('banner').textContent=setupMsg(r.error); return; }
   ME=r.data;
   if(!ME){ show('app'); $('banner').classList.remove('hide'); $('banner').textContent='حسابك مش مسجّل في المنصة. كلّم إدارة المقرأة.'; return; }
   $('who').textContent=(ME.full_name||user.email)+' · '+(ME.role==='owner'?'صاحب المشروع':ME.role==='teacher'?'معلم':'طالب');
+  if(ME.must_change){ show('chpass'); return; }
   show('app');
   await loadQuran();
   if(ME.role==='owner') return renderOwner();
@@ -403,6 +436,9 @@ async function renderOwner(){
   const day=ymd(sessionDay());
   const todayRecs=recs.filter(x=>x.session_date===day);
   const recByTeacher={}; todayRecs.forEach(x=>{ recByTeacher[x.teacher_id]=(recByTeacher[x.teacher_id]||0)+1; });
+  loadTeachers();
+  const tg=$('tGroup');
+  if(tg){ tg.innerHTML='<option value="">بدون مجموعة</option>'+GROUPS.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join(''); }
   $('ownGroups').innerHTML=GROUPS.length?GROUPS.map(g=>{
     const n=byGroup[g.id]||0, last=lastBy[g.teacher_id];
     const done=recByTeacher[g.teacher_id]||0, missing=Math.max(0,n-done);
@@ -437,7 +473,21 @@ async function syncSheet(){
     m.textContent='اتقرأ '+N(groups)+' ورقة · '+N(studs)+' طالب'+(failed.length?' · فشل: '+failed.join('، '):'')+' · '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
   }
 }
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
+  if(e.target&&e.target.id==='tCreate'){
+    const name=($('tName').value||'').trim(), user=($('tUser').value||'').trim(), pass=($('tPass').value||'').trim(), grp=$('tGroup').value;
+    const m=$('tMsg');
+    if(!name||!user||pass.length<6){ m.textContent='اكتب الاسم واسم الدخول وكلمة مرور 6 حروف على الأقل.'; return; }
+    m.textContent='جارٍ الإنشاء…'; e.target.disabled=true;
+    const r=await sb.functions.invoke('mq-admin',{body:{action:'create',full_name:name,username:user,password:pass,group_id:grp||null}});
+    e.target.disabled=false;
+    const d=r.data||{};
+    if(r.error||d.error){ m.textContent='تعذّر: '+(d.error||r.error.message)+(d.message?' — '+d.message:''); return; }
+    m.textContent='';
+    $('tName').value=''; $('tUser').value=''; $('tPass').value='';
+    $('ownTeachers').insertAdjacentHTML('afterbegin','<div class="card"><b>تم إنشاء حساب '+esc(name)+'</b><div class="mut" style="margin-top:6px">اسم الدخول: <span dir="ltr">'+esc(d.username)+'</span><br>كلمة المرور: <span dir="ltr">'+esc(d.password)+'</span></div><div class="mut">سلّمهالاتنين، وهيطلب منه يغيّر كلمة المرور أول دخول.</div></div>');
+    loadTeachers(); renderOwner();
+  }
   if(e.target&&e.target.id==='syncBtn') syncSheet();
   if(e.target&&e.target.id==='expBtn') exportCSV();
 });
@@ -461,6 +511,32 @@ async function exportCSV(){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='سجلات-المقرأة-'+ymd(new Date())+'.csv'; document.body.append(a); a.click(); a.remove();
   if(m) m.textContent='تم تصدير '+N(lines.length-1)+' سجل.';
+}
+
+/* ---------- إدارة حسابات المعلمين (من لوحة المالك) ---------- */
+const genPass=()=>{ const c='abcdefghjkmnpqrstuvwxyz23456789'; let o=''; for(let i=0;i<8;i++) o+=c[Math.floor(Math.random()*c.length)]; return o; };
+async function loadTeachers(){
+  const box=$('ownTeachers'); if(!box) return;
+  const p=await sb.from('mq_people').select('id,full_name,username,email,role,must_change').eq('role','teacher').order('full_name');
+  const rows=p.data||[];
+  if(!rows.length){ box.innerHTML='<div class="card mut">مفيش معلمين لسه. ضيف أول واحد من الفورم فوق.</div>'; return; }
+  const g=await sb.from('mq_groups').select('id,name,teacher_id');
+  const gs=g.data||[];
+  box.innerHTML=rows.map(t=>{
+    const grp=gs.filter(x=>x.teacher_id===t.id).map(x=>x.name).join('، ')||'بدون مجموعة';
+    return '<div class="st"><div class="who"><b>'+esc(t.full_name)+'</b><div class="mut" dir="ltr">'+esc(t.username||t.email||'')+'</div>'
+      +'<div class="mut">'+esc(grp)+(t.must_change?' · لسه ما غيّرش كلمة المرور':'')+'</div></div>'
+      +'<button type="button" data-reset="'+t.id+'">كلمة مرور جديدة</button></div>';
+  }).join('');
+  box.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{
+    const np=genPass();
+    b.disabled=true;
+    const r=await sb.functions.invoke('mq-admin',{body:{action:'reset',id:b.dataset.reset,password:np}});
+    b.disabled=false;
+    if(r.error||(r.data&&r.data.error)){ box.insertAdjacentHTML('afterbegin','<div class="card mut">تعذّر: '+esc((r.data&&r.data.error)||r.error.message)+'</div>'); return; }
+    box.insertAdjacentHTML('afterbegin','<div class="card"><b>كلمة المرور الجديدة</b><div dir="ltr" style="font-size:20px;margin-top:6px">'+esc(np)+'</div><div class="mut">سلّمها للمعلم، وهيطلب منه يغيّرها أول دخول.</div></div>');
+    loadTeachers();
+  });
 }
 
 /* ---------- ملف الطالب ---------- */
