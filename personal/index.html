@@ -319,10 +319,9 @@ button.linkish{background:none;border:0;padding:0;min-height:0;color:var(--green
 <h2 style="margin:0 0 6px">تحب تكمل إزاي؟</h2>
 <div class="mut" style="margin-bottom:14px">سجّل بحسابك يتحفظ تقدمك في حسابك وتلاقيه على أي جهاز. أو كمّل كزائر من غير حساب.</div>
 <div class="row" style="justify-content:center">
-<button type="button" class="on" id="gateIn">دخول / حساب جديد</button>
-<button type="button" id="gateGuest">كمّل كزائر</button>
+<button type="button" class="on" id="gateIn">الدخول</button>
 </div>
-<div class="mut" style="margin-top:12px;font-size:13px">الزائر: تقدمك بيتحفظ على الجهاز ده بس، ومش هتلاقيه على جهاز تاني.</div>
+<div class="mut" style="margin-top:12px;font-size:13px"><a href="#" id="gateGuest" style="color:var(--ink-2);text-decoration:underline">كمّل من غير حساب</a><br>من غير حساب: تقدمك بيتحفظ على الجهاز ده بس.</div>
 </div>
 </div>
 </dialog>
@@ -335,11 +334,9 @@ button.linkish{background:none;border:0;padding:0;min-height:0;color:var(--green
 <h2 style="margin:0 0 6px">حسابك</h2>
 <div id="accNote" class="mut">سجّل بحسابك ليتزامن تقدمك بين أجهزتك.</div>
 <form id="accForm" class="row" style="justify-content:center" autocomplete="on">
-<input type="email" id="accEmail" dir="ltr" placeholder="البريد الإلكتروني" autocomplete="email" required>
-<input type="password" id="accPass" dir="ltr" placeholder="كلمة المرور" autocomplete="current-password" minlength="6" required>
-<button type="submit" class="on" id="accIn">دخول</button>
-<button type="button" id="accUp">حساب جديد</button>
+<button type="submit" class="on" id="accIn" style="min-width:12rem;min-height:48px">الدخول</button>
 </form>
+<div class="mut" style="margin-top:10px;font-size:13px"><a href="#" id="teachLink" style="color:var(--ink-2);text-decoration:underline">أنا مربّي قرآن</a></div>
 <div id="accWho" class="row" style="justify-content:center;display:none">
 <span id="accMail" class="mut" dir="ltr"></span>
 <button type="button" id="accSync">مزامنة الآن</button>
@@ -411,6 +408,8 @@ const surahFirst=s=>idxPage(A.findIndex(x=>x[0]===s-1));
 const surahRange=s=>[surahFirst(s), s>=114?604:surahFirst(s+1)-1];
 const partOf=p=>(S.q&&S.q[p])||0;
 const doneCount=()=>Object.keys(S.m).length;
+const currentDone=()=>{let n=0;if((S.dir||'back')==='back'){let p=PAGES;while(p>=1&&S.m[p]){n++;p--}}else{let p=1;while(p<=PAGES&&S.m[p]){n++;p++}}return n;};
+const olderCount=()=>Math.max(0,doneCount()-currentDone());
 const remIn=r=>{let n=0;for(let p=r[0];p<=r[1];p++)if(!S.m[p])n++;return n};
 const pageJuz=p=>{let j=1;while(j<30&&p>juzRange(j)[1])j++;return j};
 const pageHizb=p=>{let h=1;while(h<60&&p>hizbRange(h)[1])h++;return h};
@@ -421,7 +420,7 @@ function planPages(){const n=+((S.plan&&S.plan.n)||4),u=(S.plan&&S.plan.unit)||'
   if(u==='juz')return Math.max(1,Math.round(n*PAGES/30));
   if(u==='surah')return Math.max(1,remIn(surahRange(Math.max(1,Math.min(114,n)))));
   return Math.max(1,Math.min(PAGES,n));}
-const TOTAL=()=>Math.max(1,Math.ceil((PAGES-doneCount())/planPages()));
+const TOTAL=()=>Math.max(1,Math.ceil((PAGES-currentDone())/planPages()));
 function todayRange(){const pl=S.plan||{},u=pl.unit,n=+pl.n||4;
   if(u==='surah'){const r=surahRange(Math.max(1,Math.min(114,n)));let a=r[0];while(a<=r[1]&&S.m[a])a++;if(a>r[1])a=r[0];return [a,r[1]];}
   const k=planPages();
@@ -432,13 +431,13 @@ function btn(t,c,f){const b=document.createElement('button');b.textContent=t;b.c
 function render(){
  const [a,b]=todayRange();
  let k=0,t=new Date();if(!S.d.includes(key(t)))t.setDate(t.getDate()-1);while(S.d.includes(key(t))){k++;t.setDate(t.getDate()-1)}
- const done=doneCount(),T=$('today');
+ const done=currentDone(),old2=olderCount(),T=$('today');
  const todayLine=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
  const left=remIn([a,b]);
  T.innerHTML='<div class="mut" style="margin-bottom:4px">'+todayLine+'</div>'
   +'<h2 style="margin:0">ما وردي اليوم؟</h2>'
   +'<div style="font-size:var(--fs-lg);font-weight:600;margin:6px 0 2px">'+(S.dir==='back'?'صفحة '+N(b)+(b>a?' إلى '+N(a):''):'صفحة '+N(a)+(b>a?' إلى '+N(b):''))+'</div>'
-  +'<div class="mut">متبقي '+N(left)+' من '+N(b-a+1)+' صفحة · حفظت '+N(done)+' من ٦٠٤ صفحة · أيام متتالية: '+N(k)+'</div>'
+  +'<div class="mut">متبقي '+N(left)+' من '+N(b-a+1)+' صفحة · حفظت '+N(done)+' من ٦٠٤ صفحة · أيام متتالية: '+N(k)+(old2?' · وعندك '+N(old2)+' صفحة قديمة مسجّلة مش من الورد الحالي':'')+'</div>'
   +'<div class="mut" style="margin-top:6px;font-size:var(--fs-xs)">مرجع متابعتك صفحة «ربعين» على Instinct — <a href="https://files.instinct.com/7zhlrmtjyyiw" target="_blank" rel="noopener">افتحها</a></div>';
  const acts=document.createElement('div'); acts.className='row'; acts.style.margin='12px 0 4px';
  acts.append(btn('أتممت الورد','on',()=>markRange(a,b,1)));
@@ -550,11 +549,11 @@ if('serviceWorker' in navigator){
     [['back','من سورة الناس رجوعًا'],['forward','من الفاتحة تقدمًا']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if((S.dir||'back')===o[0])op.selected=true;ds.append(op)});
     ds.onchange=function(){S.dir=ds.value;save();render();};
     row.append(ds);
-    if(info) info.textContent='يعني حوالي '+N(planPages())+' صفحة في اليوم — وتختم المصحف في '+N(Math.ceil((PAGES-doneCount())/planPages()))+' يومًا.';
+    if(info) info.textContent='يعني حوالي '+N(planPages())+' صفحة في اليوم — وتختم المصحف في '+N(Math.ceil((PAGES-currentDone())/planPages()))+' يومًا.';
   }
   function tag(){
     var t=document.getElementById('tag');
-    if(t) t.textContent='«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — حوالي '+N(planPages())+' صفحة كل يوم، وتختم المصحف في '+N(Math.ceil((PAGES-doneCount())/planPages()))+' يومًا';
+    if(t) t.textContent='«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — حوالي '+N(planPages())+' صفحة كل يوم، وتختم المصحف في '+N(Math.ceil((PAGES-currentDone())/planPages()))+' يومًا';
   }
   draw(); tag();
   window.__planDraw=draw;
@@ -613,12 +612,7 @@ if('serviceWorker' in navigator){
     return m||'حصل خطأ، جرّب تاني.';
   }
   function creds(){ return {email:(el('accEmail').value||'').trim(), password:el('accPass').value||''}; }
-  el('accForm').addEventListener('submit',function(ev){
-    ev.preventDefault(); var c=creds();
-    if(!c.email||!c.password){ msg('اكتب الإيميل وكلمة المرور.'); return; }
-    msg('جارٍ الدخول…');
-    sb.auth.signInWithPassword(c).then(function(r){ if(r.error) msg(errMsg(r.error)); else { msg(''); el('accPass').value=''; } });
-  });
+  /* الدخول من شاشة المنصة بزر واحد — مفيش فورم هنا */
   // التسجيل العام مقفول — الحسابات بالدعوة من الأدمن فقط
   if(el('accUp')) el('accUp').hidden=true;
   window.__createAccount=function(email,password,meta){
@@ -703,20 +697,16 @@ if('serviceWorker' in navigator){
     if(intro) intro.hidden=true;
     if(choice) choice.hidden=false;
   });
-  if(el('gateIn')) el('gateIn').addEventListener('click',function(){
-    try{ gate.close(); }catch(e){}
-    if(el('accEmail')) el('accEmail').focus();
-    if(card.scrollIntoView) card.scrollIntoView({behavior:'smooth',block:'center'});
-  });
+  function goSignIn(){ location.href='../maqraa/?back=personal'; }
+  if(el('gateIn')) el('gateIn').addEventListener('click',function(){ try{ gate.close(); }catch(e){} goSignIn(); });
   if(el('gateGuest')) el('gateGuest').addEventListener('click',function(){
     try{ gate.close(); }catch(e){}
     try{ localStorage.wirdGuest='1'; }catch(e){}
     showBar(true);
   });
-  if(el('guestGo')) el('guestGo').addEventListener('click',function(){
-    if(el('accEmail')) el('accEmail').focus();
-    if(card.scrollIntoView) card.scrollIntoView({behavior:'smooth',block:'center'});
-  });
+  if(el('guestGo')) el('guestGo').addEventListener('click',function(){ goSignIn(); });
+  if(el('accForm')) el('accForm').addEventListener('submit',function(ev){ ev.preventDefault(); goSignIn(); });
+  if(el('teachLink')) el('teachLink').addEventListener('click',function(ev){ ev.preventDefault(); var b=el('becomeRow'); if(b){ b.hidden=false; if(b.scrollIntoView) b.scrollIntoView({behavior:'smooth',block:'center'}); } });
   sb.auth.getSession().then(function(r){
     var s=r&&r.data&&r.data.session;
     if(s&&s.user){ showBar(false); return; }

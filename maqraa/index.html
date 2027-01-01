@@ -341,6 +341,7 @@ $('pwSave').onclick=async()=>{
 };
 
 async function afterLogin(){
+  if(new URLSearchParams(location.search).get('back')==='personal'){ location.href='../personal/'; return; }
   const {data:{user}}=await sb.auth.getUser();
   if(!user){ show('auth'); return; }
   const r=await sb.from('mq_people').select('id,role,full_name,email,username,must_change,status,requested_group').eq('id',user.id).maybeSingle();
