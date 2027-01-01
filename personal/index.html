@@ -409,7 +409,7 @@ if(!S.plan||typeof S.plan!=='object')S.plan={unit:'rub',n:2};
 if(!S.dir)S.dir='back';
 if(!S.restart){ S.restart=new Date().toLocaleDateString('en-CA'); save(); }
 const isCur=p=>!!S.m[p] && String(S.m[p]).slice(0,10)>=S.restart;
-if(!S.planV2){S.plan={unit:'rub',n:2};S.planV2=1;save();}
+
 const key=(t=new Date())=>t.toLocaleDateString('en-CA');
 const PAGES=604;
 const pgIdx=k=>D.P[k]-1;
@@ -619,6 +619,16 @@ if('serviceWorker' in navigator){
     var num=document.createElement('input'); num.type='number'; num.min='1'; num.max=String(maxFor(p.unit)); num.value=p.n; num.setAttribute('aria-label','المقدار اليومي'); num.style.width='5.5rem';
     sel.onchange=function(){var u=sel.value;S.plan={unit:u,n:u==='surah'?18:u==='juz'?1:u==='hizb'?1:u==='quarter'?2:u==='rub'?2:4};save();draw();render();tag()};
     num.onchange=function(){S.plan={unit:p.unit,n:Math.max(1,Math.min(maxFor(p.unit),+num.value||1))};save();draw();render();tag()};
+    var pre=document.createElement('div'); pre.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px';
+    [['ربعين',2],['حزب',4],['نصف جزء',4],['جزء',8]].forEach(function(o){
+      var b2=document.createElement('button'); b2.type='button'; b2.textContent=o[0]+' ≈ '+N(Math.round(o[1]*604/240))+' صفحة';
+      var on=(p.unit==='quarter'&&(+p.n===o[1]));
+      if(on) b2.className='on';
+      b2.onclick=function(){ S.plan={unit:'quarter',n:o[1],preset:o[0]}; save(); draw(); render(); tag(); };
+      pre.appendChild(b2);
+    });
+    row.parentNode.insertBefore(pre,row);
+    if(p.unit==='quarter'){ sel.value='quarter'; num.value=p.n; }
     row.append(sel,num);
     var ds=document.createElement('select'); ds.setAttribute('aria-label','اتجاه الورد');
     [['back','من سورة الناس رجوعًا'],['forward','من الفاتحة تقدمًا']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if((S.dir||'back')===o[0])op.selected=true;ds.append(op)});
@@ -672,7 +682,7 @@ if('serviceWorker' in navigator){
     msg('جارٍ تحميل تقدمك…');
     sb.from('wird_progress').select('data').eq('user_id',user.id).maybeSingle().then(function(r){
       if(r.error){ msg('تعذّر تحميل تقدمك: '+r.error.message); return; }
-      if(r.data&&r.data.data){ var _m=merge(S,norm(r.data.data)); if(_m.plan)S.plan=_m.plan; if(_m.dir)S.dir=_m.dir; S.m=_m.m; S.v=_m.v; S.d=_m.d; S.q=_m.q; S.qd=_m.qd; save(); render(); if(window.__planDraw)try{window.__planDraw()}catch(e){} tag(); snap=JSON.stringify(S); }
+      if(r.data&&r.data.data){ var raw=r.data.data||{}; var _m=merge(S,norm(r.data.data)); if(raw.plan)S.plan=raw.plan; if(raw.dir)S.dir=raw.dir; if(raw.qm)S.qm=raw.qm; S.m=_m.m; S.v=_m.v; S.d=_m.d; S.q=_m.q; S.qd=_m.qd; save(); render(); if(window.__planDraw)try{window.__planDraw()}catch(e){} tag(); snap=JSON.stringify(S); }
       msg('تم تحميل تقدمك.'); push();
     },function(){ msg('تعذّر الاتصال بالسحابة.'); });
   }
