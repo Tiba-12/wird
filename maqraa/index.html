@@ -462,7 +462,7 @@ $('saveAll').onclick=async()=>{
   $('sessList').querySelectorAll('.card[data-sid]').forEach(c=>{
     const get=f=>{const e=c.querySelector('[data-f="'+f+'"]');return e?(e.value===''?null:(e.type==='number'?+e.value:e.value)):null};
     const hifz=get('hifz_score'), beh=get('behavior_score'), wp=get('wird_pages'), mem=get('memorized'), nts=get('notes');
-    const att=c.dataset.att||'present';
+    const att=c.dataset.att||'';
     if(!att) return;
     rows.push({session_date:day,student_id:c.dataset.sid,teacher_id:(IMP?IMP.id:ME.id),attendance:att,
       recorded_by:(IMP&&IMP.sub?IMP.sub:null),
