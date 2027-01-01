@@ -265,13 +265,17 @@ $('authForm').addEventListener('submit',async e=>{
   const nm=($('em').value||'').trim(), pw=$('pw').value||'';
   if(!nm||!pw){ $('authMsg').textContent='اكتب اسمك وكلمة السر.'; return; }
   $('authMsg').textContent='جارٍ الدخول…';
-  const q=await sb.rpc('mq_login_email',{p_name:nm});
-  const mail=((q.data||'')+'').trim();
+  const q=await sb.rpc('mq_login_emails',{p_name:nm});
+  const mails=Array.isArray(q.data)?q.data:[];
   const m=$('authMsg'); m.style.color='var(--danger)';
   if(q.error){ m.textContent='تعذّر الاتصال. جرّب تاني.'; return; }
-  if(!mail){ m.textContent='مفيش حساب بالاسم ده. اكتب اسمك زي ما سجلته، أو إيميلك، أو اضغط «تسجيل معلم جديد».'; return; }
-  const r=await sb.auth.signInWithPassword({email:mail,password:pw});
-  if(r.error){ m.textContent='كلمة السر مش مظبوطة. جرّب تاني أو اطلب من الأستاذ علاء كلمة سر جديدة.'; return; }
+  if(!mails.length){ m.textContent='مفيش حساب بالاسم ده. اكتب اسمك زي ما سجلته، أو إيميلك، أو اضغط «تسجيل معلم جديد».'; return; }
+  let ok=false;
+  for(const mail of mails.slice(0,4)){
+    const r=await sb.auth.signInWithPassword({email:mail,password:pw});
+    if(!r.error){ ok=true; break; }
+  }
+  if(!ok){ m.textContent='كلمة السر مش مظبوطة. جرّب تاني أو اطلب من الأستاذ علاء كلمة سر جديدة.'; return; }
   m.style.color='';
   $('authMsg').textContent=''; $('pw').value=''; afterLogin();
 });
