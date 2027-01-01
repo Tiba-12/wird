@@ -479,7 +479,7 @@ document.addEventListener('click',async e=>{
     const m=$('tMsg');
     if(!name||!user||pass.length<6){ m.textContent='اكتب الاسم واسم الدخول وكلمة مرور 6 حروف على الأقل.'; return; }
     m.textContent='جارٍ الإنشاء…'; e.target.disabled=true;
-    const r=await sb.functions.invoke('mq-admin',{body:{action:'create',full_name:name,username:user,password:pass,group_id:grp||null}});
+    const r=await sb.rpc('mq_create_teacher',{p_username:user,p_password:pass,p_full_name:name,p_group:grp||null});
     e.target.disabled=false;
     const d=r.data||{};
     if(r.error||d.error){ m.textContent='تعذّر: '+(d.error||r.error.message)+(d.message?' — '+d.message:''); return; }
@@ -531,7 +531,7 @@ async function loadTeachers(){
   box.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{
     const np=genPass();
     b.disabled=true;
-    const r=await sb.functions.invoke('mq-admin',{body:{action:'reset',id:b.dataset.reset,password:np}});
+    const r=await sb.rpc('mq_reset_password',{p_id:b.dataset.reset,p_password:np});
     b.disabled=false;
     if(r.error||(r.data&&r.data.error)){ box.insertAdjacentHTML('afterbegin','<div class="card mut">تعذّر: '+esc((r.data&&r.data.error)||r.error.message)+'</div>'); return; }
     box.insertAdjacentHTML('afterbegin','<div class="card"><b>كلمة المرور الجديدة</b><div dir="ltr" style="font-size:20px;margin-top:6px">'+esc(np)+'</div><div class="mut">سلّمها للمعلم، وهيطلب منه يغيّرها أول دخول.</div></div>');
