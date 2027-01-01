@@ -460,6 +460,7 @@ function render(){
   +'<div class="facts">متبقي '+N(left)+' من '+N(b-a+1)+' صفحة · حفظت '+N(done)+' من ٦٠٤'
   +(old2?' · وعندك '+N(old2)+' صفحة في «سجلات سابقة» مش محسوبة في وردك الحالي':'')+'</div>'
   +'<div class="facts">موضعك في المصحف: الجزء '+N(fJ)+' · الحزب '+N(fH)+'</div>'
+  +'<div class="facts" style="margin-top:4px">اتجاه وردك: '+(S.dir==='back'?'من سورة الناس رجوعًا':'من الفاتحة تقدمًا')+' — <a href="#" id="dirToggle" style="color:var(--green-700)">غيّره</a></div>'
   +'<button type="button" class="on main" id="wDone">'+(left===0?'أتممت ورد النهاردة ✓':'أتممت وردي')+'</button>'
   +(left===0?'<div class="mut" style="margin-top:8px;color:var(--green-700)">بارك الله فيك — أتممت ورد النهاردة. لا تقطع.</div>':'')
   +(left<b-a+1?'<div style="margin-top:10px"><button type="button" id="wUndo" style="background:none;border:0;color:var(--ink-2);text-decoration:underline;min-height:0;padding:0">تراجع عن تسجيل اليوم</button></div>':'')
@@ -468,6 +469,7 @@ function render(){
   +'</div>'
   +'<div id="pgMore" hidden style="margin-top:14px"></div>'
   +'<div class="quiet"><a href="#" id="pgToggle">صفحة صفحة</a><a href="#" data-open="mapCard">خريطة المصحف</a><a href="#" data-open="remind">التذكير</a><a href="#" data-open="planCard">الخطة</a></div>';
+ T.querySelector('#dirToggle').onclick=function(ev){ ev.preventDefault(); S.dir=(S.dir==='back'?'forward':'back'); save(); render(); tag(); };
  T.querySelector('#wDone').onclick=()=>markRange(a,b,1);
  if(left<b-a+1) T.querySelector('#wUndo').onclick=()=>markRange(a,b,0);
  T.querySelectorAll('[data-open]').forEach(x=>x.onclick=function(ev){ev.preventDefault();var e2=$(x.getAttribute('data-open'));if(e2){e2.hidden=false;try{e2.scrollIntoView({behavior:'smooth',block:'center'})}catch(_){}}});
