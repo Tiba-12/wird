@@ -397,7 +397,9 @@ if(!_isV2){
   save();
 }
 if(!S.q)S.q={};
-if(!S.plan||typeof S.plan!=='object')S.plan={unit:'page',n:4};
+if(!S.plan||typeof S.plan!=='object')S.plan={unit:'rub',n:2};
+if(!S.dir)S.dir='back';
+if(!S.planV2){S.plan={unit:'rub',n:2};S.planV2=1;save();}
 const key=(t=new Date())=>t.toLocaleDateString('en-CA');
 const PAGES=604;
 const pgIdx=k=>D.P[k]-1;
@@ -412,7 +414,8 @@ const doneCount=()=>Object.keys(S.m).length;
 const remIn=r=>{let n=0;for(let p=r[0];p<=r[1];p++)if(!S.m[p])n++;return n};
 const pageJuz=p=>{let j=1;while(j<30&&p>juzRange(j)[1])j++;return j};
 const pageHizb=p=>{let h=1;while(h<60&&p>hizbRange(h)[1])h++;return h};
-function planPages(){const n=+((S.plan&&S.plan.n)||4),u=(S.plan&&S.plan.unit)||'page';
+function planPages(){const n=+((S.plan&&S.plan.n)||4),u=(S.plan&&S.plan.unit)||'rub';
+  if(u==='rub')return Math.max(1,Math.round(n*PAGES/120));
   if(u==='quarter')return Math.max(1,Math.round(n*PAGES/240));
   if(u==='hizb')return Math.max(1,Math.round(n*PAGES/60));
   if(u==='juz')return Math.max(1,Math.round(n*PAGES/30));
@@ -421,7 +424,9 @@ function planPages(){const n=+((S.plan&&S.plan.n)||4),u=(S.plan&&S.plan.unit)||'
 const TOTAL=()=>Math.max(1,Math.ceil((PAGES-doneCount())/planPages()));
 function todayRange(){const pl=S.plan||{},u=pl.unit,n=+pl.n||4;
   if(u==='surah'){const r=surahRange(Math.max(1,Math.min(114,n)));let a=r[0];while(a<=r[1]&&S.m[a])a++;if(a>r[1])a=r[0];return [a,r[1]];}
-  const k=planPages();let p=1;while(p<=PAGES&&S.m[p])p++;if(p>PAGES)p=PAGES;return [p,Math.min(PAGES,p+k-1)];};
+  const k=planPages();
+  if(S.dir==='back'){let q=PAGES;while(q>=1&&S.m[q])q--;if(q<1)q=1;return [Math.max(1,q-k+1),q];}
+  let p=1;while(p<=PAGES&&S.m[p])p++;if(p>PAGES)p=PAGES;return [p,Math.min(PAGES,p+k-1)];};
 const name=r=>{const a=A[st[r-1]],b=A[st[r]-1],f=x=>D.S[x[0]][0]+' '+N(x[1]);return 'من '+f(a)+' إلى '+f(b)};
 function btn(t,c,f){const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;return b}
 function render(){
@@ -432,13 +437,15 @@ function render(){
  const left=remIn([a,b]);
  T.innerHTML='<div class="mut" style="margin-bottom:4px">'+todayLine+'</div>'
   +'<h2 style="margin:0">ما وردي اليوم؟</h2>'
-  +'<div style="font-size:var(--fs-lg);font-weight:600;margin:6px 0 2px">صفحة '+N(a)+(b>a?' إلى '+N(b):'')+'</div>'
-  +'<div class="mut">متبقي '+N(left)+' من '+N(b-a+1)+' صفحة · حفظت '+N(done)+' من ٦٠٤ · أيام متتالية: '+N(k)+'</div>';
+  +'<div style="font-size:var(--fs-lg);font-weight:600;margin:6px 0 2px">'+(S.dir==='back'?'صفحة '+N(b)+(b>a?' إلى '+N(a):''):'صفحة '+N(a)+(b>a?' إلى '+N(b):''))+'</div>'
+  +'<div class="mut">متبقي '+N(left)+' من '+N(b-a+1)+' صفحة · حفظت '+N(done)+' من ٦٠٤ صفحة · أيام متتالية: '+N(k)+'</div>'
+  +'<div class="mut" style="margin-top:6px;font-size:var(--fs-xs)">مرجع متابعتك صفحة «ربعين» على Instinct — <a href="https://files.instinct.com/7zhlrmtjyyiw" target="_blank" rel="noopener">افتحها</a></div>';
  const acts=document.createElement('div'); acts.className='row'; acts.style.margin='12px 0 4px';
  acts.append(btn('أتممت الورد','on',()=>markRange(a,b,1)));
  if(left<b-a+1) acts.append(btn('تراجع عن تسجيل اليوم','',()=>markRange(a,b,0)));
  T.append(acts);
- for(let p=a;p<=b;p++){
+ const seq=[];if(S.dir==='back'){for(let p=b;p>=a;p--)seq.push(p)}else{for(let p=a;p<=b;p++)seq.push(p)}
+ for(const p of seq){
    const jz=pageJuz(p),hz=pageHizb(p),sn=D.S[A[pgIdx(p-1)][0]][0];
    const e=document.createElement('div');e.className='rub';
    e.innerHTML='<b>صفحة '+N(p)+' · الجزء '+N(jz)+' · الحزب '+N(hz)+'</b><span class="mut">'+sn+' — '+(S.m[p]?'✓ تم '+S.m[p]:(partOf(p)?'جزئي '+Math.round(partOf(p)*100)+'%':'لم تُسجَّل بعد'))+'</span>';
@@ -526,19 +533,23 @@ if('serviceWorker' in navigator){
 
 /* ===== خطة الحفظ اليومية ===== */
 (function(){
-  var U=[['page','صفحة'],['quarter','ربع'],['hizb','حزب'],['juz','جزء'],['surah','سورة']];
+  var U=[['rub','ربع'],['page','صفحة'],['quarter','ربع حزب'],['hizb','حزب'],['juz','جزء'],['surah','سورة']];
   var row=document.getElementById('planRow'), info=document.getElementById('planInfo');
   if(!row) return;
-  function maxFor(u){return u==='surah'?114:u==='juz'?30:u==='hizb'?60:u==='quarter'?240:604}
+  function maxFor(u){return u==='surah'?114:u==='juz'?30:u==='hizb'?60:u==='quarter'?240:u==='rub'?120:604}
   function draw(){
     var p=(S.plan&&typeof S.plan==='object')?S.plan:{unit:'page',n:4};
     row.innerHTML='';
     var sel=document.createElement('select'); sel.setAttribute('aria-label','وحدة الخطة');
     U.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if(o[0]===p.unit)op.selected=true;sel.append(op)});
     var num=document.createElement('input'); num.type='number'; num.min='1'; num.max=String(maxFor(p.unit)); num.value=p.n; num.setAttribute('aria-label','المقدار اليومي'); num.style.width='5.5rem';
-    sel.onchange=function(){var u=sel.value;S.plan={unit:u,n:u==='surah'?18:u==='juz'?1:u==='hizb'?1:u==='quarter'?2:4};save();draw();render();tag()};
+    sel.onchange=function(){var u=sel.value;S.plan={unit:u,n:u==='surah'?18:u==='juz'?1:u==='hizb'?1:u==='quarter'?2:u==='rub'?2:4};save();draw();render();tag()};
     num.onchange=function(){S.plan={unit:p.unit,n:Math.max(1,Math.min(maxFor(p.unit),+num.value||1))};save();draw();render();tag()};
     row.append(sel,num);
+    var ds=document.createElement('select'); ds.setAttribute('aria-label','اتجاه الورد');
+    [['back','من سورة الناس رجوعًا'],['forward','من الفاتحة تقدمًا']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if((S.dir||'back')===o[0])op.selected=true;ds.append(op)});
+    ds.onchange=function(){S.dir=ds.value;save();render();};
+    row.append(ds);
     if(info) info.textContent='يعني حوالي '+N(planPages())+' صفحة في اليوم — وتختم المصحف في '+N(Math.ceil((PAGES-doneCount())/planPages()))+' يومًا.';
   }
   function tag(){
@@ -560,8 +571,8 @@ if('serviceWorker' in navigator){
   catch(e){ card.style.display='none'; return; }
   var user=null,timer=null,busy=false,ready=false;
   var msg=function(s){ var m=el('accMsg'); if(m) m.textContent=s||''; };
-  var norm=function(o){ var x={m:{},v:{},d:[]}; if(o&&typeof o==='object'){ x.m=o.m||{}; x.v=o.v||{}; x.d=Array.isArray(o.d)?o.d:[]; } return x; };
-  var merge=function(a,b){ return {m:Object.assign({},a.m,b.m), v:Object.assign({},a.v,b.v), d:Array.from(new Set([].concat(a.d||[],b.d||[])))}; };
+  var norm=function(o){ var x={m:{},v:{},d:[],q:{},qd:{},plan:null,dir:null}; if(o&&typeof o==='object'){ x.m=o.m||{}; x.v=o.v||{}; x.d=Array.isArray(o.d)?o.d:[]; x.q=o.q||{}; x.qd=o.qd||{}; x.plan=o.plan||null; x.dir=o.dir||null; } return x; };
+  var merge=function(a,b){ var o={m:Object.assign({},a.m,b.m), v:Object.assign({},a.v,b.v), d:Array.from(new Set([].concat(a.d||[],b.d||[]))), q:Object.assign({},a.q||{},b.q||{}), qd:Object.assign({},a.qd||{},b.qd||{}), plan:(a.plan||b.plan||null), dir:(a.dir||b.dir||null)}; if(!o.plan)delete o.plan; if(!o.dir)delete o.dir; return o; };
   var note=document.querySelector('main > p.mut');
   var plain='تقدمك محفوظ على هذا الجهاز وهذا المتصفح فقط.';
   var sync='تقدمك محفوظ على هذا الجهاز، ومتزامن مع حسابك على كل أجهزتك.';
@@ -586,7 +597,7 @@ if('serviceWorker' in navigator){
     msg('جارٍ تحميل تقدمك…');
     sb.from('wird_progress').select('data').eq('user_id',user.id).maybeSingle().then(function(r){
       if(r.error){ msg('تعذّر تحميل تقدمك: '+r.error.message); return; }
-      if(r.data&&r.data.data){ S=merge(S,norm(r.data.data)); save(); render(); snap=JSON.stringify(S); }
+      if(r.data&&r.data.data){ var _m=merge(S,norm(r.data.data)); if(_m.plan)S.plan=_m.plan; if(_m.dir)S.dir=_m.dir; S.m=_m.m; S.v=_m.v; S.d=_m.d; S.q=_m.q; S.qd=_m.qd; save(); render(); if(window.__planDraw)try{window.__planDraw()}catch(e){} tag(); snap=JSON.stringify(S); }
       msg('تم تحميل تقدمك.'); push();
     },function(){ msg('تعذّر الاتصال بالسحابة.'); });
   }
