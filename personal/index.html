@@ -53,7 +53,7 @@
 }
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{
   margin:0;background:var(--ivory);color:var(--ink);
   font-family:var(--font-ui);font-size:var(--fs-base);line-height:var(--lh-body);
@@ -145,9 +145,9 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 #map .mrow>button.now{border:2px solid var(--gold-600)}
 
 /* ---------- لوحة الأدمن ---------- */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--s3)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s3) var(--s4)}
-.kpi b{display:block;font-size:var(--fs-2xl);line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi b{display:block;font-size:var(--fs-xl);line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
 .kpi span{font-size:var(--fs-xs);color:var(--ink-2)}
 .arow{display:flex;gap:var(--s3);align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:var(--s3) 0}
 .arow:last-child{border-bottom:0}
@@ -193,9 +193,9 @@ dialog::backdrop{background:rgba(18,32,25,.45);backdrop-filter:blur(2px)}
 /* ---------- التقويم والسجل ---------- */
 .calbar{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:var(--s4) 0 var(--s3)}
 .calbar b{font-size:var(--fs-lg);font-weight:600}
-.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.calgrid .wd{font-size:var(--fs-xs);color:var(--ink-2);text-align:center;padding-bottom:4px}
-.calgrid .day{aspect-ratio:1/1;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--fs-xs);color:var(--ink-2);cursor:pointer;padding:0;min-height:0}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:100%}
+.calgrid .wd{min-width:0;font-size:10px;color:var(--ink-2);text-align:center;padding-bottom:4px}
+.calgrid .day{min-width:0;overflow:hidden;aspect-ratio:1/1;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--fs-xs);color:var(--ink-2);cursor:pointer;padding:0;min-height:0}
 .calgrid .day.empty{background:transparent;border-color:transparent;cursor:default}
 .calgrid .day.has{border-color:var(--line-2);color:var(--ink);font-weight:600}
 .calgrid .day.l1{background:rgba(27,47,39,.10)}
@@ -214,7 +214,7 @@ dialog::backdrop{background:rgba(18,32,25,.45);backdrop-filter:blur(2px)}
   background:rgba(247,243,233,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
 .tabbar button{flex:1;max-width:180px;min-height:44px;border-radius:var(--r-pill);background:transparent;border:1px solid transparent;color:var(--ink-2);font-weight:600}
 .tabbar button.on{background:var(--green-800);border-color:var(--green-800);color:#F7F2E6}
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));overflow-x:hidden;max-width:100%}
 .tab-off{display:none!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabbar{background:rgba(15,26,22,.92)}}
 
@@ -227,7 +227,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 button.linkish{background:none;border:0;padding:0;min-height:0;color:var(--green-700);text-decoration:underline;font-size:inherit;font-weight:600}
 /* ---------- الرسوم البيانية ---------- */
 .chart-wrap{padding-bottom:22px}
-.chart{display:flex;gap:4px;align-items:flex-end;height:124px}
+.chart{display:flex;gap:3px;align-items:flex-end;height:124px;width:100%;overflow:hidden}
 .chart .c{flex:1;min-width:0;position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,42,37,.05);border-radius:var(--r-sm);overflow:visible}
 .chart .c .b{width:100%;background:linear-gradient(180deg,var(--green-700),var(--green-800));border-radius:var(--r-sm);min-height:2px}
 .chart .c.zero .b{background:rgba(30,42,37,.16)}
@@ -262,7 +262,7 @@ button.linkish{background:none;border:0;padding:0;min-height:0;color:var(--green
 <section class="today" id="stats" data-tab="cal">
 <h2 style="margin:0 0 4px">إحصائياتك</h2>
 <div class="mut" style="margin-bottom:10px">التزامك ومتوسطك وأطول سلسلة أيام، بأرقام بسيطة ورسم واضح.</div>
-<div class="row" style="margin-bottom:14px"><button type="button" data-st="7" class="on">آخر ٧ أيام</button><button type="button" data-st="30">آخر ٣٠ يومًا</button></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"><button type="button" data-st="7" class="on" style="width:100%">آخر ٧ أيام</button><button type="button" data-st="30" style="width:100%">آخر ٣٠ يومًا</button></div>
 <div id="statsBody"></div>
 </section>
 
@@ -1016,9 +1016,9 @@ if('serviceWorker' in navigator){
 
   function perDay(){
     var m={};
-    Object.keys(S.m||{}).forEach(function(p){var d=S.m[p];if(d)m[d]=(m[d]||0)+1});
+    Object.keys(S.m||{}).forEach(function(p){var d=String(S.m[p]||'').slice(0,10);if(d)m[d]=(m[d]||0)+1});
     var q=S.q||{},qd=S.qd||{};
-    Object.keys(q).forEach(function(p){var d=qd[p];if(d)m[d]=(m[d]||0)+0.5});
+    Object.keys(q).forEach(function(p){var d=String(qd[p]||'').slice(0,10);if(d)m[d]=(m[d]||0)+0.5});
     return m;
   }
   function startKey(){
@@ -1196,7 +1196,15 @@ if('serviceWorker' in navigator){
     box.innerHTML=h;
     var btns=box.parentNode.querySelectorAll('[data-st]');
     [].forEach.call(btns,function(b){ b.classList.toggle('on',+b.getAttribute('data-st')===mode); });
-    if(el('stNote')) el('stNote').textContent = P.counted?('الالتزام محسوب على '+N(P.counted)+' يوم من أيام خطتك.'):'';
+    if(el('stNote')){
+      var pd2=perDay(), ks=Object.keys(pd2).sort();
+      var extra='';
+      if(!P.sum && ks.length){
+        var lastK=ks[ks.length-1];
+        extra='آخر يوم سجّلت فيه: '+new Date(lastK+'T00:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long'})+' — '+N(Math.round(pd2[lastK]))+' صفحة.';
+      } else if(!P.sum){ extra='مفيش أي يوم مسجّل لحد الآن — ابدأ النهاردة.'; }
+      el('stNote').textContent = extra || (P.counted?('الالتزام محسوب على '+N(P.counted)+' يوم من أيام خطتك.'):'');
+    }
   }
   window.__drawStats=draw;
   var sec=el('stats'); if(sec){
