@@ -441,7 +441,44 @@ function todayRange(){const pl=S.plan||{},u=pl.unit,n=+pl.n||4;
   let p=1;while(p<=PAGES&&isCur(p))p++;if(p>PAGES)p=PAGES;return [p,Math.min(PAGES,p+k-1)];};
 const name=r=>{const a=A[st[r-1]],b=A[st[r]-1],f=x=>D.S[x[0]][0]+' '+N(x[1]);return 'من '+f(a)+' إلى '+f(b)};
 function btn(t,c,f){const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;return b}
+/* ---------- الأرباع (٢٤٠ ربعًا) ---------- */
+function qRange(q){
+  const a=D.R[q-1], nxt=D.R[q]; let b;
+  if(!nxt){ b=[114,D.S[113][1].length]; }
+  else { b=[nxt[0],nxt[1]-1]; if(b[1]===0){ b=[b[0]-1,D.S[b[0]-2][1].length]; } }
+  return {fs:D.S[a[0]-1][0], fa:a[1], ts:D.S[b[0]-1][0], tb:b[1]};
+}
+function qText(q){ const r=qRange(q); return 'من سورة '+r.fs+'، الآية '+N(r.fa)+' إلى سورة '+r.ts+'، الآية '+N(r.tb); }
+function qmDone(){ return (S.qm&&typeof S.qm==='object')?S.qm:{}; }
+function qCur(){ const m=qmDone(); let q=240; while(q>=1&&m[q])q--; return Math.max(1,q); }
+function qDay(){ const m=qmDone(), ds=new Set(Object.keys(m).map(k=>String(m[k]).slice(0,10))); return ds.size+1; }
+function qRender(){
+  const T=$('today'); if(!T) return;
+  const m=qmDone(), n=Math.max(1,+((S.plan&&S.plan.n)||2));
+  const q=qCur(), today=new Date().toLocaleDateString('en-CA');
+  const portion=[]; for(let i=0;i<n;i++){ const x=q-i; if(x>=1) portion.push(x); }
+  const left=portion.filter(x=>!m[x]).length;
+  const dayN=qDay(), doneAll=240-q+ (m[q]?1:0);
+  T.innerHTML='<div class="wirdcard">'
+   +'<div class="mut" style="font-size:13px">'+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div>'
+   +'<div style="font-size:13px;color:var(--ink-2);margin-top:6px">وردك النهاردة · اليوم '+N(dayN)+'</div>'
+   +'<div class="big">الربع '+N(portion[0])+(portion[1]?' و'+N(portion[1]):'')+'</div>'
+   +portion.map(x=>'<div class="surahs" style="margin-top:4px">الربع '+N(x)+': '+qText(x)+'</div>').join('')
+   +'<div class="facts" style="margin-top:12px">متبقي '+N(left)+' من '+N(portion.length)+' ربع · خلصت '+N(240-q)+' ربعًا من ٢٤٠</div>'
+   +'<div class="facts">من سورة الناس لحد الربع '+N(q)+' — الباقي '+N(Math.max(0,Math.ceil(q/n)))+' يوم</div>'
+   +'<button type="button" class="on main" id="qDone">'+(left===0?'أتممت ورد النهاردة ✓':'أتممت وردي')+'</button>'
+   +(left===0?'<div class="mut" style="margin-top:8px;color:var(--green-700)">بارك الله فيك — أتممت ورد النهاردة. لا تقطع.</div>':'')
+   +(left<portion.length?'<div style="margin-top:10px"><button type="button" id="qUndo" style="background:none;border:0;color:var(--ink-2);text-decoration:underline;min-height:0;padding:0">تراجع عن تسجيل اليوم</button></div>':'')
+   +'<div class="mut" style="margin-top:10px;font-size:12px">مرجع متابعتك صفحة «ربعين» على Instinct — <a href="https://files.instinct.com/7zhlrmtjyyiw" target="_blank" rel="noopener">افتحها</a></div>'
+   +'</div>'
+   +'<div class="quiet"><a href="#" data-open="mapCard">خريطة المصحف</a><a href="#" data-open="remind">التذكير</a><a href="#" data-open="planCard">الخطة</a></div>';
+  const set=function(list,val){ const mm=qmDone(); list.forEach(x=>{ if(val)mm[x]=today; else delete mm[x]; }); S.qm=mm; save(); qRender(); tag(); };
+  T.querySelector('#qDone').onclick=()=>set(portion,1);
+  if(left<portion.length) T.querySelector('#qUndo').onclick=()=>set(portion,0);
+  T.querySelectorAll('[data-open]').forEach(x=>x.onclick=function(ev){ev.preventDefault();var e2=$(x.getAttribute('data-open'));if(e2){e2.hidden=false;}});
+}
 function render(){
+ if(S.plan&&S.plan.unit==='quarter'){ try{ qRender(); }catch(e){} return; }
  const [a,b]=todayRange();
  let k=0,t=new Date();if(!S.d.includes(key(t)))t.setDate(t.getDate()-1);while(S.d.includes(key(t))){k++;t.setDate(t.getDate()-1)}
  const done=currentDone(),old2=olderCount(),T=$('today');
@@ -570,7 +607,7 @@ if('serviceWorker' in navigator){
 
 /* ===== خطة الحفظ اليومية ===== */
 (function(){
-  var U=[['rub','ربع'],['page','صفحة'],['quarter','ربع حزب'],['hizb','حزب'],['juz','جزء'],['surah','سورة']];
+  var U=[['quarter','ربع'],['rub','ربعان'],['page','صفحة'],['hizb','حزب'],['juz','جزء'],['surah','سورة']];
   var row=document.getElementById('planRow'), info=document.getElementById('planInfo');
   if(!row) return;
   function maxFor(u){return u==='surah'?114:u==='juz'?30:u==='hizb'?60:u==='quarter'?240:u==='rub'?120:604}
