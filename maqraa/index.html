@@ -285,7 +285,7 @@ async function loadSignupGroups(){
   const r=await sb.rpc('mq_groups_public');
   const gs=r.data||[];
   if(!gs.length){ s.innerHTML='<option value="">تعذّر تحميل المجموعات</option>'; return; }
-  s.innerHTML=gs.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join('');
+  s.innerHTML=gs.map(g=>'<option value="'+g.id+'">'+esc(g.name)+(g.teacher_name?' — '+esc(g.teacher_name):'')+'</option>').join('');
   s.dataset.ready='1';
 }
 $('suSend').onclick=async()=>{
@@ -623,6 +623,8 @@ async function loadPending(){
   const rows=p.data||[];
   const g=await sb.from('mq_groups').select('id,name,teacher_id,level');
   const gs=g.data||[];
+  const tp=await sb.from('mq_people').select('id,full_name').eq('role','teacher');
+  const tname={}; (tp.data||[]).forEach(x=>tname[x.id]=x.full_name);
   if(!rows.length){ box.innerHTML='<div class="card mut">مفيش طلبات جديدة.</div>'; return; }
   box.innerHTML=rows.map(t=>{
     const gid=t.requested_group||'';
@@ -630,7 +632,7 @@ async function loadPending(){
     return '<div class="card" data-p="'+t.id+'" style="padding:10px 12px">'
       +'<b>'+esc(t.full_name||'')+'</b><div class="mut">'+when+(gid?'':' · مفيش مجموعة مختارة')+'</div>'
       +'<div class="row" style="gap:6px;margin-top:8px">'
-      +'<select data-pf="group" style="flex:1;min-width:130px"><option value="">بدون مجموعة</option>'+gs.map(x=>'<option value="'+x.id+'"'+(x.id===gid?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'
+      +'<select data-pf="group" style="flex:1;min-width:130px"><option value="">بدون مجموعة</option>'+gs.map(x=>'<option value="'+x.id+'"'+(x.id===gid?' selected':'')+'>'+esc(x.name)+(tname[x.teacher_id]?' — '+esc(tname[x.teacher_id]):'')+'</option>').join('')+'</select>'
       +'<button type="button" data-ok class="on">قبول</button><button type="button" data-no style="color:var(--danger)">رفض</button>'
       +'</div><div class="mut" data-pmsg></div></div>';
   }).join('');

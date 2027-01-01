@@ -166,6 +166,43 @@ $$;
 revoke all on function mq_login_email(text) from public;
 grant execute on function mq_login_email(text) to anon, authenticated;
 
+-- كل الحسابات اللي تطابق الاسم أو الإيميل (الاسم ممكن يتكرر: علاء علي مثلاً)
+create or replace function mq_login_emails(p_name text) returns text[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(email order by (lower(email) = lower(btrim(coalesce(p_name,'')))) desc, (status='active') desc), '{}'::text[])
+  from mq_people
+  where status <> 'rejected'
+    and (mq_norm_name(full_name) = mq_norm_name(p_name)
+         or lower(email) = lower(btrim(coalesce(p_name,''))));
+$$;
+revoke all on function mq_login_emails(text) from public;
+grant execute on function mq_login_emails(text) to anon, authenticated;
+
+-- قائمة المجموعات للعامة (لاختيار المجموعة وقت التسجيل)
+drop function if exists mq_groups_public();
+create or replace function mq_groups_public()
+returns table(id uuid, name text, level text, teacher_name text)
+language sql stable security definer set search_path = public as $$
+  select g.id, g.name, g.level,
+         (select p.full_name from mq_people p where p.id = g.teacher_id)
+  from mq_groups g
+  order by nullif(regexp_replace(g.name, '\D', '', 'g'), '')::int nulls last, g.name;
+$$;
+revoke all on function mq_groups_public() from public;
+grant execute on function mq_groups_public() to anon, authenticated;
+
+-- كل الحسابات اللي تطابق الاسم أو الإيميل (الاسم ممكن يتكرر: علاء علي مثلاً)
+create or replace function mq_login_emails(p_name text) returns text[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(email order by (lower(email) = lower(btrim(coalesce(p_name,'')))) desc, (status='active') desc), '{}'::text[])
+  from mq_people
+  where status <> 'rejected'
+    and (mq_norm_name(full_name) = mq_norm_name(p_name)
+         or lower(email) = lower(btrim(coalesce(p_name,''))));
+$$;
+revoke all on function mq_login_emails(text) from public;
+grant execute on function mq_login_emails(text) to anon, authenticated;
+
 -- قائمة المجموعات للعامة (لاختيار المجموعة وقت التسجيل)
 create or replace function mq_groups_public()
 returns table(id uuid, name text, level text)
