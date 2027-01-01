@@ -56,7 +56,7 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
 <section id="auth" class="card hide">
 <h1>مقرأة دار السعادة</h1>
 <form id="authForm" style="display:grid;gap:10px;margin-top:14px">
-<input id="em" type="text" placeholder="اسمك" autocomplete="username" required style="text-align:center">
+<input id="em" type="text" placeholder="اسمك أو إيميلك" autocomplete="username" required style="text-align:center">
 <input id="pw" type="password" dir="ltr" placeholder="كلمة السر" autocomplete="current-password" required style="text-align:center">
 <button type="submit" class="on" style="min-height:48px">دخول</button>
 </form>
@@ -267,9 +267,12 @@ $('authForm').addEventListener('submit',async e=>{
   $('authMsg').textContent='جارٍ الدخول…';
   const q=await sb.rpc('mq_login_email',{p_name:nm});
   const mail=((q.data||'')+'').trim();
-  if(q.error||!mail){ $('authMsg').textContent='مفيش حساب بالاسم ده. اضغط «تسجيل معلم جديد».'; return; }
+  const m=$('authMsg'); m.style.color='var(--danger)';
+  if(q.error){ m.textContent='تعذّر الاتصال. جرّب تاني.'; return; }
+  if(!mail){ m.textContent='مفيش حساب بالاسم ده. اكتب اسمك زي ما سجلته، أو إيميلك، أو اضغط «تسجيل معلم جديد».'; return; }
   const r=await sb.auth.signInWithPassword({email:mail,password:pw});
-  if(r.error){ $('authMsg').textContent=/Invalid login/i.test(r.error.message)?'الاسم أو كلمة السر مش مظبوطة.':'تعذّر: '+r.error.message; return; }
+  if(r.error){ m.textContent='كلمة السر مش مظبوطة. جرّب تاني أو اطلب من الأستاذ علاء كلمة سر جديدة.'; return; }
+  m.style.color='';
   $('authMsg').textContent=''; $('pw').value=''; afterLogin();
 });
 $('toSignup').onclick=()=>{ show('signup'); loadSignupGroups(); };

@@ -157,9 +157,10 @@ $$;
 create or replace function mq_login_email(p_name text) returns text
 language sql stable security definer set search_path = public as $$
   select email from mq_people
-  where mq_norm_name(full_name) = mq_norm_name(p_name)
-    and status <> 'rejected'
-  order by (status = 'active') desc
+  where status <> 'rejected'
+    and (mq_norm_name(full_name) = mq_norm_name(p_name)
+         or lower(email) = lower(btrim(coalesce(p_name,''))))
+  order by (lower(email) = lower(btrim(coalesce(p_name,'')))) desc, (status = 'active') desc
   limit 1;
 $$;
 revoke all on function mq_login_email(text) from public;
@@ -169,14 +170,15 @@ grant execute on function mq_login_email(text) to anon, authenticated;
 create or replace function mq_groups_public()
 returns table(id uuid, name text, level text)
 language sql stable security definer set search_path = public as $$
-  select id, name, level from mq_groups order by level nulls last, name;
+  select id, name, level from mq_groups
+  order by nullif(regexp_replace(name, '\D', '', 'g'), '')::int nulls last, name;
 $$;
 revoke all on function mq_groups_public() from public;
 grant execute on function mq_groups_public() to anon, authenticated;
 
 -- تسجيل معلم جديد: اسمه + كلمة سر، وحسابه يقف مستني قبول الأدمن
 create or replace function mq_register_teacher(p_name text, p_password text, p_group uuid default null)
-returns json language plpgsql security definer set search_path = public, auth as $$
+returns json language plpgsql security definer set search_path = public, auth, extensions as $$
 declare uid uuid := gen_random_uuid(); mail text; nm text;
 begin
   nm := btrim(coalesce(p_name,''));
@@ -187,11 +189,13 @@ begin
   end if;
   mail := 'u' || substr(replace(gen_random_uuid()::text,'-',''),1,12) || '@maqraa.local';
   insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
-                          created_at, updated_at, raw_app_meta_data, raw_user_meta_data)
+                          created_at, updated_at, raw_app_meta_data, raw_user_meta_data,
+                          confirmation_token, recovery_token, email_change_token_new, email_change)
   values (uid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', mail,
           crypt(p_password, gen_salt('bf')), now(), now(), now(),
           '{"provider":"email","providers":["email"]}'::jsonb,
-          jsonb_build_object('full_name', nm, 'mq_role','teacher'));
+          jsonb_build_object('full_name', nm, 'mq_role','teacher'),
+          '', '', '', '');
   insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
   values (gen_random_uuid(), uid, mail, jsonb_build_object('sub', uid::text, 'email', mail), 'email', now(), now(), now());
   update mq_people set role='teacher', full_name=nm, email=mail, status='pending', requested_group=p_group where id=uid;
