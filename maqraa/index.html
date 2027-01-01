@@ -56,11 +56,32 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
 <section id="auth" class="card hide">
 <h1>مقرأة دار السعادة</h1>
 <form id="authForm" style="display:grid;gap:10px;margin-top:14px">
-<input id="em" type="text" dir="ltr" placeholder="اسم الدخول" autocomplete="username" autocapitalize="none" required style="text-align:center">
-<input id="pw" type="password" dir="ltr" placeholder="كلمة المرور" autocomplete="current-password" required style="text-align:center">
+<input id="em" type="text" placeholder="اسمك" autocomplete="username" required style="text-align:center">
+<input id="pw" type="password" dir="ltr" placeholder="كلمة السر" autocomplete="current-password" required style="text-align:center">
 <button type="submit" class="on" style="min-height:48px">دخول</button>
 </form>
 <div class="mut" id="authMsg" style="margin-top:8px"></div>
+<div class="row" style="margin-top:12px"><button type="button" id="toSignup" style="width:100%">معنديش حساب — تسجيل معلم جديد</button></div>
+</section>
+
+<section id="signup" class="card hide">
+<h1>تسجيل معلم</h1>
+<div class="mut" style="margin-bottom:12px">اكتب اسمك بالكامل واختار مجموعتك. طلبك هيوقف لحد ما الأستاذ علاء يقبله.</div>
+<div style="display:grid;gap:10px">
+<input id="suName" placeholder="اسمك بالكامل" style="text-align:center">
+<input id="suPass" type="password" dir="ltr" placeholder="كلمة السر (٦ حروف أو أكثر)" autocomplete="new-password" style="text-align:center">
+<input id="suPass2" type="password" dir="ltr" placeholder="كرر كلمة السر" autocomplete="new-password" style="text-align:center">
+<select id="suGroup" style="text-align:center"></select>
+<button type="button" id="suSend" class="on" style="min-height:48px">إرسال الطلب</button>
+</div>
+<div class="mut" id="suMsg" style="margin-top:8px"></div>
+<div class="row" style="margin-top:12px"><button type="button" id="toLogin" style="width:100%">رجوع للدخول</button></div>
+</section>
+
+<section id="wait" class="card hide">
+<h1>طلبك وصل</h1>
+<div class="mut" id="waitMsg" style="margin-top:8px;line-height:1.9">حسابك مستني قبول الأستاذ علاء. أول ما يقبله هتقدر تدخل على مجموعتك.</div>
+<div class="row" style="margin-top:14px"><button type="button" id="waitCheck" class="on">تحقق تاني</button><button type="button" id="waitOut">خروج</button></div>
 </section>
 
 <section id="chpass" class="card hide">
@@ -96,6 +117,7 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
 
 <!-- ===== الشيخ ===== -->
 <section id="teach" class="hide">
+  <div id="impBar" class="banner hide"></div>
   <h2>وردي</h2>
   <div class="card" id="wirdBox"><div class="mut">جارٍ التحميل…</div></div>
   <h2>جلسة اليوم</h2>
@@ -112,16 +134,8 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
   <h2>نظرة عامة</h2>
   <div class="row" style="margin-bottom:10px"><button type="button" id="syncBtn">تحديث من الشيت</button><button type="button" id="expBtn">تصدير CSV</button><span class="mut" id="syncMsg"></span></div>
   <div class="kpis" id="ownKpi"></div>
-  <div class="card">
-    <h3 style="margin-bottom:10px">إضافة معلم</h3>
-    <div class="grid2">
-      <div><label class="f">اسم الشيخ</label><input id="tName" placeholder="مثال: علي أحمد"></div>
-      <div><label class="f">اسم الدخول</label><input id="tUser" dir="ltr" placeholder="ali.ahmed" autocapitalize="none"></div>
-      <div><label class="f">كلمة المرور</label><input id="tPass" dir="ltr" placeholder="6 حروف على الأقل"></div>
-      <div><label class="f">المجموعة</label><select id="tGroup"></select></div>
-    </div>
-    <div class="row" style="margin-top:10px"><button type="button" id="tCreate" class="on">إنشاء الحساب</button><span class="mut" id="tMsg"></span></div>
-  </div>
+  <h2>طلبات الانضمام</h2>
+  <div id="ownPending"></div>
   <h2>المعلمون</h2>
   <div id="ownTeachers"></div>
   <h2>الطلاب</h2>
@@ -161,7 +175,7 @@ const N=n=>Number(n||0).toLocaleString('ar-EG',{useGrouping:false});
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>d.toLocaleDateString('en-CA');
 const arDate=d=>d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
-let ME=null,GROUPS=[],STUDENTS=[],REC={},CUR=null,SETUP=false;
+let ME=null,GROUPS=[],STUDENTS=[],REC={},CUR=null,SETUP=false,IMP=null;
 const SHEET_ID='1cIyF91Ry9gTFC0kmezQ6qC6NLTr-_Wq64DCwtEjXhZE';
 const SHEET_WRITE=false; // مفتاح الكتابة الراجعة — مقفول لحد موافقة علاء
 let SHEET_CACHE={},SHEET_AT=null;
@@ -231,7 +245,7 @@ function sessionDay(){
 const isSessionToday=()=>{const w=new Date().getDay();return w===0||w===3};
 
 /* ---------- أدوات ---------- */
-function show(id){ ['boot','auth','app','chpass'].forEach(x=>{const e=$(x); if(e) e.classList.add('hide')}); if(id)$(id).classList.remove('hide'); }
+function show(id){ ['boot','auth','signup','wait','app','chpass'].forEach(x=>{const e=$(x); if(e) e.classList.add('hide')}); if(id)$(id).classList.remove('hide'); }
 function view(name){ ['teach','own','file'].forEach(x=>$(x).classList.add('hide')); if(name)$(name).classList.remove('hide'); $('homeBtn').classList.toggle('hide',name==='home'||!name); }
 function setupMsg(e){
   const m=(e&&(e.message||e.details))||'';
@@ -248,11 +262,45 @@ async function boot(){
 const toEmail=v=>{ const t=String(v||'').trim().toLowerCase(); return t.includes('@')?t:t.replace(/\s+/g,'.')+'@maqraa.local'; };
 $('authForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  const nm=($('em').value||'').trim(), pw=$('pw').value||'';
+  if(!nm||!pw){ $('authMsg').textContent='اكتب اسمك وكلمة السر.'; return; }
   $('authMsg').textContent='جارٍ الدخول…';
-  const r=await sb.auth.signInWithPassword({email:toEmail($('em').value),password:$('pw').value});
-  if(r.error){ $('authMsg').textContent=/Invalid login/i.test(r.error.message)?'اسم الدخول أو كلمة المرور مش مظبوطة.':r.error.message; return; }
+  const q=await sb.rpc('mq_login_email',{p_name:nm});
+  const mail=((q.data||'')+'').trim();
+  if(q.error||!mail){ $('authMsg').textContent='مفيش حساب بالاسم ده. اضغط «تسجيل معلم جديد».'; return; }
+  const r=await sb.auth.signInWithPassword({email:mail,password:pw});
+  if(r.error){ $('authMsg').textContent=/Invalid login/i.test(r.error.message)?'الاسم أو كلمة السر مش مظبوطة.':'تعذّر: '+r.error.message; return; }
   $('authMsg').textContent=''; $('pw').value=''; afterLogin();
 });
+$('toSignup').onclick=()=>{ show('signup'); loadSignupGroups(); };
+$('toLogin').onclick=()=>show('auth');
+$('waitOut').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
+$('waitCheck').onclick=()=>afterLogin();
+async function loadSignupGroups(){
+  const s=$('suGroup'); if(!s) return;
+  if(s.dataset.ready) return;
+  const r=await sb.rpc('mq_groups_public');
+  const gs=r.data||[];
+  if(!gs.length){ s.innerHTML='<option value="">تعذّر تحميل المجموعات</option>'; return; }
+  s.innerHTML=gs.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join('');
+  s.dataset.ready='1';
+}
+$('suSend').onclick=async()=>{
+  const m=$('suMsg');
+  const nm=($('suName').value||'').trim(), p1=$('suPass').value||'', p2=$('suPass2').value||'', g=$('suGroup').value;
+  if(nm.length<3){ m.textContent='اكتب اسمك بالكامل.'; return; }
+  if(p1.length<6){ m.textContent='كلمة السر ٦ حروف على الأقل.'; return; }
+  if(p1!==p2){ m.textContent='كلمتين السر مش زي بعض.'; return; }
+  if(!g){ m.textContent='اختار المجموعة.'; return; }
+  m.textContent='جارٍ إرسال الطلب…';
+  const r=await sb.rpc('mq_register_teacher',{p_name:nm,p_password:p1,p_group:g});
+  const d=r.data||{};
+  if(r.error||d.error){ m.textContent='تعذّر: '+(d.error||r.error.message); return; }
+  const s=await sb.auth.signInWithPassword({email:d.email,password:p1});
+  if(s.error){ m.textContent='الطلب اتسجل، بس الدخول ما اشتغلش. جرّب تدخل باسمك.'; show('auth'); return; }
+  m.textContent=''; $('suName').value=''; $('suPass').value=''; $('suPass2').value='';
+  afterLogin();
+};
 $('cpForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const np=$('cpNew').value||'';
@@ -288,11 +336,19 @@ $('pwSave').onclick=async()=>{
 async function afterLogin(){
   const {data:{user}}=await sb.auth.getUser();
   if(!user){ show('auth'); return; }
-  const r=await sb.from('mq_people').select('id,role,full_name,email,username,must_change').eq('id',user.id).maybeSingle();
+  const r=await sb.from('mq_people').select('id,role,full_name,email,username,must_change,status,requested_group').eq('id',user.id).maybeSingle();
   if(r.error){ show('app'); $('who').textContent=''; view(null); $('banner').classList.remove('hide'); $('banner').textContent=setupMsg(r.error); return; }
   ME=r.data;
   if(!ME){ show('app'); $('banner').classList.remove('hide'); $('banner').textContent='حسابك مش مسجّل في المنصة. كلّم إدارة المقرأة.'; return; }
   $('who').textContent=(ME.full_name||user.email)+' · '+(ME.role==='owner'?'صاحب المشروع':ME.role==='teacher'?'معلم':'طالب');
+  if(ME.status==='pending'){
+    show('wait');
+    const gs=await sb.rpc('mq_groups_public');
+    const g=(gs.data||[]).find(x=>x.id===ME.requested_group);
+    $('waitMsg').innerHTML='طلبك وصل يا '+esc(ME.full_name||'')+'.<br>حسابك مستني قبول الأستاذ علاء'
+      +(g?' — المجموعة اللي طلبتها: '+esc(g.name):'')+'.<br>أول ما يقبله، اضغط «تحقق تاني» وهتلاقي مجموعتك.';
+    return;
+  }
   if(ME.must_change){ show('chpass'); return; }
   show('app');
   await loadQuran();
@@ -305,11 +361,20 @@ async function afterLogin(){
 async function renderTeacher(){
   view('teach');
   $('banner').classList.add('hide');
+  const uid=IMP?IMP.id:ME.id;
+  if($('impBar')){
+    if(IMP){ $('impBar').classList.remove('hide');
+      $('impBar').innerHTML='<b>انت جوّه حساب '+esc(IMP.name||'')+'</b><div class="mut" style="margin-top:4px">السجلات هتتسجل باسمه. لو حد تاني هو اللي بيسجل بدله، اكتب اسمه تحت.</div>'
+        +'<div class="row" style="margin-top:8px"><input id="impSub" placeholder="اسم اللي بيسجل بدل الشيخ (اختياري)" value="'+esc(IMP.sub||'')+'" style="flex:1"><button type="button" id="impExit">خروج من حسابه</button></div>';
+      $('impSub').oninput=()=>{ IMP.sub=$('impSub').value.trim(); };
+      $('impExit').onclick=()=>{ IMP=null; renderOwner(); };
+    } else { $('impBar').classList.add('hide'); $('impBar').innerHTML=''; }
+  }
   if(isSessionToday()){
     $('banner').classList.remove('hide');
     $('banner').textContent='النهاردة يوم جلسة. سجّل حضور وحفظ طلابك قبل ما تنصرف.';
   }
-  const g=await sb.from('mq_groups').select('id,name,level').eq('teacher_id',ME.id);
+  const g=await sb.from('mq_groups').select('id,name,level').eq('teacher_id',uid);
   GROUPS=g.data||[];
   if(g.error){ $('banner').classList.remove('hide'); $('banner').textContent=setupMsg(g.error); return; }
   if(!GROUPS.length){ $('sessList').innerHTML='<div class="card mut">لسه مفيش مجموعة مربوطة بحسابك. كلّم إدارة المقرأة.</div>'; $('myStudents').innerHTML=''; return; }
@@ -317,9 +382,10 @@ async function renderTeacher(){
   const s=await sb.from('mq_students').select('id,full_name,group_id,juz,surah,ayah,page,parts,surah_text,active').in('group_id',ids).eq('active',true).order('full_name');
   STUDENTS=s.data||[];
   const day=ymd(sessionDay());
-  const rc=await sb.from('mq_records').select('*').eq('session_date',day).in('teacher_id',[ME.id]);
+  const rc=await sb.from('mq_records').select('*').eq('session_date',day).in('teacher_id',[uid]);
   REC={}; (rc.data||[]).forEach(r=>REC[r.student_id]=r);
-  loadWird();
+  if(IMP){ $('wirdBox').classList.add('hide'); }
+  else { $('wirdBox').classList.remove('hide'); loadWird(); }
   $('sessInfo').textContent=arDate(sessionDay())+' · '+N(STUDENTS.length)+' طالب · المجموعة: '+GROUPS.map(x=>x.name).join('، ');
   drawSession(); drawMyStudents();
 }
@@ -398,7 +464,8 @@ $('saveAll').onclick=async()=>{
     const hifz=get('hifz_score'), beh=get('behavior_score'), wp=get('wird_pages'), mem=get('memorized'), nts=get('notes');
     const att=c.dataset.att||'present';
     if(!att) return;
-    rows.push({session_date:day,student_id:c.dataset.sid,teacher_id:ME.id,attendance:att,
+    rows.push({session_date:day,student_id:c.dataset.sid,teacher_id:(IMP?IMP.id:ME.id),attendance:att,
+      recorded_by:(IMP&&IMP.sub?IMP.sub:null),
       att_score:att==='present'?2:att==='excused'?1:0, hifz_score:hifz, behavior_score:beh,
       wird_pages:wp, memorized:mem, notes:nts, updated_at:new Date().toISOString()});
   });
@@ -478,7 +545,7 @@ async function renderOwner(){
   const day=ymd(sessionDay());
   const todayRecs=recs.filter(x=>x.session_date===day);
   const recByTeacher={}; todayRecs.forEach(x=>{ recByTeacher[x.teacher_id]=(recByTeacher[x.teacher_id]||0)+1; });
-  loadTeachers(); loadStudentsOwner();
+  loadTeachers(); loadStudentsOwner(); loadPending();
   if($('stSearch')) $('stSearch').oninput=()=>drawStudentsOwner();
   const tg=$('tGroup');
   if(tg){ tg.innerHTML='<option value="">بدون مجموعة</option>'+GROUPS.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join(''); }
@@ -521,20 +588,6 @@ async function syncSheet(){
 }
 document.addEventListener('click',async e=>{
   if(e.target&&e.target.id==='nsAdd') addStudent();
-  if(e.target&&e.target.id==='tCreate'){
-    const name=($('tName').value||'').trim(), user=($('tUser').value||'').trim(), pass=($('tPass').value||'').trim(), grp=$('tGroup').value;
-    const m=$('tMsg');
-    if(!name||!user||pass.length<6){ m.textContent='اكتب الاسم واسم الدخول وكلمة مرور 6 حروف على الأقل.'; return; }
-    m.textContent='جارٍ الإنشاء…'; e.target.disabled=true;
-    const r=await sb.rpc('mq_create_teacher',{p_username:user,p_password:pass,p_full_name:name,p_group:grp||null});
-    e.target.disabled=false;
-    const d=r.data||{};
-    if(r.error||d.error){ m.textContent='تعذّر: '+(d.error||r.error.message)+(d.message?' — '+d.message:''); return; }
-    m.textContent='';
-    $('tName').value=''; $('tUser').value=''; $('tPass').value='';
-    $('ownTeachers').insertAdjacentHTML('afterbegin','<div class="card"><b>تم إنشاء حساب '+esc(name)+'</b><div class="mut" style="margin-top:6px">اسم الدخول: <span dir="ltr">'+esc(d.username)+'</span><br>كلمة المرور: <span dir="ltr">'+esc(d.password)+'</span></div><div class="mut">سلّمهالاتنين، وهيطلب منه يغيّر كلمة المرور أول دخول.</div></div>');
-    loadTeachers(); renderOwner();
-  }
   if(e.target&&e.target.id==='syncBtn') syncSheet();
   if(e.target&&e.target.id==='expBtn') exportCSV();
 });
@@ -560,11 +613,53 @@ async function exportCSV(){
   if(m) m.textContent='تم تصدير '+N(lines.length-1)+' سجل.';
 }
 
+/* ---------- طلبات الانضمام ---------- */
+async function loadPending(){
+  const box=$('ownPending'); if(!box) return;
+  const p=await sb.from('mq_people').select('id,full_name,email,status,requested_group,created_at').eq('status','pending').order('created_at');
+  const rows=p.data||[];
+  const g=await sb.from('mq_groups').select('id,name,teacher_id,level');
+  const gs=g.data||[];
+  if(!rows.length){ box.innerHTML='<div class="card mut">مفيش طلبات جديدة.</div>'; return; }
+  box.innerHTML=rows.map(t=>{
+    const gid=t.requested_group||'';
+    const when=t.created_at?new Date(t.created_at).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
+    return '<div class="card" data-p="'+t.id+'" style="padding:10px 12px">'
+      +'<b>'+esc(t.full_name||'')+'</b><div class="mut">'+when+(gid?'':' · مفيش مجموعة مختارة')+'</div>'
+      +'<div class="row" style="gap:6px;margin-top:8px">'
+      +'<select data-pf="group" style="flex:1;min-width:130px"><option value="">بدون مجموعة</option>'+gs.map(x=>'<option value="'+x.id+'"'+(x.id===gid?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'
+      +'<button type="button" data-ok class="on">قبول</button><button type="button" data-no style="color:var(--danger)">رفض</button>'
+      +'</div><div class="mut" data-pmsg></div></div>';
+  }).join('');
+  box.querySelectorAll('[data-p]').forEach(card=>{
+    const id=card.dataset.p;
+    card.querySelector('[data-ok]').onclick=async()=>{
+      const m=card.querySelector('[data-pmsg]');
+      const gid=card.querySelector('[data-pf="group"]').value;
+      m.textContent='جارٍ القبول…';
+      const r=await sb.rpc('mq_approve_teacher',{p_id:id,p_group:gid||null});
+      const d=r.data||{};
+      if(r.error||d.error){ m.textContent='تعذّر: '+(d.error||setupMsg(r.error)); return; }
+      m.textContent='تم القبول ✓';
+      renderOwner();
+    };
+    card.querySelector('[data-no]').onclick=async()=>{
+      const m=card.querySelector('[data-pmsg]');
+      if(!confirm('متأكد ترفض الطلب ده؟ الحساب هيتشال.')) return;
+      m.textContent='جارٍ الرفض…';
+      const r=await sb.rpc('mq_reject_teacher',{p_id:id});
+      const d=r.data||{};
+      if(r.error||d.error){ m.textContent='تعذّر: '+(d.error||setupMsg(r.error)); return; }
+      card.remove();
+    };
+  });
+}
+
 /* ---------- إدارة حسابات المعلمين (من لوحة المالك) ---------- */
 const genPass=()=>{ const c='abcdefghjkmnpqrstuvwxyz23456789'; let o=''; for(let i=0;i<8;i++) o+=c[Math.floor(Math.random()*c.length)]; return o; };
 async function loadTeachers(){
   const box=$('ownTeachers'); if(!box) return;
-  const p=await sb.from('mq_people').select('id,full_name,username,email,role,must_change').eq('role','teacher').order('full_name');
+  const p=await sb.from('mq_people').select('id,full_name,username,email,role,must_change,status').eq('role','teacher').eq('status','active').order('full_name');
   const rows=p.data||[];
   if(!rows.length){ box.innerHTML='<div class="card mut">مفيش معلمين لسه. ضيف أول واحد من الفورم فوق.</div>'; return; }
   const g=await sb.from('mq_groups').select('id,name,teacher_id');
@@ -574,26 +669,34 @@ async function loadTeachers(){
     return '<div class="card" data-t="'+t.id+'" style="padding:10px 12px">'
       +'<input data-tf="full_name" value="'+esc(t.full_name||'')+'" style="width:100%;margin-bottom:6px">'
       +'<div class="row" style="gap:6px">'
-      +'<input data-tf="username" dir="ltr" value="'+esc(t.username||'')+'" style="flex:1;min-width:110px" autocapitalize="none">'
       +'<select data-tf="group_id" style="flex:1;min-width:120px"><option value="">بدون مجموعة</option>'+gs.map(x=>'<option value="'+x.id+'"'+(x.id===gid?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'
       +'</div>'
-      +'<div class="row" style="margin-top:6px"><button type="button" data-tsave>حفظ</button><button type="button" data-reset="'+t.id+'">كلمة مرور جديدة</button><span class="mut" data-tmsg>'+(t.must_change?'لسه ما غيّرش كلمة المرور':'')+'</span></div></div>';
+      +'<div class="row" style="margin-top:6px"><button type="button" data-tsave>حفظ</button><button type="button" data-imp="'+t.id+'" data-impname="'+esc(t.full_name||'')+'">ادخل كالشيخ</button><button type="button" data-reset="'+t.id+'">كلمة مرور جديدة</button><button type="button" data-tdel="'+t.id+'" style="color:var(--danger)">حذف</button><span class="mut" data-tmsg>'+(t.must_change?'لسه ما غيّرش كلمة المرور':'')+'</span></div></div>';
   }).join('');
   box.querySelectorAll('[data-t]').forEach(card=>{
     const id=card.dataset.t;
     card.querySelector('[data-tsave]').onclick=async()=>{
       const m=card.querySelector('[data-tmsg]');
       const name=(card.querySelector('[data-tf="full_name"]').value||'').trim();
-      const user=(card.querySelector('[data-tf="username"]').value||'').trim();
       const gid=card.querySelector('[data-tf="group_id"]').value;
       if(!name){ m.textContent='الاسم ما ينفعش يكون فاضي.'; return; }
       m.textContent='جارٍ الحفظ…';
-      const r=await sb.rpc('mq_update_teacher',{p_id:id,p_full_name:name,p_username:user,p_group:gid||null,p_clear_group:!gid});
+      const r=await sb.rpc('mq_update_teacher',{p_id:id,p_full_name:name,p_group:gid||null,p_clear_group:!gid});
       const d=r.data||{};
       if(r.error||d.error){ m.textContent='تعذّر: '+(d.error||setupMsg(r.error)); return; }
       m.textContent='تم الحفظ ✓';
       renderOwner();
     };
+  });
+  box.querySelectorAll('[data-imp]').forEach(b=>b.onclick=()=>{ IMP={id:b.dataset.imp,name:b.dataset.impname,sub:''}; renderTeacher(); });
+  box.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async()=>{
+    const card=b.closest('[data-t]'); const m=card.querySelector('[data-tmsg]');
+    if(!confirm('متأكد تحذف حساب المعلم ده؟')) return;
+    m.textContent='جارٍ الحذف…';
+    const r=await sb.rpc('mq_reject_teacher',{p_id:b.dataset.tdel});
+    const d=r.data||{};
+    if(r.error||d.error){ m.textContent='تعذّر: '+(d.error||setupMsg(r.error)); return; }
+    card.remove();
   });
   box.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{
     const np=genPass();
@@ -829,7 +932,8 @@ async function openFile(id){
         +(tot?'<div class="mut">الدرجات: '+N(tot)+' من ١٠ · حفظ '+N(r.hifz_score||0)+'/٦ · حضور '+N(r.att_score||0)+'/٢ · سلوك '+N(r.behavior_score||0)+'/٢</div>':'')
         +(r.memorized?'<div>'+esc(r.memorized)+'</div>':'')
         +(r.wird_pages?'<div class="mut">ورد: '+N(r.wird_pages)+' صفحة</div>':'')
-        +(r.notes?'<div class="mut">'+esc(r.notes)+'</div>':'')+'</div>'
+        +(r.notes?'<div class="mut">'+esc(r.notes)+'</div>':'')
+        +(r.recorded_by?'<div class="mut">سجله: '+esc(r.recorded_by)+' (بدل الشيخ)</div>':'')+'</div>'
         +'<div class="hide" data-receditor></div></div>';
     }).join(''):'<div class="card mut">مفيش سجلات لسه.</div>');
   const arBtn=$('addRecBtn');

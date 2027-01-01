@@ -141,32 +141,111 @@ drop trigger if exists mq_on_auth_user on auth.users;
 create trigger mq_on_auth_user after insert on auth.users
   for each row execute function mq_handle_new_user();
 
--- تعديل بيانات المعلم من لوحة المالك (الاسم، اسم الدخول، المجموعة)
-create or replace function mq_update_teacher(p_id uuid, p_full_name text, p_username text, p_group uuid, p_clear_group boolean default false)
+-- ===== تسجيل المعلم بنفسه + قبول الأدمن =====
+alter table mq_records add column if not exists recorded_by text;
+drop function if exists mq_update_teacher(uuid,text,text,uuid,boolean);
+alter table mq_people add column if not exists status text not null default 'active';
+alter table mq_people add column if not exists requested_group uuid;
+alter table mq_people add column if not exists created_at timestamptz not null default now();
+
+create or replace function mq_norm_name(t text) returns text
+language sql immutable as $$
+  select lower(regexp_replace(btrim(coalesce(t,'')), '\s+', ' ', 'g'));
+$$;
+
+-- اسم الدخول -> الإيميل الداخلي (يُستخدم قبل تسجيل الدخول)
+create or replace function mq_login_email(p_name text) returns text
+language sql stable security definer set search_path = public as $$
+  select email from mq_people
+  where mq_norm_name(full_name) = mq_norm_name(p_name)
+    and status <> 'rejected'
+  order by (status = 'active') desc
+  limit 1;
+$$;
+revoke all on function mq_login_email(text) from public;
+grant execute on function mq_login_email(text) to anon, authenticated;
+
+-- قائمة المجموعات للعامة (لاختيار المجموعة وقت التسجيل)
+create or replace function mq_groups_public()
+returns table(id uuid, name text, level text)
+language sql stable security definer set search_path = public as $$
+  select id, name, level from mq_groups order by level nulls last, name;
+$$;
+revoke all on function mq_groups_public() from public;
+grant execute on function mq_groups_public() to anon, authenticated;
+
+-- تسجيل معلم جديد: اسمه + كلمة سر، وحسابه يقف مستني قبول الأدمن
+create or replace function mq_register_teacher(p_name text, p_password text, p_group uuid default null)
 returns json language plpgsql security definer set search_path = public, auth as $$
-declare u text; cur uuid; newmail text;
+declare uid uuid := gen_random_uuid(); mail text; nm text;
+begin
+  nm := btrim(coalesce(p_name,''));
+  if length(nm) < 3 then return json_build_object('error','اكتب اسمك بالكامل'); end if;
+  if length(coalesce(p_password,'')) < 6 then return json_build_object('error','كلمة السر 6 حروف على الأقل'); end if;
+  if exists (select 1 from mq_people where mq_norm_name(full_name) = mq_norm_name(nm)) then
+    return json_build_object('error','الاسم ده مسجل قبل كده. اكتب اسمك بالكامل زي ما هو في الشيت.');
+  end if;
+  mail := 'u' || substr(replace(gen_random_uuid()::text,'-',''),1,12) || '@maqraa.local';
+  insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
+                          created_at, updated_at, raw_app_meta_data, raw_user_meta_data)
+  values (uid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', mail,
+          crypt(p_password, gen_salt('bf')), now(), now(), now(),
+          '{"provider":"email","providers":["email"]}'::jsonb,
+          jsonb_build_object('full_name', nm, 'mq_role','teacher'));
+  insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+  values (gen_random_uuid(), uid, mail, jsonb_build_object('sub', uid::text, 'email', mail), 'email', now(), now(), now());
+  update mq_people set role='teacher', full_name=nm, email=mail, status='pending', requested_group=p_group where id=uid;
+  return json_build_object('ok', true, 'email', mail, 'id', uid);
+end $$;
+revoke all on function mq_register_teacher(text,text,uuid) from public;
+grant execute on function mq_register_teacher(text,text,uuid) to anon, authenticated;
+
+-- قبول معلم من لوحة المالك + تحديد مجموعته
+create or replace function mq_approve_teacher(p_id uuid, p_group uuid default null)
+returns json language plpgsql security definer set search_path = public as $$
 begin
   if not mq_is_owner() then return json_build_object('error','not_owner'); end if;
-  u := lower(btrim(coalesce(p_username,'')));
-  if u <> '' then
-    if u !~ '^[a-z0-9][a-z0-9._-]{1,30}$' then return json_build_object('error','اسم الدخول حروف إنجليزي صغيرة وأرقام بس'); end if;
-    select id into cur from mq_people where username = u and id <> p_id limit 1;
-    if cur is not null then return json_build_object('error','اسم الدخول ده مستخدم بالفعل'); end if;
-    newmail := u || '@maqraa.local';
-    update auth.users set email = newmail, email_confirmed_at = coalesce(email_confirmed_at, now()) where id = p_id;
-    update auth.identities set provider_id = newmail,
-      identity_data = jsonb_set(coalesce(identity_data,'{}'::jsonb),'{email}',to_jsonb(newmail))
-      where user_id = p_id and provider = 'email';
-    update mq_people set username = u, email = newmail where id = p_id;
+  update mq_people set status='active', must_change=false where id = p_id and role <> 'owner';
+  if p_group is not null then
+    update mq_groups set teacher_id = null where teacher_id = p_id and id <> p_group;
+    update mq_groups set teacher_id = p_id where id = p_group;
   end if;
-  if coalesce(btrim(p_full_name),'') <> '' then update mq_people set full_name = btrim(p_full_name) where id = p_id; end if;
+  return json_build_object('ok', true);
+end $$;
+revoke all on function mq_approve_teacher(uuid,uuid) from public;
+grant execute on function mq_approve_teacher(uuid,uuid) to authenticated;
+
+-- رفض طلب معلم
+create or replace function mq_reject_teacher(p_id uuid)
+returns json language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not mq_is_owner() then return json_build_object('error','not_owner'); end if;
+  if exists (select 1 from mq_people where id = p_id and role = 'owner') then
+    return json_build_object('error','مش ممكن');
+  end if;
+  update mq_groups set teacher_id = null where teacher_id = p_id;
+  delete from mq_people where id = p_id;
+  delete from auth.users where id = p_id;
+  return json_build_object('ok', true);
+end $$;
+revoke all on function mq_reject_teacher(uuid) from public;
+grant execute on function mq_reject_teacher(uuid) to authenticated;
+
+-- تعديل بيانات المعلم من لوحة المالك (الاسم والمجموعة)
+create or replace function mq_update_teacher(p_id uuid, p_full_name text, p_group uuid, p_clear_group boolean default false)
+returns json language plpgsql security definer set search_path = public as $$
+begin
+  if not mq_is_owner() then return json_build_object('error','not_owner'); end if;
+  if coalesce(btrim(p_full_name),'') <> '' then
+    update mq_people set full_name = btrim(p_full_name) where id = p_id;
+  end if;
   if coalesce(p_clear_group,false) then
     update mq_groups set teacher_id = null where teacher_id = p_id;
   elsif p_group is not null then
     update mq_groups set teacher_id = null where teacher_id = p_id and id <> p_group;
     update mq_groups set teacher_id = p_id where id = p_group;
   end if;
-  return json_build_object('ok',true);
+  return json_build_object('ok', true);
 end $$;
-revoke all on function mq_update_teacher(uuid,text,text,uuid,boolean) from public;
-grant execute on function mq_update_teacher(uuid,text,text,uuid,boolean) to authenticated;
+revoke all on function mq_update_teacher(uuid,text,uuid,boolean) from public;
+grant execute on function mq_update_teacher(uuid,text,uuid,boolean) to authenticated;
