@@ -577,6 +577,7 @@ if('serviceWorker' in navigator){
   var sync='تقدمك محفوظ على هذا الجهاز، ومتزامن مع حسابك على كل أجهزتك.';
   function ui(){
     var f=el('accForm'),w=el('accWho'),n=el('accNote');
+    var sbx=el('signupBox'); if(sbx) sbx.hidden=true;
     if(user){ f.style.display='none'; w.style.display='flex'; n.textContent='أنت مسجّل بحسابك، وتقدمك بيتزامن تلقائيًا.'; var gb=el('guestBar'); if(gb) gb.hidden=true;
       el('accMail').textContent=user.email||''; if(note) note.textContent=sync; }
     else { f.style.display='flex'; w.style.display='none'; n.textContent='سجّل بحسابك ليتزامن تقدمك بين أجهزتك.';
