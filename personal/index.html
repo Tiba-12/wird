@@ -619,7 +619,8 @@ if('serviceWorker' in navigator){
     var num=document.createElement('input'); num.type='number'; num.min='1'; num.max=String(maxFor(p.unit)); num.value=p.n; num.setAttribute('aria-label','المقدار اليومي'); num.style.width='5.5rem';
     sel.onchange=function(){var u=sel.value;S.plan={unit:u,n:u==='surah'?18:u==='juz'?1:u==='hizb'?1:u==='quarter'?2:u==='rub'?2:4};save();draw();render();tag()};
     num.onchange=function(){S.plan={unit:p.unit,n:Math.max(1,Math.min(maxFor(p.unit),+num.value||1))};save();draw();render();tag()};
-    var pre=document.createElement('div'); pre.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px';
+    var oldPre=document.getElementById('planPre'); if(oldPre&&oldPre.parentNode) oldPre.parentNode.removeChild(oldPre);
+    var pre=document.createElement('div'); pre.id='planPre'; pre.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px';
     [['ربعين',2],['حزب',4],['نصف جزء',4],['جزء',8]].forEach(function(o){
       var b2=document.createElement('button'); b2.type='button'; b2.textContent=o[0]+' ≈ '+N(Math.round(o[1]*604/240))+' صفحة';
       var on=(p.unit==='quarter'&&(+p.n===o[1]));
