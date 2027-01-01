@@ -234,16 +234,27 @@ button.linkish{background:none;border:0;padding:0;min-height:0;color:var(--green
 .chart .c .t{position:absolute;inset-inline:0;height:0;border-top:1.5px dashed rgba(196,161,90,.95);pointer-events:none}
 .chart .c .l{position:absolute;bottom:-19px;font-size:10px;color:var(--ink-2);font-style:normal;font-weight:400;line-height:1}
 
+/* ---------- كارت الورد (الصفحة الرئيسية الهادية) ---------- */
+.wirdcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg,18px);padding:22px 18px;text-align:center}
+.wirdcard .big{font-size:30px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums;margin:8px 0 4px}
+.wirdcard .surahs{color:var(--ink-2);font-size:14px;line-height:1.9}
+.wirdcard .bar{height:8px;border-radius:99px;background:rgba(30,42,37,.08);overflow:hidden;margin:16px 0 8px}
+.wirdcard .bar i{display:block;height:100%;background:var(--green-700)}
+.wirdcard .facts{color:var(--ink-2);font-size:13px;line-height:2}
+.wirdcard button.main{width:100%;min-height:54px;font-size:17px;font-weight:700;margin-top:16px;border-radius:var(--r-pill)}
+.pagesline{color:var(--ink-2);font-size:13px;line-height:2;margin:10px 0 0;font-variant-numeric:tabular-nums}
+.quiet{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:18px 0 4px;font-size:13px}
+.quiet a{color:var(--ink-2);text-decoration:underline}
 </style></head><body><main>
 <div data-tab="home" class="hero"><div class="hero-bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><h1>وِرْد</h1><div class="hero-tag" id="tag">«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — ربعان كل يوم، ويتم المصحف في ١٢٠ يومًا</div><div class="orn" aria-hidden="true">◆ ◆ ◆</div></div>
-<section class="today" data-tab="home" style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
+<section class="today" id="zekrCard" data-tab="home" hidden style="text-align:center" aria-live="polite"><div class="mut" id="zk"></div><div id="zt" style="font-family:'Amiri Quran','Amiri',serif;font-size:22px;line-height:2.3"></div><div class="mut" id="zs"></div><button id="zn">تذكرة أخرى</button></section>
 <section class="today" id="today" data-tab="home"></section>
-<section class="today" id="carry" data-tab="home">
+<section class="today" id="carry" data-tab="home" hidden>
 <h2 style="margin:0 0 4px">الورد الفائت</h2>
 <div id="carryBody"></div>
 </section>
-<p id="cheer" data-tab="home" style="text-align:center;color:var(--teal);font-weight:700"></p>
-<section class="today" id="mapCard" data-tab="home">
+<p id="cheer" data-tab="home" hidden style="text-align:center;color:var(--teal);font-weight:700"></p>
+<section class="today" id="mapCard" data-tab="home" hidden>
 <h2 style="margin:0 0 8px">مراجعة ما سبق</h2><div id="rev" class="row"></div>
 <h2 style="margin:24px 0 8px">خريطة المصحف</h2><div class="mut">كل صف جزء، وكل مربع صفحة. اضغط المربع لقراءته.</div><div id="map" style="margin-top:12px"></div>
 <h2 style="margin:24px 0 8px">فتح سورة</h2><select id="sel" aria-label="اختر سورة"></select>
@@ -265,7 +276,7 @@ button.linkish{background:none;border:0;padding:0;min-height:0;color:var(--green
 <div id="logList"></div>
 </section>
 
-<section class="today" id="remind" data-tab="home">
+<section class="today" id="remind" data-tab="home" hidden>
 <h2 style="margin:0 0 4px">التذكير اليومي</h2>
 <div class="mut" style="margin-bottom:10px">اختار وقت يناسبك، ونفكّرك بوردك لو لسه ما سجلتوش.</div>
 <div id="remBanner" class="today" hidden style="margin:0 0 10px;border-top-color:var(--gold)"></div>
@@ -275,7 +286,7 @@ button.linkish{background:none;border:0;padding:0;min-height:0;color:var(--green
 <div class="mut" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">أو ضيف تذكير يومي في تقويم جوجل: <a class="btn" id="cal" target="_blank" rel="noopener" style="min-height:38px;padding:0 12px;margin-inline-start:6px">أضف للتقويم</a></div>
 </section>
 <p class="mut">تقدمك محفوظ على هذا الجهاز وهذا المتصفح فقط.</p>
-<section class="today" id="ayah" data-tab="home" style="text-align:center"></section>
+<section class="today" id="ayah" data-tab="home" hidden style="text-align:center"></section>
 <section class="today" id="teach" data-tab="acc" hidden>
 <h2 style="margin:0 0 8px">طلابي</h2>
 <div class="row"><input id="tEmail" dir="ltr" placeholder="إيميل الطالب"><button type="button" id="tAdd">أضف طالب</button></div>
@@ -294,7 +305,7 @@ button.linkish{background:none;border:0;padding:0;min-height:0;color:var(--green
 <div class="mut" id="admMsg"></div>
 <div id="admList"></div>
 </section>
-<section class="today" id="planCard" data-tab="home">
+<section class="today" id="planCard" data-tab="acc">
 <h2 style="margin:0 0 6px">خطة الحفظ اليومية</h2>
 <div class="mut" style="margin-bottom:10px">اختار كمية وردك في اليوم، والتطبيق يمشي عليها ويحسب لك أيام الختم.</div>
 <div class="row" id="planRow" style="justify-content:center"></div>
@@ -434,25 +445,46 @@ function render(){
  const done=currentDone(),old2=olderCount(),T=$('today');
  const todayLine=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
  const left=remIn([a,b]);
- T.innerHTML='<div class="mut" style="margin-bottom:4px">'+todayLine+'</div>'
-  +'<h2 style="margin:0">ما وردي اليوم؟</h2>'
-  +'<div style="font-size:var(--fs-lg);font-weight:600;margin:6px 0 2px">'+(S.dir==='back'?'صفحة '+N(b)+(b>a?' إلى '+N(a):''):'صفحة '+N(a)+(b>a?' إلى '+N(b):''))+'</div>'
-  +'<div class="mut">متبقي '+N(left)+' من '+N(b-a+1)+' صفحة · حفظت '+N(done)+' من ٦٠٤ صفحة · أيام متتالية: '+N(k)+(old2?' · وعندك '+N(old2)+' صفحة قديمة مسجّلة مش من الورد الحالي':'')+'</div>'
-  +'<div class="mut" style="margin-top:6px;font-size:var(--fs-xs)">مرجع متابعتك صفحة «ربعين» على Instinct — <a href="https://files.instinct.com/7zhlrmtjyyiw" target="_blank" rel="noopener">افتحها</a></div>';
- const acts=document.createElement('div'); acts.className='row'; acts.style.margin='12px 0 4px';
- acts.append(btn('أتممت الورد','on',()=>markRange(a,b,1)));
- if(left<b-a+1) acts.append(btn('تراجع عن تسجيل اليوم','',()=>markRange(a,b,0)));
- T.append(acts);
- const seq=[];if(S.dir==='back'){for(let p=b;p>=a;p--)seq.push(p)}else{for(let p=a;p<=b;p++)seq.push(p)}
- for(const p of seq){
-   const jz=pageJuz(p),hz=pageHizb(p),sn=D.S[A[pgIdx(p-1)][0]][0];
-   const e=document.createElement('div');e.className='rub';
-   e.innerHTML='<b>صفحة '+N(p)+' · الجزء '+N(jz)+' · الحزب '+N(hz)+'</b><span class="mut">'+sn+' — '+(S.m[p]?'✓ تم '+S.m[p]:(partOf(p)?'جزئي '+Math.round(partOf(p)*100)+'%':'لم تُسجَّل بعد'))+'</span>';
-   const w=document.createElement('div');w.className='row';
-   const b1=btn(S.m[p]?'إلغاء التسجيل':'تم','',()=>markPage(p,S.m[p]?0:1)); if(S.m[p])b1.className='on';
-   w.append(btn('اقرأ','',()=>show(p-1)),b1,btn('جزئي',partOf(p)?'on':'',()=>markPage(p,S.m[p]?0:0.5)));
-   e.append(w);T.append(e);
- }
+ const hi=Math.max(a,b), lo=Math.min(a,b), pct=Math.round(done/604*100);
+ const seqS=[]; seq.forEach(p=>{const sn=D.S[A[pgIdx(p-1)][0]][0]; if(seqS.indexOf(sn)<0)seqS.push(sn);});
+ const fJ=pageJuz(hi), fH=pageHizb(hi);
+ T.innerHTML='<div class="wirdcard">'
+  +'<div class="mut" style="font-size:13px">'+todayLine+'</div>'
+  +'<div style="font-size:13px;color:var(--ink-2);margin-top:6px">وردك النهاردة</div>'
+  +'<div class="big">صفحة '+N(hi)+(hi>lo?' ← '+N(lo):'')+'</div>'
+  +'<div class="surahs">'+seqS.join(' · ')+'</div>'
+  +'<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="604" aria-valuenow="'+done+'"><i style="width:'+pct+'%"></i></div>'
+  +'<div class="facts">متبقي '+N(left)+' من '+N(b-a+1)+' صفحة · حفظت '+N(done)+' من ٦٠٤'
+  +(old2?' · و'+N(old2)+' صفحة قديمة في سجلك':'')+'</div>'
+  +'<div class="facts">موضعك في المصحف: الجزء '+N(fJ)+' · الحزب '+N(fH)+'</div>'
+  +'<button type="button" class="on main" id="wDone">أتممت وردي</button>'
+  +(left<b-a+1?'<div style="margin-top:10px"><button type="button" id="wUndo" style="background:none;border:0;color:var(--ink-2);text-decoration:underline;min-height:0;padding:0">تراجع عن تسجيل اليوم</button></div>':'')
+  +'<div class="pagesline">'+seq.map(p=>N(p)).join(' · ')+'</div>'
+  +'<div class="mut" style="margin-top:10px;font-size:12px">مرجع متابعتك صفحة «ربعين» على Instinct — <a href="https://files.instinct.com/7zhlrmtjyyiw" target="_blank" rel="noopener">افتحها</a></div>'
+  +'</div>'
+  +'<div id="pgMore" hidden style="margin-top:14px"></div>'
+  +'<div class="quiet"><a href="#" id="pgToggle">صفحة صفحة</a><a href="#" data-open="mapCard">خريطة المصحف</a><a href="#" data-open="remind">التذكير</a><a href="#" data-open="planCard">الخطة</a></div>';
+ T.querySelector('#wDone').onclick=()=>markRange(a,b,1);
+ if(left<b-a+1) T.querySelector('#wUndo').onclick=()=>markRange(a,b,0);
+ T.querySelectorAll('[data-open]').forEach(x=>x.onclick=function(ev){ev.preventDefault();var e2=$(x.getAttribute('data-open'));if(e2){e2.hidden=false;try{e2.scrollIntoView({behavior:'smooth',block:'center'})}catch(_){}}});
+ T.querySelector('#pgToggle').onclick=function(ev){
+   ev.preventDefault(); var box=T.querySelector('#pgMore');
+   if(!box.hidden){ box.hidden=true; box.innerHTML=''; return; }
+   box.hidden=false;
+   box.innerHTML=seq.map(function(p){
+     var jz=pageJuz(p),hz=pageHizb(p),sn=D.S[A[pgIdx(p-1)][0]][0];
+     return '<div class="rub" data-p="'+p+'"><b>صفحة '+N(p)+' · الجزء '+N(jz)+' · الحزب '+N(hz)+'</b>'
+      +'<span class="mut">'+sn+' — '+(S.m[p]?'✓ تم '+(S.m[p]||''):(partOf(p)?'جزئي '+Math.round(partOf(p)*100)+'%':'لم تُسجَّل بعد'))+'</span>'
+      +'<div class="row"><button type="button" data-mark="1">'+(S.m[p]?'إلغاء التسجيل':'تم')+'</button>'
+      +'<button type="button" data-mark="05">جزئي</button><button type="button" data-read="1">اقرأ</button></div></div>';
+   }).join('');
+   box.querySelectorAll('[data-p]').forEach(function(row){
+     var p=+row.getAttribute('data-p');
+     row.querySelector('[data-mark="1"]').onclick=function(){ markPage(p, S.m[p]?0:1); };
+     row.querySelector('[data-mark="05"]').onclick=function(){ markPage(p,0.5); };
+     row.querySelector('[data-read]').onclick=function(){ show(p-1); };
+   });
+ };
  const R=$('rev'),all=Object.keys(S.m).map(Number).sort((x,y)=>(S.v[x]||'').localeCompare(S.v[y]||'')||y-x).slice(0,4);
  R.innerHTML=all.length?'':'<span class="mut">بعد تسجيل أول صفحة تظهر هنا الصفحات الأقدم مراجعةً.</span>';
  all.forEach(p=>R.append(btn((S.v[p]===key()?'✓ ':'')+'صفحة '+N(p),S.v[p]===key()?'on':'',()=>{S.v[p]=key();tick();save();render();show(p-1)})));
