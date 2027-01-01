@@ -140,3 +140,33 @@ end $$;
 drop trigger if exists mq_on_auth_user on auth.users;
 create trigger mq_on_auth_user after insert on auth.users
   for each row execute function mq_handle_new_user();
+
+-- تعديل بيانات المعلم من لوحة المالك (الاسم، اسم الدخول، المجموعة)
+create or replace function mq_update_teacher(p_id uuid, p_full_name text, p_username text, p_group uuid, p_clear_group boolean default false)
+returns json language plpgsql security definer set search_path = public, auth as $$
+declare u text; cur uuid; newmail text;
+begin
+  if not mq_is_owner() then return json_build_object('error','not_owner'); end if;
+  u := lower(btrim(coalesce(p_username,'')));
+  if u <> '' then
+    if u !~ '^[a-z0-9][a-z0-9._-]{1,30}$' then return json_build_object('error','اسم الدخول حروف إنجليزي صغيرة وأرقام بس'); end if;
+    select id into cur from mq_people where username = u and id <> p_id limit 1;
+    if cur is not null then return json_build_object('error','اسم الدخول ده مستخدم بالفعل'); end if;
+    newmail := u || '@maqraa.local';
+    update auth.users set email = newmail, email_confirmed_at = coalesce(email_confirmed_at, now()) where id = p_id;
+    update auth.identities set provider_id = newmail,
+      identity_data = jsonb_set(coalesce(identity_data,'{}'::jsonb),'{email}',to_jsonb(newmail))
+      where user_id = p_id and provider = 'email';
+    update mq_people set username = u, email = newmail where id = p_id;
+  end if;
+  if coalesce(btrim(p_full_name),'') <> '' then update mq_people set full_name = btrim(p_full_name) where id = p_id; end if;
+  if coalesce(p_clear_group,false) then
+    update mq_groups set teacher_id = null where teacher_id = p_id;
+  elsif p_group is not null then
+    update mq_groups set teacher_id = null where teacher_id = p_id and id <> p_group;
+    update mq_groups set teacher_id = p_id where id = p_group;
+  end if;
+  return json_build_object('ok',true);
+end $$;
+revoke all on function mq_update_teacher(uuid,text,text,uuid,boolean) from public;
+grant execute on function mq_update_teacher(uuid,text,text,uuid,boolean) to authenticated;

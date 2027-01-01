@@ -79,7 +79,17 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
   <div class="mut" id="who" style="margin-top:6px"></div>
   <div class="row" style="margin-top:12px">
     <button type="button" id="logout">خروج</button>
+    <button type="button" id="pwBtn">كلمة السر</button>
     <button type="button" id="homeBtn" class="hide">رجوع</button>
+  </div>
+</div>
+<div id="pwBox" class="card hide" style="margin:10px 0">
+  <div class="row" style="justify-content:space-between"><b>تغيير كلمة السر</b><button type="button" id="pwClose">إغلاق</button></div>
+  <div style="display:grid;gap:8px;margin-top:8px">
+    <input id="pwOld" type="password" dir="ltr" placeholder="كلمة السر الحالية" autocomplete="current-password">
+    <input id="pwNew1" type="password" dir="ltr" placeholder="كلمة السر الجديدة" autocomplete="new-password">
+    <input id="pwNew2" type="password" dir="ltr" placeholder="كرر كلمة السر الجديدة" autocomplete="new-password">
+    <div class="row"><button type="button" id="pwSave" class="on">حفظ</button><span class="mut" id="pwMsg"></span></div>
   </div>
 </div>
 <div id="banner" class="banner hide"></div>
@@ -115,10 +125,20 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
   <h2>المعلمون</h2>
   <div id="ownTeachers"></div>
   <h2>الطلاب</h2>
+  <div class="card">
+    <h3 style="margin-bottom:10px">تسجيل طالب جديد</h3>
+    <div class="grid2">
+      <div><label class="f">اسم الطالب</label><input id="nsName" placeholder="مثال: محمد أحمد"></div>
+      <div><label class="f">المجموعة</label><select id="nsGroup"></select></div>
+    </div>
+    <div style="margin-top:8px"><label class="f">الحفظ الحالي (اختياري)</label><input id="nsHifz" placeholder="مثال: النبأ ٥"></div>
+    <div class="row" style="margin-top:10px"><button type="button" id="nsAdd" class="on">إضافة الطالب</button><span class="mut" id="nsMsg"></span></div>
+  </div>
   <div class="card"><input id="stSearch" placeholder="ابحث باسم الطالب" style="width:100%"><div class="mut" id="stCount" style="margin-top:6px"></div></div>
   <div id="ownStudents"></div>
   <h2>المجموعات</h2>
   <div id="ownGroups"></div>
+  <div id="ownSession" style="margin-top:12px"></div>
 </section>
 
 <!-- ===== ملف طالب ===== -->
@@ -245,6 +265,25 @@ $('cpForm').addEventListener('submit',async e=>{
 });
 $('logout').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
 $('homeBtn').onclick=()=>{ render(); };
+$('pwBtn').onclick=()=>{ $('pwBox').classList.toggle('hide'); };
+$('pwClose').onclick=()=>{ $('pwBox').classList.add('hide'); $('pwMsg').textContent=''; };
+$('pwSave').onclick=async()=>{
+  const m=$('pwMsg'), o=$('pwOld').value, a=$('pwNew1').value, b=$('pwNew2').value;
+  if(!o||!a||!b){ m.textContent='اكتب كلمة السر الحالية والجديدة مرتين.'; return; }
+  if(a.length<6){ m.textContent='الجديدة 6 حروف على الأقل.'; return; }
+  if(a!==b){ m.textContent='الجديدتين مش زي بعض.'; return; }
+  m.textContent='جارٍ الحفظ…';
+  const u=await sb.auth.getUser();
+  const email=(u.data&&u.data.user&&u.data.user.email)||(ME&&ME.email);
+  if(!email){ m.textContent='تعذّر: مفيش جلسة.'; return; }
+  const re=await sb.auth.signInWithPassword({email:email,password:o});
+  if(re.error){ m.textContent='كلمة السر الحالية مش مظبوطة.'; return; }
+  const r=await sb.auth.updateUser({password:a});
+  if(r.error){ m.textContent='تعذّر: '+r.error.message; return; }
+  await sb.from('mq_people').update({must_change:false}).eq('id',ME.id);
+  $('pwOld').value=''; $('pwNew1').value=''; $('pwNew2').value='';
+  m.textContent='تم ✓ كلمة السر اتغيرت.';
+};
 
 async function afterLogin(){
   const {data:{user}}=await sb.auth.getUser();
@@ -443,13 +482,16 @@ async function renderOwner(){
   if($('stSearch')) $('stSearch').oninput=()=>drawStudentsOwner();
   const tg=$('tGroup');
   if(tg){ tg.innerHTML='<option value="">بدون مجموعة</option>'+GROUPS.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join(''); }
+  const ng=$('nsGroup');
+  if(ng){ ng.innerHTML=GROUPS.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join(''); }
   $('ownGroups').innerHTML=GROUPS.length?GROUPS.map(g=>{
     const n=byGroup[g.id]||0, last=lastBy[g.teacher_id];
     const done=recByTeacher[g.teacher_id]||0, missing=Math.max(0,n-done);
     return '<div class="st"><div class="who"><b>'+esc(g.name)+'</b><div class="mut">'+esc(tname[g.teacher_id]||'بدون معلم')+' · '+N(n)+' طالب</div></div>'
       +'<div class="row"><span class="pill">'+(wirdBy[g.id]?'ورد: '+N(Math.round(wirdBy[g.id]))+' صفحة':'ورد: مفيش تسجيل')+'</span>'+(missing?'<span class="pill no">ناقص '+N(missing)+' في جلسة '+new Date(day).toLocaleDateString('ar-EG')+'</span>':'<span class="pill ok">مسجّل في جلسة '+new Date(day).toLocaleDateString('ar-EG')+'</span>')
-      +'<span class="pill">'+(last?'آخر تسجيل '+new Date(last).toLocaleDateString('ar-EG'):'مفيش تسجيل')+'</span><button type="button" data-g="'+g.id+'">الطلاب</button></div></div>';
+      +'<span class="pill">'+(last?'آخر تسجيل '+new Date(last).toLocaleDateString('ar-EG'):'مفيش تسجيل')+'</span><button type="button" data-sess="'+g.id+'">جلسة</button><button type="button" data-g="'+g.id+'">الطلاب</button></div></div>';
   }).join(''):'<div class="card mut">مفيش مجموعات لسه.</div>';
+  $('ownGroups').querySelectorAll('[data-sess]').forEach(b=>b.onclick=()=>ownerSession(b.dataset.sess));
   $('ownGroups').querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{
     const s2=await sb.from('mq_students').select('id,full_name,juz,surah,ayah,page,parts,surah_text').eq('group_id',b.dataset.g).order('full_name');
     const list=s2.data||[];
@@ -478,6 +520,7 @@ async function syncSheet(){
   }
 }
 document.addEventListener('click',async e=>{
+  if(e.target&&e.target.id==='nsAdd') addStudent();
   if(e.target&&e.target.id==='tCreate'){
     const name=($('tName').value||'').trim(), user=($('tUser').value||'').trim(), pass=($('tPass').value||'').trim(), grp=$('tGroup').value;
     const m=$('tMsg');
@@ -527,11 +570,31 @@ async function loadTeachers(){
   const g=await sb.from('mq_groups').select('id,name,teacher_id');
   const gs=g.data||[];
   box.innerHTML=rows.map(t=>{
-    const grp=gs.filter(x=>x.teacher_id===t.id).map(x=>x.name).join('، ')||'بدون مجموعة';
-    return '<div class="st"><div class="who"><b>'+esc(t.full_name)+'</b><div class="mut" dir="ltr">'+esc(t.username||t.email||'')+'</div>'
-      +'<div class="mut">'+esc(grp)+(t.must_change?' · لسه ما غيّرش كلمة المرور':'')+'</div></div>'
-      +'<button type="button" data-reset="'+t.id+'">كلمة مرور جديدة</button></div>';
+    const gid=(gs.find(x=>x.teacher_id===t.id)||{}).id||'';
+    return '<div class="card" data-t="'+t.id+'" style="padding:10px 12px">'
+      +'<input data-tf="full_name" value="'+esc(t.full_name||'')+'" style="width:100%;margin-bottom:6px">'
+      +'<div class="row" style="gap:6px">'
+      +'<input data-tf="username" dir="ltr" value="'+esc(t.username||'')+'" style="flex:1;min-width:110px" autocapitalize="none">'
+      +'<select data-tf="group_id" style="flex:1;min-width:120px"><option value="">بدون مجموعة</option>'+gs.map(x=>'<option value="'+x.id+'"'+(x.id===gid?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'
+      +'</div>'
+      +'<div class="row" style="margin-top:6px"><button type="button" data-tsave>حفظ</button><button type="button" data-reset="'+t.id+'">كلمة مرور جديدة</button><span class="mut" data-tmsg>'+(t.must_change?'لسه ما غيّرش كلمة المرور':'')+'</span></div></div>';
   }).join('');
+  box.querySelectorAll('[data-t]').forEach(card=>{
+    const id=card.dataset.t;
+    card.querySelector('[data-tsave]').onclick=async()=>{
+      const m=card.querySelector('[data-tmsg]');
+      const name=(card.querySelector('[data-tf="full_name"]').value||'').trim();
+      const user=(card.querySelector('[data-tf="username"]').value||'').trim();
+      const gid=card.querySelector('[data-tf="group_id"]').value;
+      if(!name){ m.textContent='الاسم ما ينفعش يكون فاضي.'; return; }
+      m.textContent='جارٍ الحفظ…';
+      const r=await sb.rpc('mq_update_teacher',{p_id:id,p_full_name:name,p_username:user,p_group:gid||null,p_clear_group:!gid});
+      const d=r.data||{};
+      if(r.error||d.error){ m.textContent='تعذّر: '+(d.error||setupMsg(r.error)); return; }
+      m.textContent='تم الحفظ ✓';
+      renderOwner();
+    };
+  });
   box.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{
     const np=genPass();
     b.disabled=true;
@@ -594,6 +657,113 @@ function drawStudentsOwner(){
   });
 }
 
+/* ---------- تسجيل طالب جديد ---------- */
+function fillNewStudentGroups(){
+  const ng=$('nsGroup'); if(!ng) return;
+  ng.innerHTML=GROUPS.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join('');
+}
+async function addStudent(){
+  const m=$('nsMsg');
+  const name=($('nsName').value||'').trim();
+  const gid=($('nsGroup')||{}).value||'';
+  const hifz=($('nsHifz').value||'').trim();
+  if(!name){ m.textContent='اكتب اسم الطالب.'; return; }
+  if(!gid){ m.textContent='اختار المجموعة.'; return; }
+  m.textContent='جارٍ الحفظ…';
+  const row={full_name:name,group_id:gid,active:true};
+  if(hifz) row.surah_text=hifz;
+  const r=await sb.from('mq_students').insert(row).select('id,full_name,group_id,active').maybeSingle();
+  if(r.error){ m.textContent='تعذّر: '+setupMsg(r.error); return; }
+  const g=GROUPS.find(x=>x.id===gid)||{};
+  m.textContent='تم ✓ '+name+' اتسجل في '+((g.name)||'المجموعة')+' — هيظهر في الجلسة الجاية.';
+  $('nsName').value=''; $('nsHifz').value='';
+  await loadStudentsOwner(); renderOwner();
+}
+
+/* ---------- محرر الجلسات والسجلات (للمالك) ---------- */
+const ATT_OPTIONS=[['present','حضر'],['absent','غاب'],['excused','بعذر'],['','لم يُسجل']];
+function recFields(r){
+  const opt=(v,t)=>'<option value="'+v+'"'+((r.attendance||'')===v?' selected':'')+'>'+t+'</option>';
+  return '<div class="grid2" style="gap:8px;margin-top:6px">'
+   +'<div><label class="f">التاريخ</label><input type="date" data-rf="session_date" value="'+esc(r.session_date||ymd(sessionDay()))+'"></div>'
+   +'<div><label class="f">الحضور</label><select data-rf="attendance">'+ATT_OPTIONS.map(([v,t])=>opt(v,t)).join('')+'</select></div>'
+   +'<div><label class="f">الحفظ /٦</label><input type="number" step="0.5" min="0" max="6" data-rf="hifz_score" value="'+(r.hifz_score??'')+'"></div>'
+   +'<div><label class="f">الحضور /٢</label><input type="number" step="0.5" min="0" max="2" data-rf="att_score" value="'+(r.att_score??'')+'"></div>'
+   +'<div><label class="f">السلوك /٢</label><input type="number" step="0.5" min="0" max="2" data-rf="behavior_score" value="'+(r.behavior_score??'')+'"></div>'
+   +'<div><label class="f">ورد (صفحات)</label><input type="number" step="0.5" min="0" data-rf="wird_pages" value="'+(r.wird_pages??'')+'"></div>'
+   +'</div>'
+   +'<label class="f" style="margin-top:8px">الحفظ الحالي (السورة وآخر آية)</label><input type="text" data-rf="memorized" value="'+esc(r.memorized||'')+'">'
+   +'<label class="f" style="margin-top:8px">ملاحظات</label><textarea data-rf="notes">'+esc(r.notes||'')+'</textarea>';
+}
+function readRec(host){
+  const val=f=>{const e=host.querySelector('[data-rf="'+f+'"]'); if(!e) return null; const v=String(e.value||'').trim(); if(v==='') return null; return e.type==='number'?+v:v;};
+  const att=(host.querySelector('[data-rf="attendance"]')||{}).value||'';
+  const row={session_date:val('session_date'),attendance:att||null,
+    hifz_score:val('hifz_score'),att_score:val('att_score'),behavior_score:val('behavior_score'),
+    wird_pages:val('wird_pages'),memorized:val('memorized'),notes:val('notes')};
+  if(att&&row.att_score==null) row.att_score=(att==='present'?2:att==='excused'?1:0);
+  return row;
+}
+let OS={gid:null,day:null,recs:{}};
+async function ownerSession(gid,day){
+  const box=$('ownSession'); if(!box) return;
+  OS.gid=gid; OS.day=day||ymd(sessionDay());
+  const g=GROUPS.find(x=>x.id===gid)||{};
+  const s=await sb.from('mq_students').select('id,full_name,parts,surah_text,surah,ayah,page').eq('group_id',gid).eq('active',true).order('full_name');
+  const list=s.data||[];
+  OS.recs={};
+  if(list.length){
+    const r=await sb.from('mq_records').select('*').eq('session_date',OS.day).in('student_id',list.map(x=>x.id));
+    (r.data||[]).forEach(x=>OS.recs[x.student_id]=x);
+  }
+  box.innerHTML='<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>جلسة '+esc(g.name||'')+'</b><button type="button" id="osClose">إغلاق</button></div>'
+    +'<div class="row" style="margin-top:8px"><label class="f" style="margin:0">تاريخ الجلسة</label><input type="date" id="osDay" value="'+OS.day+'" style="flex:1"></div>'
+    +'<div class="mut" style="margin-top:6px">'+N(list.length)+' طالب · حدد الحضور والدرجات، وبعدين اضغط حفظ.</div></div>'
+    +(list.length?list.map(st=>{
+      const r=OS.recs[st.id]||{};
+      const at=r.attendance||'';
+      return '<div class="card" data-osid="'+st.id+'" data-att="'+at+'" style="padding:10px 12px">'
+        +'<div class="row" style="justify-content:space-between"><b>'+esc(st.full_name)+'</b><span class="mut" style="font-size:12px">'+posText(st)+'</span></div>'
+        +'<div class="row" style="margin:8px 0">'+[['present','جه'],['absent','غاب'],['excused','بعذر']].map(([v,t])=>'<button type="button" data-oatt="'+v+'" class="'+(at===v?'on':'')+'">'+t+'</button>').join('')+'<span class="pill'+(at?' ok':'')+'">'+(at?'تم':'لم يُسجل')+'</span></div>'
+        +'<div class="more'+(at?'':' hide')+'">'+recFields({...r,session_date:OS.day})+'</div></div>';
+    }).join(''):'<div class="card mut">مفيش طلاب في المجموعة دي.</div>')
+    +(list.length?'<div class="row" style="margin-top:10px"><button type="button" id="osSave" class="on">حفظ الجلسة</button><span class="mut" id="osMsg"></span></div>':'');
+  const close=$('osClose'); if(close) close.onclick=()=>{ box.innerHTML=''; };
+  const d=$('osDay'); if(d) d.onchange=()=>ownerSession(gid,d.value);
+  box.querySelectorAll('[data-oatt]').forEach(b=>b.onclick=()=>{
+    const c=b.closest('[data-osid]');
+    c.querySelectorAll('[data-oatt]').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); c.dataset.att=b.dataset.oatt;
+    const pill=c.querySelector('.pill'); if(pill){ pill.textContent='تم'; pill.className='pill ok'; }
+    const more=c.querySelector('.more'); if(more) more.classList.remove('hide');
+    const as=c.querySelector('[data-rf="att_score"]');
+    if(as&&as.value==='') as.value=(b.dataset.oatt==='present'?2:b.dataset.oatt==='excused'?1:0);
+  });
+  const sv=$('osSave');
+  if(sv) sv.onclick=async()=>{
+    const m=$('osMsg'); m.textContent='جارٍ الحفظ…';
+    const gteacher=(GROUPS.find(x=>x.id===gid)||{}).teacher_id||ME.id;
+    const rows=[];
+    box.querySelectorAll('[data-osid]').forEach(c=>{
+      const att=c.dataset.att||'';
+      if(!att) return;
+      const row=readRec(c);
+      const prev=OS.recs[c.dataset.osid];
+      row.student_id=c.dataset.osid;
+      row.session_date=OS.day;
+      row.teacher_id=prev&&prev.teacher_id?prev.teacher_id:gteacher;
+      row.attendance=att;
+      row.updated_at=new Date().toISOString();
+      rows.push(row);
+    });
+    if(!rows.length){ m.textContent='مفيش طالب اتحدد له حضور.'; return; }
+    const r=await sb.from('mq_records').upsert(rows,{onConflict:'student_id,session_date'});
+    if(r.error){ m.textContent='تعذّر: '+setupMsg(r.error); return; }
+    m.textContent='تم حفظ '+N(rows.length)+' سجل.';
+    ownerSession(gid,OS.day);
+  };
+}
+
 /* ---------- ملف الطالب ---------- */
 async function openFile(id){
   view('file');
@@ -647,16 +817,62 @@ async function openFile(id){
   }
   const rc=await sb.from('mq_records').select('*').eq('student_id',id).order('session_date',{ascending:false}).limit(60);
   const rows=rc.data||[];
-  $('fLog').innerHTML=rows.length?rows.map(r=>{
-    const tot=(+r.hifz_score||0)+(+r.att_score||0)+(+r.behavior_score||0);
-    const cls=r.attendance==='present'?'p':r.attendance==='absent'?'a':'e';
-    const t=r.attendance==='present'?'حضر':r.attendance==='absent'?'غاب':'بعذر';
-    return '<div class="rec '+cls+'"><div class="d">'+new Date(r.session_date).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+' · '+t+'</div>'
-      +(tot?'<div class="mut">الدرجات: '+N(tot)+' من ١٠ · حفظ '+N(r.hifz_score||0)+'/٦ · حضور '+N(r.att_score||0)+'/٢ · سلوك '+N(r.behavior_score||0)+'/٢</div>':'')
-      +(r.memorized?'<div>'+esc(r.memorized)+'</div>':'')
-      +(r.wird_pages?'<div class="mut">ورد: '+N(r.wird_pages)+' صفحة</div>':'')
-      +(r.notes?'<div class="mut">'+esc(r.notes)+'</div>':'')+'</div>';
-  }).join(''):'<div class="card mut">مفيش سجلات لسه.</div>';
+  const gteacher=(GROUPS.find(x=>x.id===st.group_id)||{}).teacher_id||ME.id;
+  $('fLog').innerHTML='<div class="card" id="addRec" style="padding:10px 12px"><div class="row" style="justify-content:space-between"><b>إضافة سجل / جلسة ناقصة</b><button type="button" id="addRecBtn">إضافة</button></div><div id="addRecBody" class="hide">'+recFields({session_date:ymd(sessionDay())})+'<div class="row" style="margin-top:8px"><button type="button" id="addRecSave" class="on">حفظ السجل</button><span class="mut" id="addRecMsg"></span></div></div></div>'
+    +(rows.length?rows.map(r=>{
+      const tot=(+r.hifz_score||0)+(+r.att_score||0)+(+r.behavior_score||0);
+      const cls=r.attendance==='present'?'p':r.attendance==='absent'?'a':'e';
+      const t=r.attendance==='present'?'حضر':r.attendance==='absent'?'غاب':r.attendance==='excused'?'بعذر':'لم يُسجل';
+      return '<div class="rec '+cls+'" data-rec="'+r.id+'"><div class="row" style="justify-content:space-between"><div class="d">'+new Date(r.session_date).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+' · '+t+'</div>'
+        +'<div class="row" style="gap:4px"><button type="button" data-recedit>تعديل</button><button type="button" data-recdel style="color:var(--danger)">حذف</button></div></div>'
+        +'<div data-recview>'
+        +(tot?'<div class="mut">الدرجات: '+N(tot)+' من ١٠ · حفظ '+N(r.hifz_score||0)+'/٦ · حضور '+N(r.att_score||0)+'/٢ · سلوك '+N(r.behavior_score||0)+'/٢</div>':'')
+        +(r.memorized?'<div>'+esc(r.memorized)+'</div>':'')
+        +(r.wird_pages?'<div class="mut">ورد: '+N(r.wird_pages)+' صفحة</div>':'')
+        +(r.notes?'<div class="mut">'+esc(r.notes)+'</div>':'')+'</div>'
+        +'<div class="hide" data-receditor></div></div>';
+    }).join(''):'<div class="card mut">مفيش سجلات لسه.</div>');
+  const arBtn=$('addRecBtn');
+  if(arBtn) arBtn.onclick=()=>{ const b=$('addRecBody'); b.classList.toggle('hide'); };
+  const arSave=$('addRecSave');
+  if(arSave) arSave.onclick=async()=>{
+    const m=$('addRecMsg'); const host=$('addRecBody');
+    const row=readRec(host);
+    if(!row.session_date){ m.textContent='اختار التاريخ.'; return; }
+    if(!row.attendance){ m.textContent='اختار الحضور.'; return; }
+    m.textContent='جارٍ الحفظ…';
+    row.student_id=id; row.teacher_id=gteacher; row.updated_at=new Date().toISOString();
+    const r=await sb.from('mq_records').upsert(row,{onConflict:'student_id,session_date'});
+    if(r.error){ m.textContent='تعذّر: '+setupMsg(r.error); return; }
+    m.textContent='تم الحفظ ✓'; openFile(id);
+  };
+  $('fLog').querySelectorAll('[data-rec]').forEach(el=>{
+    const rec=rows.find(x=>String(x.id)===el.dataset.rec); if(!rec) return;
+    el.querySelector('[data-recedit]').onclick=()=>{
+      const ed=el.querySelector('[data-receditor]');
+      if(!ed.classList.contains('hide')){ ed.classList.add('hide'); return; }
+      ed.innerHTML=recFields(rec)+'<div class="row" style="margin-top:8px"><button type="button" data-rsave class="on">حفظ</button><button type="button" data-rcancel>إلغاء</button><span class="mut" data-rmsg></span></div>';
+      ed.classList.remove('hide');
+      ed.querySelector('[data-rcancel]').onclick=()=>{ ed.classList.add('hide'); };
+      ed.querySelector('[data-rsave]').onclick=async()=>{
+        const msg=ed.querySelector('[data-rmsg]');
+        const row=readRec(ed);
+        if(!row.session_date){ msg.textContent='اختار التاريخ.'; return; }
+        if(!row.attendance){ msg.textContent='اختار الحضور.'; return; }
+        msg.textContent='جارٍ الحفظ…';
+        row.updated_at=new Date().toISOString();
+        const r=await sb.from('mq_records').update(row).eq('id',rec.id);
+        if(r.error){ msg.textContent='تعذّر: '+setupMsg(r.error); return; }
+        openFile(id);
+      };
+    };
+    el.querySelector('[data-recdel]').onclick=async()=>{
+      if(!confirm('متأكد تحذف السجل ده؟')) return;
+      const r=await sb.from('mq_records').delete().eq('id',rec.id);
+      if(r.error){ alert('تعذّر: '+setupMsg(r.error)); return; }
+      openFile(id);
+    };
+  });
 }
 function render(){ if(!ME) return; if(ME.role==='owner') renderOwner(); else if(ME.role==='teacher') renderTeacher(); }
 boot();
