@@ -454,7 +454,7 @@ function render(){
  T.innerHTML='<div class="wirdcard">'
   +'<div class="mut" style="font-size:13px">'+todayLine+'</div>'
   +'<div style="font-size:13px;color:var(--ink-2);margin-top:6px">وردك النهاردة</div>'
-  +'<div class="big">صفحة '+N(hi)+(hi>lo?' ← '+N(lo):'')+'</div>'
+  +'<div class="big">'+(S.dir==='back'?('صفحة '+N(hi)+(hi>lo?' ← '+N(lo):'')):('صفحة '+N(lo)+(hi>lo?' إلى '+N(hi):'')))+'</div>'
   +'<div class="surahs">'+seqS.join(' · ')+'</div>'
   +'<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="604" aria-valuenow="'+done+'"><i style="width:'+pct+'%"></i></div>'
   +'<div class="facts">متبقي '+N(left)+' من '+N(b-a+1)+' صفحة · حفظت '+N(done)+' من ٦٠٤'
