@@ -125,6 +125,7 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--ink-2);margin-bottom:2p
   <div id="sessCount" class="banner hide" style="margin-top:10px"></div>
   <div id="sessList"></div>
   <div class="row" style="margin-top:12px"><button type="button" id="saveAll" class="on">حفظ الجلسة</button><span class="mut" id="saveMsg"></span></div>
+  <div id="followUp" style="margin-top:14px"></div>
   <h2>مجموعتي</h2>
   <div id="myStudents"></div>
 </section>
@@ -395,7 +396,7 @@ async function renderTeacher(){
   if(IMP){ $('wirdBox').classList.add('hide'); }
   else { $('wirdBox').classList.remove('hide'); loadWird(); }
   $('sessInfo').textContent=arDate(sessionDay())+' · '+N(STUDENTS.length)+' طالب · المجموعة: '+GROUPS.map(x=>x.name).join('، ');
-  drawSession(); drawMyStudents();
+  drawSession(); drawMyStudents(); drawFollowUp();
 }
 function drawSession(){
   const box=$('sessList'); box.innerHTML='';
@@ -445,6 +446,39 @@ function countLeft(){
   if(b && isSessionToday() && !b.classList.contains('hide')){
     b.textContent=left?'النهاردة يوم جلسة. فاضل '+N(left)+' طالب ما اتسجلوش.':'النهاردة يوم جلسة، وكل الطلاب اتسجلوا. بارك الله فيك.';
   }
+}
+/* ---------- الغياب: سؤال لا عدد ---------- */
+function drawFollowUp(){
+  const box=$('followUp'); if(!box) return;
+  if(!STUDENTS.length){ box.innerHTML=''; return; }
+  const absent=STUDENTS.filter(st=>{const r=REC[st.id];return r&&r.attendance==='absent';});
+  const unset=STUDENTS.filter(st=>!REC[st.id]);
+  if(!absent.length&&!unset.length){ box.innerHTML='<div class="card"><b>الحمد لله</b><div class="mut" style="margin-top:6px">مفيش غياب النهاردة، وكل الطلاب اتسجلوا. بارك الله فيك.</div></div>'; return; }
+  box.innerHTML='<div class="card"><b>الغياب — اسأل عنه</b><div class="mut" style="margin-top:4px">مش مجرد عدد: مين كلّم الطفل؟ إيه عذره؟ أهو بخير؟</div>'
+    +(absent.length?absent.map(st=>{
+        const r=REC[st.id]||{};
+        return '<div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(30,42,37,.08)">'
+          +'<div class="row" style="justify-content:space-between"><b>'+esc(st.full_name)+'</b><span class="pill no">غاب</span></div>'
+          +'<input type="text" data-fu="'+st.id+'" placeholder="مين كلّمه؟ وإيه عذره؟" value="'+esc(r.follow_up||r.notes||'')+'" style="width:100%;margin-top:8px">'
+          +'</div>';
+      }).join(''):'')
+    +(unset.length?'<div class="mut" style="margin-top:12px">لسه ما اتحددش: '+unset.slice(0,6).map(st=>esc(st.full_name)).join('، ')+(unset.length>6?' وغيرهم':'')+' — حدد حالتهم فوق الأول.</div>':'')
+    +(absent.length?'<div class="row" style="margin-top:12px"><button type="button" id="fuSave" class="on">حفظ المتابعة</button><span class="mut" id="fuMsg"></span></div>':'')
+    +'</div>';
+  const b=$('fuSave');
+  if(b) b.onclick=async()=>{
+    const m=$('fuMsg'); m.textContent='جارٍ الحفظ…';
+    let n=0,err=null;
+    for(const st of absent){
+      const el2=box.querySelector('[data-fu="'+st.id+'"]'); if(!el2) continue;
+      const v=(el2.value||'').trim();
+      const r=await sb.from('mq_records').update({notes:v||null}).eq('id',REC[st.id].id);
+      if(r.error){ err=r.error; break; } n++;
+      REC[st.id].notes=v||null;
+    }
+    if(err){ m.textContent='تعذّر: '+setupMsg(err); return; }
+    m.textContent='تم ✓ حفظنا متابعة '+N(n)+' طفل. جزاك الله خيرًا.';
+  };
 }
 function posText(st){
   if(st&&st.surah_text) return (st.parts?st.parts+' · ':'')+st.surah_text+(st.page?' · صفحة '+N(st.page):' · غير موجود في الشيت');
