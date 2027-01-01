@@ -407,7 +407,7 @@ if(!_isV2){
 if(!S.q)S.q={};
 if(!S.plan||typeof S.plan!=='object')S.plan={unit:'rub',n:2};
 if(!S.dir)S.dir='back';
-if(!S.restart){ S.restart=key(); save(); }
+if(!S.restart){ S.restart=new Date().toLocaleDateString('en-CA'); save(); }
 const isCur=p=>!!S.m[p] && String(S.m[p]).slice(0,10)>=S.restart;
 if(!S.planV2){S.plan={unit:'rub',n:2};S.planV2=1;save();}
 const key=(t=new Date())=>t.toLocaleDateString('en-CA');
