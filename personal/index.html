@@ -458,16 +458,20 @@ function qRender(){
   const q=qCur(), today=new Date().toLocaleDateString('en-CA');
   const portion=[]; for(let i=0;i<n;i++){ const x=q-i; if(x>=1) portion.push(x); }
   const left=portion.filter(x=>!m[x]).length;
-  const dayN=qDay(), doneAll=240-q+ (m[q]?1:0);
+  const dayN=qDay(), totalDays=Math.ceil(240/n), pct=Math.round(dayN/totalDays*100);
+  const jz=q2=>Math.ceil(q2/4), hz=q2=>{const j=jz(q2), pos=q2-4*(j-1); return Math.min(120, 2*j-1+pos);};
   T.innerHTML='<div class="wirdcard">'
    +'<div class="mut" style="font-size:13px">'+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div>'
-   +'<div style="font-size:13px;color:var(--ink-2);margin-top:6px">وردك النهاردة · اليوم '+N(dayN)+'</div>'
-   +'<div class="big">الربع '+N(portion[0])+(portion[1]?' و'+N(portion[1]):'')+'</div>'
-   +portion.map(x=>'<div class="surahs" style="margin-top:4px">الربع '+N(x)+': '+qText(x)+'</div>').join('')
-   +'<div class="facts" style="margin-top:12px">متبقي '+N(left)+' من '+N(portion.length)+' ربع · خلصت '+N(240-q)+' ربعًا من ٢٤٠</div>'
-   +'<div class="facts">من سورة الناس لحد الربع '+N(q)+' — الباقي '+N(Math.max(0,Math.ceil(q/n)))+' يوم</div>'
-   +'<button type="button" class="on main" id="qDone">'+(left===0?'أتممت ورد النهاردة ✓':'أتممت وردي')+'</button>'
-   +(left===0?'<div class="mut" style="margin-top:8px;color:var(--green-700)">بارك الله فيك — أتممت ورد النهاردة. لا تقطع.</div>':'')
+   +'<div style="font-size:13px;color:var(--ink-2);margin-top:6px">خطوة النهاردة</div>'
+   +'<div class="big">أرباع النهاردة</div>'
+   +'<div class="facts">اليوم '+N(dayN)+' من '+N(totalDays)+' — '+N(pct)+'٪</div>'
+   +portion.map(x=>'<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(30,42,37,.08)">'
+       +'<div class="facts" style="font-size:12px">الجزء '+N(jz(x))+' · الحزب '+N(hz(x))+'</div>'
+       +'<div style="font-weight:700;font-size:18px;color:var(--green-800);margin:2px 0">الربع '+N(x)+'</div>'
+       +'<div class="surahs">'+qText(x)+'</div></div>').join('')
+   +'<div class="facts" style="margin-top:14px">متبقي '+N(left)+' من '+N(portion.length)+' ربع</div>'
+   +'<button type="button" class="on main" id="qDone">'+(left===0?'تم ✓':'تم، خلصت أرباع النهارده')+'</button>'
+   +(left===0?'<div class="mut" style="margin-top:8px;color:var(--green-700)">بارك الله فيك — أتممت أرباع النهاردة. لا تقطع.</div>':'')
    +(left<portion.length?'<div style="margin-top:10px"><button type="button" id="qUndo" style="background:none;border:0;color:var(--ink-2);text-decoration:underline;min-height:0;padding:0">تراجع عن تسجيل اليوم</button></div>':'')
    +'<div class="mut" style="margin-top:10px;font-size:12px">مرجع متابعتك صفحة «ربعين» على Instinct — <a href="https://files.instinct.com/7zhlrmtjyyiw" target="_blank" rel="noopener">افتحها</a></div>'
    +'</div>'
