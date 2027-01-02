@@ -227,15 +227,21 @@ function tts(text,rec,variant){
   u.lang=lang;const v=pickVoice(lang);if(v)u.voice=v;
   u.rate=state.rate;u.pitch=1;
   u.onstart=()=>{window.__sp.started++;window.__sp.src='tts';};
-  u.onerror=e=>{window.__sp.errors.push((e&&e.error)||'err');};
-  window.__sp.calls++;
+  u.onerror=e=>{const er=(e&&e.error)||'err';window.__sp.errors.push(er);
+    if(er==='synthesis-failed'||er==='not-allowed') warn('محرك الصوت في المتصفح رفض النطق — جرّب Chrome أو امسح بيانات الموقع.');};
+  window.__sp.calls++;window.__sp.src='tts';
   const run=()=>{try{synth.speak(u);}catch(e){warn('المتصفح رفض تشغيل الصوت.');}};
   if(synth.speaking||synth.pending){synth.cancel();setTimeout(run,90);}else run();
 }
 
 let audio=null, current=null;
 function stopAudio(){ if(audio){try{audio.pause();audio.src='';}catch(e){} audio=null;} if(supported)try{synth.cancel();}catch(e){} }
-function setPlaying(i){ if(current===i)return; if(current!==null&&rows[current])rows[current].classList.remove('playing'); current=i; if(i!==null&&rows[i])rows[i].classList.add('playing'); }
+function setPlaying(i){ if(current===i){updatePos();return;} if(current!==null&&rows[current])rows[current].classList.remove('playing'); current=i; if(i!==null&&rows[i])rows[i].classList.add('playing'); updatePos(); }
+function updatePos(){
+  const cur=visible.findIndex(r=>r.i===current);
+  $('#posNow').textContent = cur>=0 ? ar(cur+1)+' / '+ar(visible.length) : (visible.length? ar(visible.length)+' مصطلح' : '—');
+  $('#posAll').textContent='من '+ar(visible.length);
+}
 
 async function play(rec, variant){
   const i=DATA.terms.indexOf(rec);
@@ -322,9 +328,7 @@ function render(){
     rows[rec.i]=li;
   });
   if(current!==null&&rows[current])rows[current].classList.add('playing');
-  $('#posAll').textContent='من '+ar(visible.length);
-  const cur=visible.findIndex(r=>r.i===current);
-  $('#posNow').textContent=cur>=0?ar(cur+1)+' / '+ar(visible.length):(visible.length?ar(visible.length)+' مصطلح':'—');
+  updatePos();
   const emp=$('#empty');
   if(!visible.length){
     emp.hidden=false;
