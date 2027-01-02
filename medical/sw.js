@@ -1,5 +1,5 @@
 /* مصطلحات الطب البيطري — تشغيل بدون إنترنت */
-const CACHE = 'vterms-v2';
+const CACHE = 'vterms-v3';
 const CORE = ['./','./index.html','./data/terms.json','./manifest.webmanifest',
   './icon-192.png','./icon-512.png','./icon-maskable-512.png','../fonts.css',
   '../fonts/IBMPlexSansArabic-400-arabic.woff2','../fonts/IBMPlexSansArabic-400-latin.woff2',

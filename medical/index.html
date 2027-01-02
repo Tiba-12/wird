@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0E3529">
-<title>مصطلحات الطب البيطري — نطق</title>
-<meta name="description" content="ناطق مصطلحات الطب البيطري بالإنجليزي: بحث عربي وإنجليزي، نطق بريطاني وأمريكي، سرعة بطيئة للحفظ، ويعمل بدون إنترنت.">
+<title>Veterinary Terms — Pronunciation</title>
+<meta name="description" content="Veterinary medical terms with English pronunciation: search, British and American accents, slow speed for learning, and offline use.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="المصطلحات">
+<meta name="apple-mobile-web-app-title" content="Vet Terms">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="../fonts.css">
 <style>
@@ -70,12 +70,13 @@ ul{list-style:none;margin:0;padding:0}
 .n{flex:0 0 auto;min-width:24px;height:24px;padding:0 5px;border-radius:8px;background:var(--ivory);color:var(--ink3);font-size:11.5px;font-weight:600;display:grid;place-items:center;margin-top:2px;font-variant-numeric:tabular-nums}
 .card.playing .n{background:var(--g100);color:var(--g700)}
 .txt{flex:1;min-width:0}
-.term{display:block;font-size:18.5px;font-weight:600;line-height:1.32;color:var(--g900);letter-spacing:-.005em;text-align:right}
+.term{display:block;font-size:18.5px;font-weight:600;line-height:1.32;color:var(--g900);letter-spacing:-.005em;text-align:left}
 .ipa{display:inline-block;font-size:12px;color:var(--ink3);margin-top:3px;font-variant-numeric:tabular-nums}
-.ar{display:block;font-size:13.5px;color:var(--g700);margin-top:4px;font-weight:500}
-.gl{display:block;font-size:12.8px;color:var(--ink2);line-height:1.5;margin-top:2px;direction:ltr;text-align:right;unicode-bidi:isolate}
+.ar{display:none;font-size:13.5px;color:var(--g700);margin-top:4px;font-weight:500;direction:rtl;text-align:right}
+body.show-ar .ar{display:block}
+.gl{display:block;font-size:12.8px;color:var(--ink2);line-height:1.5;margin-top:2px;text-align:left}
 .src{display:block;font-size:11px;color:var(--ink3);margin-top:6px;letter-spacing:.01em}
-.src .b{display:inline-block;padding:1px 6px;border-radius:var(--pill);background:var(--ivory);border:1px solid var(--line);margin-inline-start:4px}
+.src .b{display:inline-block;padding:1px 6px;border-radius:var(--pill);background:var(--ivory);border:1px solid var(--line);margin-inline-end:4px}
 .play{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--g100);color:var(--g700);display:grid;place-items:center;transition:background .16s,color .16s,transform .12s}
 .play svg{width:20px;height:20px;fill:currentColor}
 .play:active{transform:scale(.92)}
@@ -99,7 +100,7 @@ ul{list-style:none;margin:0;padding:0}
 .actionbar .in{max-width:660px;margin:0 auto;display:flex;align-items:center;gap:10px}
 #next{flex:1;height:52px;border-radius:var(--r2);background:var(--g700);color:#fff;font-size:16.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 6px 18px rgba(20,80,62,.20);transition:background .15s,transform .12s}
 #next:active{background:var(--g800);transform:scale(.995)}
-#next svg{width:19px;height:19px;fill:#fff;transform:scaleX(-1)}
+#next svg{width:19px;height:19px;fill:#fff}
 .pos{font-size:12px;color:var(--ink2);min-width:62px;text-align:center;font-variant-numeric:tabular-nums;line-height:1.35}
 .pos b{display:block;color:var(--g700);font-size:14px}
 
@@ -121,6 +122,10 @@ ul{list-style:none;margin:0;padding:0}
 .line:last-child{border-bottom:0}
 .line span{font-size:14px;color:var(--ink)}
 .line .v{color:var(--g700);font-weight:600}
+.sw{position:relative;width:48px;height:28px;border-radius:99px;background:var(--line2);transition:background .18s;flex:0 0 auto}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .18s}
+.sw[aria-checked="true"]{background:var(--g600)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
 .small{font-size:12px;color:var(--ink3);line-height:1.7}
 #warn{display:none;margin:8px 12px 0;padding:9px 12px;border-radius:var(--r1);background:#FDF5E8;border:1px solid #EDDCB9;color:#7A5A1E;font-size:12.5px;line-height:1.6}
 @media(min-width:720px){main,.dock .searchbox{max-width:660px;margin-inline:auto}.brand{max-width:660px;margin-inline:auto}}
@@ -132,10 +137,10 @@ ul{list-style:none;margin:0;padding:0}
 <div class="brand">
   <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9h3.2L13 4.2v15.6L7.2 15H4z"/><path d="M16.2 8.1a5.4 5.4 0 010 7.8l-1.3-1.6a3.2 3.2 0 000-4.6zM18.6 5.6a8.7 8.7 0 010 12.8L17.3 16.8a6.5 6.5 0 000-9.6z"/></svg></div>
   <div class="grow">
-    <h1>مصطلحات الطب البيطري</h1>
-    <p><span id="subtitle">نطق إنجليزي</span> · <span class="num" id="totalA">٣٢٠</span> مصطلح</p>
+    <h1>Veterinary Terms</h1>
+    <p><span id="subtitle">English pronunciation</span> · <span class="num" id="totalA">320</span> terms</p>
   </div>
-  <button class="iconbtn" id="openSettings" aria-label="الإعدادات والمصادر">
+  <button class="iconbtn" id="openSettings" aria-label="Settings and sources">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2M12 18.5v2M4.6 7.8l1.7 1M17.7 15.2l1.7 1M4.6 16.2l1.7-1M17.7 8.8l1.7-1"/></svg>
   </button>
 </div>
@@ -143,8 +148,8 @@ ul{list-style:none;margin:0;padding:0}
 <div class="dock">
   <div class="searchbox">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.7-3.7"/></svg>
-    <input id="q" type="search" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="اكتب بالإنجليزي أو بالعربي — أو بمعنى الكلمة">
-    <button id="clr" hidden aria-label="مسح">✕</button>
+    <input id="q" type="search" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Search a term, part of it, or a meaning">
+    <button id="clr" hidden aria-label="Clear">✕</button>
   </div>
   <div class="chips" id="chips"></div>
 </div>
@@ -156,36 +161,36 @@ ul{list-style:none;margin:0;padding:0}
 </main>
 
 <div class="actionbar"><div class="in">
-  <button id="next"><svg viewBox="0 0 24 24"><path d="M5 12h12l-4.6-4.6L14 6l6 6-6 6-1.6-1.4L17 12H5z"/></svg>التالي</button>
-  <div class="pos"><b id="posNow">—</b><span id="posAll">من ٠</span></div>
+  <button id="next"><svg viewBox="0 0 24 24"><path d="M5 12h12l-4.6-4.6L14 6l6 6-6 6-1.6-1.4L17 12H5z"/></svg>Next</button>
+  <div class="pos"><b id="posNow">—</b><span id="posAll">of 0</span></div>
 </div></div>
 
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="الإعدادات والمصادر">
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Settings">
   <div class="scrim" data-close></div>
   <div class="panel">
     <div class="grab"></div>
-    <h2>الإعدادات</h2>
-    <h3>اللهجة</h3>
-    <div class="seg" id="accent"><button data-v="gb" aria-pressed="true">بريطاني</button><button data-v="us" aria-pressed="false">أمريكي</button></div>
-    <h3>السرعة</h3>
-    <div class="seg" id="speed"><button data-v="1" aria-pressed="true">عادي</button><button data-v="0.6" aria-pressed="false">بطيء للحفظ</button></div>
-    <h3>العدّاد</h3>
-    <div class="line"><span>سمعت <b class="num" id="heardN">٠</b> من <span class="num" id="totalB">٣٢٠</span></span><button class="altbtn" id="reset">تصفير</button></div>
-    <div class="line"><span>البرنامج</span><span class="v">يعمل بدون إنترنت</span></div>
-    <h2 style="margin-top:22px">المصادر</h2>
-    <p><b>المصطلحات</b> من ملف مادة الولادة ٥١٤ (٣٢٠ مصطلحًا واسمًا)، كما هي بالحرف.</p>
-    <p><b>المعاني العربية</b> صياغة مختصرة من مراجع طب التناسل البيطري المعتمدة. الأسماء المُحدَثة أو الخاصة بالمحاضرة لم نوضع لها معنًى إن لم نتأكد منه.</p>
-    <p><b>الشرح الإنجليزي</b> سطر واحد يوضح ما هو المصطلح، مأخوذ من تعريفات المراجع البيطرية لا من اختراع.</p>
-    <p><b>النطق</b>: التسجيلات البشرية من Wiktionary / Lingua Libre بترخيص CC BY-SA 4.0، ومكتوب على كل مصطلح إن كان تسجيلًا بشريًا أم نطقًا آليًا. الرموز الصوتية (IPA) من Wiktionary أيضًا.</p>
-    <p class="small">ملاحظة: النطق الآلي يستخدم محرك الصوت في متصفح الهاتف. النطق البشري هو الأدق، ونستخدمه أولًا كلما وُجد.</p>
-    <button class="altbtn" style="margin-top:14px;height:38px;padding:0 16px" data-close>تم</button>
+    <h2>Settings</h2>
+    <h3>Accent</h3>
+    <div class="seg" id="accent"><button data-v="gb" aria-pressed="true">British</button><button data-v="us" aria-pressed="false">American</button></div>
+    <h3>Speed</h3>
+    <div class="seg" id="speed"><button data-v="1" aria-pressed="true">Normal</button><button data-v="0.6" aria-pressed="false">Slow, for learning</button></div>
+    <h3>Progress</h3>
+    <div class="line"><span>Heard <b class="num" id="heardN">0</b> of <span class="num" id="totalB">320</span></span><button class="altbtn" id="reset">Reset</button></div>
+    <div class="line"><span>Arabic meaning</span><button class="sw" id="arSwitch" role="switch" aria-checked="false" aria-label="Arabic meaning"></button></div>
+    <div class="line"><span>Offline</span><span class="v">Works without internet</span></div>
+    <h2 style="margin-top:22px">Sources</h2>
+    <p><b>Terms</b> — the Obstetrics 514 list: 320 terms and names, exactly as given.</p>
+    <p><b>One-line meaning</b> — what the term is, summarised from standard veterinary obstetrics references. Names coined in the lecture with no settled definition are left without a line rather than filled with a guess.</p>
+    <p><b>Arabic meaning</b> — a short Arabic rendering of each term. Off by default; switch it on above.</p>
+    <p><b>Pronunciation</b> — human recordings from Wiktionary / Lingua Libre (CC BY-SA 4.0), bundled inside the app. Where no recording exists the device speech engine is used, and every term says which of the two you are hearing. IPA symbols come from Wiktionary.</p>
+    <p class="small">The human recording is the more accurate of the two, and it is always tried first.</p>
+    <button class="altbtn" style="margin-top:14px;height:38px;padding:0 16px" data-close>Done</button>
   </div>
 </div>
 
 <script>
-/* ================= البيانات ================= */
-const ARD='٠١٢٣٤٥٦٧٨٩';
-const ar=n=>String(n).replace(/\d/g,d=>ARD[+d]);
+/* ================= data ================= */
+const ar=n=>String(n);
 const $=s=>document.querySelector(s);
 const norm=s=>(s||'').toLowerCase()
   .replace(/[أإآٱ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه')
@@ -195,12 +200,13 @@ const norm=s=>(s||'').toLowerCase()
 
 let DATA={subjects:[],terms:[]};
 const LS='vterms_v1';
-let state={accent:'gb',rate:1,heard:[],subject:'all'};
+let state={accent:'gb',rate:1,heard:[],subject:'all',showAr:false};
 try{const s=JSON.parse(localStorage.getItem(LS)||'{}');Object.assign(state,s);}catch(e){}
 const heard=new Set(state.heard);
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify({accent:state.accent,rate:state.rate,heard:[...heard],subject:state.subject}));}catch(e){}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify({accent:state.accent,rate:state.rate,heard:[...heard],subject:state.subject,showAr:state.showAr}));}catch(e){}};
+document.body.classList.toggle('show-ar',!!state.showAr);
 
-/* ================= الصوت ================= */
+/* ================= speech ================= */
 const synth=window.speechSynthesis;
 const supported=!!synth&&typeof SpeechSynthesisUtterance==='function';
 let voices=[];
@@ -221,16 +227,16 @@ let warnT;
 function warn(m){const w=$('#warn');w.textContent=m;w.style.display='block';clearTimeout(warnT);warnT=setTimeout(()=>w.style.display='none',7000);}
 
 function tts(text,rec,variant){
-  if(!supported){warn('المتصفح ده مش بيدعم النطق. افتح الصفحة في Chrome أو Safari.');return;}
+  if(!supported){warn('This browser does not support speech. Open the page in Chrome or Safari.');return;}
   const lang=state.accent==='gb'?'en-GB':'en-US';
   const u=new SpeechSynthesisUtterance(text);
   u.lang=lang;const v=pickVoice(lang);if(v)u.voice=v;
   u.rate=state.rate;u.pitch=1;
   u.onstart=()=>{window.__sp.started++;window.__sp.src='tts';};
   u.onerror=e=>{const er=(e&&e.error)||'err';window.__sp.errors.push(er);
-    if(er==='synthesis-failed'||er==='not-allowed') warn('محرك الصوت في المتصفح رفض النطق — جرّب Chrome أو امسح بيانات الموقع.');};
+    if(er==='synthesis-failed'||er==='not-allowed') warn('The browser speech engine refused to speak. Try Chrome, or clear this site\u2019s data.');};
   window.__sp.calls++;window.__sp.src='tts';
-  const run=()=>{try{synth.speak(u);}catch(e){warn('المتصفح رفض تشغيل الصوت.');}};
+  const run=()=>{try{synth.speak(u);}catch(e){warn('The browser blocked audio playback.');}};
   if(synth.speaking||synth.pending){synth.cancel();setTimeout(run,90);}else run();
 }
 
@@ -240,7 +246,7 @@ function setPlaying(i){ if(current===i){updatePos();return;} if(current!==null&&
 function updatePos(){
   const cur=visible.findIndex(r=>r.i===current);
   $('#posNow').textContent = cur>=0 ? ar(cur+1)+' / '+ar(visible.length) : '—';
-  $('#posAll').textContent='من '+ar(visible.length);
+  $('#posAll').textContent='of '+ar(visible.length);
 }
 
 async function play(rec, variant){
@@ -270,7 +276,7 @@ async function play(rec, variant){
   markHeard(i);
 }
 
-/* ================= الحالة والعدّاد ================= */
+/* ================= state ================= */
 function markHeard(i){ if(i<0)return; if(!heard.has(i)){heard.add(i);paintProgress();save();} }
 function paintProgress(){
   $('#heardN').textContent=ar(heard.size);
@@ -278,31 +284,29 @@ function paintProgress(){
   $('#totalB').textContent=ar(DATA.terms.length);
 }
 
-/* ================= الرسم ================= */
-const list=$('#list'); let rows=[]; let visible=[]; let active=-1;
-const subjById=id=>DATA.subjects.find(s=>s.id===id)||{ar:id};
+/* ================= render ================= */
+const list=$('#list'); let rows=[]; let visible=[];
 
 function card(rec){
   const li=document.createElement('li');
   li.className='card'; li.dataset.i=rec.i;
   const ipa=rec.ipa?(rec.ipa[state.accent==='gb'?'uk':'us']||rec.ipa.uk||rec.ipa.us||''):'';
   const human=!!(rec.au||rec.auR);
-  const tag = human ? (rec.au&&rec.au.uk||rec.auR&&rec.auR.uk?'تسجيل بشري':'تسجيل بشري') : 'نطق آلي';
   li.innerHTML=
     '<div class="top-row">'
     + '<span class="n num">'+ar(rec.i)+'</span>'
     + '<span class="txt"><span class="term en">'+esc(rec.en)+'</span>'
     +   (ipa?'<span class="ipa en">'+esc(ipa)+'</span>':'')
     +   '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>'
-    +   (rec.ar?'<span class="ar">'+esc(rec.ar)+'</span>':'')
+    +   (rec.ar?'<span class="ar" lang="ar" dir="rtl">'+esc(rec.ar)+'</span>':'')
     +   (rec.g?'<span class="gl">'+esc(rec.g)+'</span>':'')
-    +   '<span class="src">'+(human?'<span class="b">تسجيل بشري</span>':'<span class="b">نطق آلي</span>')
+    +   '<span class="src">'+(human?'<span class="b">Human recording</span>':'<span class="b">Synthesized</span>')
     +     (human?'<span class="b">Wiktionary</span>':'')
     +   '</span>'
     + '</span>'
-    + '<button class="play" aria-label="اسمع"><svg viewBox="0 0 24 24"><path d="M4 9h3.2L13 4.2v15.6L7.2 15H4z"/><path d="M16.4 8.4a5 5 0 010 7.2l-1.2-1.5a3 3 0 000-4.2z"/></svg></button>'
+    + '<button class="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M4 9h3.2L13 4.2v15.6L7.2 15H4z"/><path d="M16.4 8.4a5 5 0 010 7.2l-1.2-1.5a3 3 0 000-4.2z"/></svg></button>'
     + '</div>'
-    + (rec.alt?'<div class="altrow"><span class="altlbl">نطق تاني:</span><button class="altbtn" data-alt="1"><svg viewBox="0 0 24 24"><path d="M4 9h3.2L13 4.2v15.6L7.2 15H4z"/></svg>كمان</button></div>':'');
+    + (rec.alt?'<div class="altrow"><span class="altlbl">Another pronunciation:</span><button class="altbtn" data-alt="1"><svg viewBox="0 0 24 24"><path d="M4 9h3.2L13 4.2v15.6L7.2 15H4z"/></svg>Play</button></div>':'');
   return li;
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
@@ -315,7 +319,8 @@ function render(){
   DATA.terms.forEach(rec=>{
     if(sub!=='all'&&rec.s!==sub) return;
     if(q){
-      const hay=norm(rec.en)+' '+norm(rec.ar)+' '+norm(rec.g)+' '+(rec.ipa?norm(Object.values(rec.ipa).join(' ')):'');
+      let hay=norm(rec.en)+' '+norm(rec.g)+' '+(rec.ipa?norm(Object.values(rec.ipa).join(' ')):'');
+      if(state.showAr) hay+=' '+norm(rec.ar);
       if(!hay.includes(q)) return;
     }
     visible.push(rec);
@@ -323,7 +328,6 @@ function render(){
   visible.forEach((rec,k)=>{
     const li=card(rec);
     li.style.animationDelay=Math.min(k,12)*14+'ms';
-    li.classList.add('in');
     list.appendChild(li);
     rows[rec.i]=li;
   });
@@ -332,17 +336,16 @@ function render(){
   const emp=$('#empty');
   if(!visible.length){
     emp.hidden=false;
-    emp.innerHTML= q? '<b>مفيش نتيجة للكلمة دي</b>جرّب كلمة أقصر، أو بالإنجليزي، أو باسم المادة.'
-      : '<b>المادة دي لسه فاضية</b>البرنامج جاهز يستقبلها: كل مصطلح بيتسجل باسم مادته في ملف البيانات.';
+    emp.innerHTML= q? '<b>No term matches that.</b>Try a shorter word, part of the word, or a meaning.'
+      : '<b>This subject is empty</b>The app is ready for it: every term is stored with its subject in the data file.';
   } else emp.hidden=true;
 }
 
-/* chips */
 function buildChips(){
   const box=$('#chips'); box.innerHTML='';
   const all=document.createElement('button');
   all.className='chip'; all.dataset.s='all'; all.setAttribute('aria-pressed',state.subject==='all');
-  all.innerHTML='الكل <span class="c num">'+ar(DATA.terms.length)+'</span>';
+  all.innerHTML='All <span class="c num">'+ar(DATA.terms.length)+'</span>';
   box.appendChild(all);
   const counts={}; DATA.terms.forEach(t=>counts[t.s]=(counts[t.s]||0)+1);
   DATA.subjects.forEach(s=>{
@@ -350,7 +353,7 @@ function buildChips(){
     const b=document.createElement('button');
     b.className='chip'+(n?'':' zero'); b.dataset.s=s.id;
     b.setAttribute('aria-pressed',state.subject===s.id);
-    b.innerHTML=esc(s.ar)+' <span class="c num">'+ar(n)+'</span>';
+    b.innerHTML=esc(s.en||s.ar)+' <span class="c num">'+ar(n)+'</span>';
     box.appendChild(b);
   });
   box.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
@@ -361,7 +364,6 @@ function buildChips(){
   };
 }
 
-/* أحداث القائمة */
 list.addEventListener('click',e=>{
   const cardEl=e.target.closest('.card'); if(!cardEl)return;
   const rec=DATA.terms.find(t=>t.i===+cardEl.dataset.i); if(!rec)return;
@@ -384,7 +386,6 @@ let t; qEl.addEventListener('input',()=>{clr.hidden=!qEl.value;clearTimeout(t);t
 qEl.addEventListener('search',()=>{clr.hidden=!qEl.value;render();});
 clr.addEventListener('click',()=>{qEl.value='';clr.hidden=true;render();qEl.focus();});
 
-/* الإعدادات */
 function segment(id,key,cast){
   const box=document.getElementById(id);
   [...box.children].forEach(b=>b.addEventListener('click',()=>{
@@ -400,6 +401,15 @@ segment('accent','accent',v=>v);
 segment('speed','rate',v=>+v);
 $('#reset').addEventListener('click',()=>{heard.clear();paintProgress();save();});
 
+const arSwitch=$('#arSwitch');
+arSwitch.setAttribute('aria-checked',state.showAr?'true':'false');
+arSwitch.addEventListener('click',()=>{
+  state.showAr=!state.showAr;
+  arSwitch.setAttribute('aria-checked',state.showAr?'true':'false');
+  document.body.classList.toggle('show-ar',state.showAr);
+  save(); render();
+});
+
 const sheet=$('#sheet');
 const openSheet=()=>{sheet.setAttribute('open','');document.body.style.overflow='hidden';};
 const closeSheet=()=>{sheet.removeAttribute('open');document.body.style.overflow='';};
@@ -407,7 +417,7 @@ $('#openSettings').addEventListener('click',openSheet);
 sheet.addEventListener('click',e=>{if(e.target.hasAttribute('data-close'))closeSheet();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
 
-/* ================= البدء ================= */
+/* ================= boot ================= */
 (async function boot(){
   try{
     const r=await fetch('data/terms.json',{cache:'no-cache'});
@@ -415,7 +425,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
     DATA=await r.json();
   }catch(e){
     $('#empty').hidden=false;
-    $('#empty').innerHTML='<b>البيانات ماجتش</b>افتح الصفحة مرة واحدة وأنت متصل بالإنترنت، وبعد كده بتشتغل أوف لاين.';
+    $('#empty').innerHTML='<b>The data did not load</b>Open the page once with internet, then it works offline.';
     return;
   }
   paintProgress(); buildChips(); render();
