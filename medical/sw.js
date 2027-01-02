@@ -1,5 +1,5 @@
 /* مصطلحات الطب البيطري — تشغيل بدون إنترنت */
-const CACHE = 'vterms-v1';
+const CACHE = 'vterms-v2';
 const CORE = ['./','./index.html','./data/terms.json','./manifest.webmanifest',
   './icon-192.png','./icon-512.png','./icon-maskable-512.png','../fonts.css',
   '../fonts/IBMPlexSansArabic-400-arabic.woff2','../fonts/IBMPlexSansArabic-400-latin.woff2',
@@ -31,6 +31,16 @@ self.addEventListener('fetch', e => {
       caches.open(CACHE).then(c => c.put(req, copy)).catch(()=>{});
       return res;
     }).catch(() => new Response('', {status:504}))));
+    return;
+  }
+
+  // الصفحة: من الشبكة أولًا (عشان التحديثات توصل) ومن الكاش لو مفيش نت
+  if (req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/medical/')) {
+    e.respondWith(fetch(req).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put(req, copy)).catch(()=>{});
+      return res;
+    }).catch(() => caches.match('./index.html').then(hit => hit || caches.match('./'))));
     return;
   }
 
