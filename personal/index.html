@@ -643,7 +643,15 @@ if('serviceWorker' in navigator){
   }
   function tag(){
     var t=document.getElementById('tag');
-    if(t) t.textContent='«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — حوالي '+N(planPages())+' صفحة كل يوم، وتختم المصحف في '+N(Math.ceil((PAGES-currentDone())/planPages()))+' يومًا';
+    if(t){
+      var q=(S.plan&&S.plan.unit==='quarter');
+      if(q){
+        var n=Math.max(1,+((S.plan&&S.plan.n)||2));
+        t.textContent='«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — '+(n===2?'ربعان':N(n)+' أرباع')+' كل يوم، ويتم المصحف في '+N(Math.ceil(240/n))+' يومًا';
+      } else {
+        t.textContent='«وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا» — حوالي '+N(planPages())+' صفحة كل يوم، وتختم المصحف في '+N(Math.ceil((PAGES-currentDone())/planPages()))+' يومًا';
+      }
+    }
   }
   draw(); tag();
   window.__planDraw=draw;
